@@ -1,0 +1,348 @@
+/* ── Plairsoft Nav Menu Integration ────────────────── */
+
+/* ── [plairsoft_user_menu] shortcode ──────────────── */
+.plairsoft-um { position: relative; display: inline-flex; }
+.plairsoft-um__login-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px;
+    border-radius: var(--plairsoft-radius, 8px); font-size: inherit; font-family: inherit;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.plairsoft-um__toggle {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px;
+    border: 1px solid rgba(0,0,0,.1); border-radius: 99px; background: inherit;
+    cursor: pointer; font-family: inherit; font-size: inherit; white-space: nowrap;
+}
+.plairsoft-um__toggle:hover { border-color: var(--plairsoft-primary, #9A8866); }
+.plairsoft-um__avatar {
+    width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; background: #f3f4f6;
+}
+.plairsoft-um__avatar--lg { width: 40px; height: 40px; }
+.plairsoft-um__avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.plairsoft-um__avatar-initials { font-size: 12px; font-weight: 700; color: var(--plairsoft-primary, #9A8866); }
+.plairsoft-um__name { font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.plairsoft-um__chevron { opacity: .4; transition: transform .2s; }
+.plairsoft-um--open .plairsoft-um__chevron { transform: rotate(180deg); }
+.plairsoft-um__dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 260px;
+    background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.12); z-index: 99999;
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity .2s, visibility .2s, transform .2s; overflow: hidden;
+}
+.plairsoft-um--open .plairsoft-um__dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+.plairsoft-um__dropdown-user { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.plairsoft-um__dropdown-user strong { font-size: 14px; display: block; }
+.plairsoft-um__email { font-size: 11px; color: #999; }
+.plairsoft-um__dropdown-sep { height: 1px; background: rgba(0,0,0,.06); }
+.plairsoft-um__dropdown-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px;
+    font-size: 13px; font-weight: 500; background: none; border: none; cursor: pointer;
+    text-decoration: none; color: inherit; font-family: inherit; text-align: left;
+}
+.plairsoft-um__dropdown-item:hover { background: #f9fafb; }
+.plairsoft-um__dropdown-item svg { opacity: .5; flex-shrink: 0; }
+.plairsoft-um__dropdown-item--logout { opacity: .7; }
+.plairsoft-um__dropdown-item--logout:hover { opacity: 1; }
+
+.plairsoft-nav__item {
+    position: relative;
+    list-style: none;
+}
+
+/* Login button */
+.plairsoft-nav__login-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border: 1px solid #9A8866;
+    border-radius: 8px;
+    background: transparent;
+    color: #9A8866;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.plairsoft-nav__login-btn:hover {
+    background: #9A8866;
+    color: #fff;
+}
+.plairsoft-nav__login-btn svg { flex-shrink: 0; }
+
+/* Profile button */
+.plairsoft-nav__profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid rgba(0,0,0,.1);
+    border-radius: 99px;
+    background: #fff;
+    cursor: pointer;
+    transition: box-shadow .15s, border-color .15s;
+    white-space: nowrap;
+}
+.plairsoft-nav__profile-btn:hover {
+    border-color: #9A8866;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.plairsoft-nav__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+}
+.plairsoft-nav__avatar--lg {
+    width: 40px;
+    height: 40px;
+}
+.plairsoft-nav__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+.plairsoft-nav__avatar-initials {
+    font-size: 12px;
+    font-weight: 700;
+    color: #9A8866;
+}
+
+.plairsoft-nav__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plairsoft-nav__chevron {
+    opacity: .4;
+    transition: transform .2s;
+}
+.plairsoft-nav__profile-btn[aria-expanded="true"] .plairsoft-nav__chevron {
+    transform: rotate(180deg);
+}
+
+/* Dropdown */
+.plairsoft-nav__dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 280px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.12);
+    z-index: 99999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .2s, visibility .2s, transform .2s;
+    overflow: hidden;
+}
+.plairsoft-nav__dropdown--open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.plairsoft-nav__dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+}
+.plairsoft-nav__dropdown-header strong {
+    font-size: 14px;
+    display: block;
+}
+.plairsoft-nav__email {
+    font-size: 11px;
+    color: #999;
+}
+
+.plairsoft-nav__dropdown-divider {
+    height: 1px;
+    background: rgba(0,0,0,.06);
+}
+
+.plairsoft-nav__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .1s;
+    text-align: left;
+}
+.plairsoft-nav__dropdown-item:hover {
+    background: #f9fafb;
+    color: #1a1a1a;
+}
+.plairsoft-nav__dropdown-item svg {
+    opacity: .5;
+    flex-shrink: 0;
+}
+
+.plairsoft-nav__dropdown-item--logout {
+    color: #dc2626;
+}
+.plairsoft-nav__dropdown-item--logout:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+.plairsoft-nav__dropdown-item--logout svg { opacity: .7; }
+
+/* ── My Games Modal ──────────────────────────────── */
+.plairsoft-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+
+.plairsoft-modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 520px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: plairsoft-modal-in .2s ease-out;
+}
+
+@keyframes plairsoft-modal-in {
+    from { opacity: 0; transform: scale(.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.plairsoft-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.plairsoft-modal__header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+.plairsoft-modal__close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f3f4f6;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: background .15s;
+}
+.plairsoft-modal__close:hover { background: #e5e7eb; }
+
+.plairsoft-modal__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px 24px;
+}
+
+.plairsoft-modal__loading {
+    text-align: center;
+    padding: 32px;
+    color: #999;
+    font-size: 14px;
+}
+
+.plairsoft-modal__empty {
+    text-align: center;
+    padding: 32px;
+    color: #999;
+}
+
+.plairsoft-modal__game {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,.06);
+    margin-bottom: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .15s, box-shadow .15s;
+}
+.plairsoft-modal__game:hover {
+    border-color: #9A8866;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+.plairsoft-modal__game-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+    padding: 6px;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+.plairsoft-modal__game-day {
+    font-size: 20px;
+    font-weight: 800;
+    color: #9A8866;
+    line-height: 1;
+}
+.plairsoft-modal__game-month {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #999;
+    letter-spacing: .05em;
+}
+
+.plairsoft-modal__game-info {
+    flex: 1;
+    min-width: 0;
+}
+.plairsoft-modal__game-name {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.plairsoft-modal__game-meta {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+}
+
+/* 1.6.0 — «Mis partidas»: listas de espera */
+.plairsoft-modal__section { margin: 14px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #92400e; }
+.plairsoft-modal__game-held { color: #15803d; }
