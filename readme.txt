@@ -4,7 +4,7 @@ Tags: airsoft, calendar, events, booking, sports
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Once connected, your site shows:
 
 The plugin is for fields that already have a Plairsoft account. The field manager creates the API key in Plairsoft Manager, and the Plairsoft team registers the site's login client. See Installation.
 
-The plugin is in Spanish and European Portuguese (pt_PT, also used for other Portuguese locales without their own translation): it follows the site language. On sites in any other language it is shown in Spanish. Currency, time zone and the ID document asked for the insurance follow the country of the field (Spain, Portugal, Colombia…), not the language.
+The plugin is in Spanish and European Portuguese (pt_PT, also used for other Portuguese locales without their own translation): it follows the site language. On sites in any other language it is shown in Spanish. Currency, time zone and the ID document asked for the insurance follow the country of the field (Spain, Portugal, Colombia, Mexico, Chile, Argentina and the rest of the countries with fields in Plairsoft), not the language.
 
 = Shortcodes =
 
@@ -118,6 +118,12 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 
 == Changelog ==
 
+= 1.8.0 =
+* The insurance form asks for the ID document of the field's country in the twelve new Latin American countries: RUT in Chile, DNI in Argentina, Peru and Honduras, INE or CURP in Mexico, cédula in Ecuador, Uruguay, Paraguay, Dominican Republic and Costa Rica (or DIMEX), DUI in El Salvador, a driver's licence or ID card in Puerto Rico, and the CPF in Brazil. Without a country it asks for a generic ID document instead of the Spanish DNI/NIE.
+* Visitors in another time zone see the field's time with the name of its place for every zone of those countries ("hora de Ciudad de México", "hora de Paraguay", "hora de Galápagos"…), and in Brazil ("hora de Brasilia" for the UTC−3 zones, Cuiabá and Fernando de Noronha).
+* The time zone the Plairsoft API sends for a province always wins: the built-in list of provinces with their own zone (Canary Islands, Azores, Madeira) is only used for Spanish and Portuguese fields when the API says nothing.
+* Game structured data (SEO) no longer says the field is in Spain when the API does not send its country: the country is left out.
+
 = 1.7.0 =
 * New look based on the Plairsoft design system: the brand colours by default (light theme), clearer type hierarchy, tabular figures, visible keyboard focus and larger touch targets. Shadows only on floating elements (booking window and menus).
 * Everything follows the colours set in Appearance: the calendar, game page, booking window, user menu, "Mis partidas" and the waiting list (before, some parts kept fixed colours). Sites that never changed the default colours get the new brand ones; custom colours are kept.
@@ -205,6 +211,9 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 * Settings, caching, Site Health checks and many security fixes.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+ID document and time zone names for fields in Latin America and Brazil.
 
 = 1.7.0 =
 New look with the Plairsoft colours, SVG icons and better contrast and focus. Custom colours are kept.

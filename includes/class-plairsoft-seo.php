@@ -530,7 +530,8 @@ class Plairsoft_SEO {
                     'streetAddress'   => $f['address'] ?? '',
                     'addressLocality' => $f['city']['name'] ?? '',
                     'addressRegion'   => $f['state']['name'] ?? '',
-                    'addressCountry'  => $f['country']['iso2'] ?? 'ES',
+                    // Sin país, se omite: con campos en 15 países, poner España sería mentirle a Google
+                    'addressCountry'  => plairsoft_country_code($f),
                 ]),
                 'geo' => isset($f['latitude'], $f['longitude']) ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $f['latitude'], 'longitude' => (float) $f['longitude']] : null,
             ]),

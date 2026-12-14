@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Plairsoft Integration
  * Description: Integra el calendario de partidas de tu campo de airsoft en tu web WordPress.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Author: Plairsoft
  * Author URI: https://plairsoft.com
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PLAIRSOFT_VERSION', '1.7.0');
+define('PLAIRSOFT_VERSION', '1.8.0');
 define('PLAIRSOFT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PLAIRSOFT_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Production API by default. To work against staging, in wp-config.php:
@@ -200,7 +200,9 @@ function plairsoft_site_field(): array {
 /**
  * Zona por el NOMBRE de la provincia, para cuando la API todavía no manda `zonaHoraria` ni
  * `state.timezone` (el backend de producción a 1-oct-2026): sin esto, un campo canario
- * caería en la zona del país (Madrid), una hora mal. Solo las provincias con zona propia.
+ * caería en la zona del país (Madrid), una hora mal. Solo las provincias con zona propia
+ * de España y Portugal: las de otros países (Quintana Roo, Galápagos, Magallanes…) las
+ * manda la API, que es la que las sabe. Usar plairsoft_state_timezone_fallback().
  */
 function plairsoft_timezone_from_state_name($name): ?DateTimeZone {
     if (!is_string($name) || trim($name) === '') return null;
@@ -219,6 +221,19 @@ function plairsoft_timezone_from_state_name($name): ?DateTimeZone {
 }
 
 /**
+ * La zona de una provincia por su nombre, solo cuando la API no ha dicho nada de ella. Si la
+ * provincia trae la clave `timezone`, aunque sea null («no tiene zona propia, va con su
+ * país»), manda la API: con 15 países la tabla de nombres no puede saber más que ella, y un
+ * nombre repetido en otro país no puede llevar a un campo a la hora de Canarias. Tampoco se
+ * aplica si el campo es de un país que no sea España ni Portugal.
+ */
+function plairsoft_state_timezone_fallback($state, string $country = ''): ?DateTimeZone {
+    if (!is_array($state) || array_key_exists('timezone', $state)) return null;
+    if ($country !== '' && !in_array($country, ['ES', 'PT'], true)) return null;
+    return plairsoft_timezone_from_state_name($state['name'] ?? null);
+}
+
+/**
  * Zona de un campo tal y como la manda la API, por este orden: `zonaHoraria` (IANA, la nueva),
  * la de su provincia y la de su país. null si no trae ninguna.
  */
@@ -227,7 +242,7 @@ function plairsoft_field_timezone(?array $field): ?DateTimeZone {
     foreach ([$field['zonaHoraria'] ?? null, $field['state']['timezone'] ?? null] as $candidate) {
         if ($tz = plairsoft_valid_timezone($candidate)) return $tz;
     }
-    if ($tz = plairsoft_timezone_from_state_name($field['state']['name'] ?? null)) return $tz;
+    if ($tz = plairsoft_state_timezone_fallback($field['state'] ?? null, plairsoft_country_code($field))) return $tz;
     return plairsoft_valid_timezone($field['country']['timezone'] ?? null);
 }
 
@@ -252,8 +267,12 @@ function plairsoft_game_timezone(?array $game, ?array $field = null): DateTimeZo
     ] as $candidate) {
         if ($tz = plairsoft_valid_timezone($candidate)) return $tz;
     }
-    foreach ([$gf['state']['name'] ?? null, $field['state']['name'] ?? null, $game['state']['name'] ?? null] as $name) {
-        if ($tz = plairsoft_timezone_from_state_name($name)) return $tz;
+    foreach ([
+        [$gf['state'] ?? null, plairsoft_country_code($gf)],
+        [$field['state'] ?? null, plairsoft_country_code($field)],
+        [$game['state'] ?? null, plairsoft_country_code($game)],
+    ] as [$state, $country]) {
+        if ($tz = plairsoft_state_timezone_fallback($state, $country)) return $tz;
     }
     foreach ([
         $gf['country']['timezone'] ?? null,
@@ -278,7 +297,49 @@ function plairsoft_timezone_label(DateTimeZone|string $tz): string {
         case 'Atlantic/Madeira': return __('hora de Madeira', 'plairsoft-integration');
         case 'Atlantic/Azores':  return __('hora de Azores', 'plairsoft-integration');
         case 'America/Bogota':   return __('hora de Colombia', 'plairsoft-integration');
+        // Chile: el continente, y las tres que van aparte (legal/paises-latam-datos-practicos.md §6)
+        case 'America/Santiago':     return __('hora de Chile', 'plairsoft-integration');
+        case 'America/Coyhaique':    return __('hora de Aysén', 'plairsoft-integration');
+        case 'America/Punta_Arenas': return __('hora de Magallanes', 'plairsoft-integration');
+        case 'Pacific/Easter':       return __('hora de Isla de Pascua', 'plairsoft-integration');
+        // México: las cinco del centro marcan lo mismo todo el año
+        case 'America/Mexico_City':
+        case 'America/Merida':
+        case 'America/Monterrey':
+        case 'America/Chihuahua':
+        case 'America/Bahia_Banderas': return __('hora de Ciudad de México', 'plairsoft-integration');
+        case 'America/Cancun':         return __('hora de Quintana Roo', 'plairsoft-integration');
+        case 'America/Hermosillo':     return __('hora de Sonora', 'plairsoft-integration');
+        case 'America/Mazatlan':       return __('hora del Pacífico de México', 'plairsoft-integration');
+        case 'America/Tijuana':        return __('hora de Baja California', 'plairsoft-integration');
+        case 'America/Ciudad_Juarez':  return __('hora de Ciudad Juárez', 'plairsoft-integration');
+        case 'America/Ojinaga':        return __('hora de Ojinaga', 'plairsoft-integration');
+        case 'America/Matamoros':      return __('hora de la frontera noreste de México', 'plairsoft-integration');
+        case 'America/Guayaquil':      return __('hora de Ecuador', 'plairsoft-integration');
+        case 'Pacific/Galapagos':      return __('hora de Galápagos', 'plairsoft-integration');
+        case 'America/Lima':           return __('hora de Perú', 'plairsoft-integration');
+        case 'America/Puerto_Rico':    return __('hora de Puerto Rico', 'plairsoft-integration');
+        case 'America/Montevideo':     return __('hora de Uruguay', 'plairsoft-integration');
+        case 'America/Santo_Domingo':  return __('hora de República Dominicana', 'plairsoft-integration');
+        case 'America/El_Salvador':    return __('hora de El Salvador', 'plairsoft-integration');
+        case 'America/Asuncion':       return __('hora de Paraguay', 'plairsoft-integration');
+        case 'America/Costa_Rica':     return __('hora de Costa Rica', 'plairsoft-integration');
+        case 'America/Tegucigalpa':    return __('hora de Honduras', 'plairsoft-integration');
+        // Brasil: las de UTC−3 son «hora de Brasilia», que es como se dice allí; las de UTC−4 y
+        // UTC−5 salen bien por su ciudad (Manaus, Porto Velho, Boa Vista, Campo Grande, Rio Branco)
+        case 'America/Sao_Paulo':
+        case 'America/Bahia':
+        case 'America/Fortaleza':
+        case 'America/Recife':
+        case 'America/Maceio':
+        case 'America/Belem':
+        case 'America/Santarem':
+        case 'America/Araguaina':      return __('hora de Brasilia', 'plairsoft-integration');
+        case 'America/Cuiaba':         return __('hora de Cuiabá', 'plairsoft-integration');
+        case 'America/Noronha':        return __('hora de Fernando de Noronha', 'plairsoft-integration');
     }
+    // Argentina va entera en UTC−3 aunque la tz database tenga una zona por provincia
+    if (strpos($name, 'America/Argentina/') === 0) return __('hora de Argentina', 'plairsoft-integration');
     $slash = strrpos($name, '/');
     $city  = str_replace('_', ' ', $slash === false ? $name : substr($name, $slash + 1));
     /* translators: %s: ciudad de la zona horaria (p. ej. «Ciudad de México» o «Buenos Aires») */
@@ -409,10 +470,15 @@ function plairsoft_country_code(?array $field): string {
 /**
  * Documento de identidad que pide el seguro, según el país del CAMPO y no el idioma de la web: un
  * campo de Colombia tiene la web en español y sus jugadores no tienen DNI. Etiqueta y ejemplo del
- * formulario de la reserva; sin país (backend sin `country`), el de España, como hasta ahora.
+ * formulario de la reserva. Sin país (un backend que no manda `country`), el genérico: con
+ * campos en 15 países, «DNI / NIE» ya no es la apuesta segura. El ejemplo solo se pone donde el
+ * formato se conoce (legal/paises-latam-datos-practicos.md §3 del workspace: el número de dígitos; los guiones de El Salvador y República Dominicana son los de uso común).
  */
 function plairsoft_id_document(string $country): array {
     switch ($country) {
+        case 'ES':
+            $doc = ['label' => __('DNI / NIE', 'plairsoft-integration'), 'placeholder' => '12345678A'];
+            break;
         case 'PT':
             /* translators: documento de identidad de Portugal en el seguro de la partida */
             $doc = ['label' => __('Cartão de Cidadão o NIF', 'plairsoft-integration'), 'placeholder' => ''];
@@ -421,9 +487,51 @@ function plairsoft_id_document(string $country): array {
             /* translators: documento de identidad de Colombia en el seguro de la partida */
             $doc = ['label' => __('Cédula de ciudadanía o de extranjería', 'plairsoft-integration'), 'placeholder' => '1234567890'];
             break;
-        case 'ES':
-        case '':
-            $doc = ['label' => __('DNI / NIE', 'plairsoft-integration'), 'placeholder' => '12345678A'];
+        case 'CL':
+            /* translators: documento de identidad de Chile en el seguro de la partida */
+            $doc = ['label' => __('RUT (cédula de identidad)', 'plairsoft-integration'), 'placeholder' => '12.345.678-5'];
+            break;
+        case 'AR':
+        case 'HN':
+            /* translators: documento de identidad de Argentina y Honduras en el seguro de la partida */
+            $doc = ['label' => __('DNI', 'plairsoft-integration'), 'placeholder' => ''];
+            break;
+        case 'MX':
+            /* translators: documento de identidad de México en el seguro de la partida */
+            $doc = ['label' => __('INE o CURP', 'plairsoft-integration'), 'placeholder' => ''];
+            break;
+        case 'PE':
+            /* translators: documento de identidad de Perú en el seguro de la partida */
+            $doc = ['label' => __('DNI o carné de extranjería', 'plairsoft-integration'), 'placeholder' => '12345678'];
+            break;
+        case 'PR':
+            /* translators: documento de identidad de Puerto Rico en el seguro de la partida (no hay uno nacional) */
+            $doc = ['label' => __('Licencia de conducir o tarjeta de identificación', 'plairsoft-integration'), 'placeholder' => ''];
+            break;
+        case 'SV':
+            /* translators: documento de identidad de El Salvador en el seguro de la partida */
+            $doc = ['label' => __('DUI', 'plairsoft-integration'), 'placeholder' => '01234567-8'];
+            break;
+        case 'DO':
+            /* translators: documento de identidad de República Dominicana en el seguro de la partida */
+            $doc = ['label' => __('Cédula de identidad y electoral', 'plairsoft-integration'), 'placeholder' => '001-1234567-8'];
+            break;
+        case 'CR':
+            /* translators: documento de identidad de Costa Rica en el seguro de la partida */
+            $doc = ['label' => __('Cédula de identidad o DIMEX', 'plairsoft-integration'), 'placeholder' => '1-0234-0567'];
+            break;
+        case 'EC':
+            /* translators: documento de identidad de Ecuador, Uruguay y Paraguay en el seguro de la partida */
+            $doc = ['label' => __('Cédula de identidad', 'plairsoft-integration'), 'placeholder' => '1712345678'];
+            break;
+        case 'BR':
+            /* translators: documento de identidad de Brasil en el seguro de la partida */
+            $doc = ['label' => __('CPF', 'plairsoft-integration'), 'placeholder' => '123.456.789-09'];
+            break;
+        case 'UY':
+        case 'PY':
+            /* translators: documento de identidad de Ecuador, Uruguay y Paraguay en el seguro de la partida */
+            $doc = ['label' => __('Cédula de identidad', 'plairsoft-integration'), 'placeholder' => ''];
             break;
         default:
             $doc = ['label' => __('Documento de identidad', 'plairsoft-integration'), 'placeholder' => ''];
