@@ -1,0 +1,87 @@
+/* ─────────────────────────────────────────────────────────
+   Plairsoft Integration — variables
+   Valores por defecto: los de la marca, juego claro del sistema de diseño de Plairsoft
+   (plairsoft-diseno, tokens/tokens.json → dist/wordpress/plairsoft-variables.css). Cada web
+   de campo los cambia en Plairsoft → Apariencia; lo guardado llega detrás, en línea.
+
+   Todo lo demás se deriva de cinco ajustes (principal, secundario, fondo, texto y radio):
+   si el campo cambia su color principal, le siguen el calendario, la ficha, la reserva, el
+   menú del jugador y la lista de espera. Nada de colores escritos a mano en las hojas.
+   ───────────────────────────────────────────────────────── */
+
+:root {
+    --plairsoft-primary:       #A08B65;
+    --plairsoft-on-primary:    #15130F;
+    --plairsoft-secondary:     #0A0B0B;
+    --plairsoft-on-secondary:  #FFFFFF;
+    --plairsoft-bg:            #FFFFFF;
+    --plairsoft-text:          #15130F;
+    --plairsoft-radius:        8px;
+    --plairsoft-font-heading:  inherit;
+    --plairsoft-font-body:     inherit;
+    --plairsoft-status-open:   #2F7A45;
+    --plairsoft-status-closed: #B5302F;
+}
+
+/* Derivados. Se declaran en cada raíz del plugin (y no solo en :root) para que se recalculen
+   si un tema o la vista previa del admin cambian las variables de arriba en un contenedor. */
+:root,
+.plairsoft-calendar,
+.plairsoft-game-detail,
+.plairsoft-sidebar,
+.plairsoft-closure,
+.plairsoft-notice,
+.plairsoft-booking-overlay,
+.plairsoft-modal-overlay,
+.plairsoft-um,
+.plairsoft-nav__item,
+#pv-root {
+    /* Texto: principal, secundario (≈ #5B574F) y terciario, los tres con 4,5:1 o más sobre el fondo */
+    --ps-texto:        var(--plairsoft-text);
+    --ps-texto-2:      color-mix(in srgb, var(--plairsoft-text) 72%, var(--plairsoft-bg));
+    --ps-texto-3:      color-mix(in srgb, var(--plairsoft-text) 64%, var(--plairsoft-bg));
+    /* El principal como texto legible sobre claro (≈ #6E5E42 con el caqui) */
+    --ps-caqui-texto:  color-mix(in srgb, var(--plairsoft-primary) 62%, var(--plairsoft-text));
+    /* Superficies cálidas, del tono del principal (≈ #F7F6F3 y #EFEDE8 con el caqui) */
+    --ps-sup:          var(--plairsoft-bg);
+    --ps-fondo:        color-mix(in srgb, var(--plairsoft-primary) 7%, var(--plairsoft-bg));
+    --ps-sup-2:        color-mix(in srgb, var(--plairsoft-primary) 15%, var(--plairsoft-bg));
+    --ps-tinte:        color-mix(in srgb, var(--plairsoft-primary) 11%, var(--plairsoft-bg));
+    /* Líneas: decorativa (≈ #DEDAD2) y la de los campos de formulario, con 3:1 */
+    --ps-linea:        color-mix(in srgb, var(--plairsoft-primary) 30%, var(--plairsoft-bg));
+    --ps-linea-fuerte: color-mix(in srgb, var(--plairsoft-text) 48%, var(--plairsoft-bg));
+    /* Estados (juego claro de la marca). Abierta y cerrada salen de la Apariencia */
+    --ps-exito:        var(--plairsoft-status-open);
+    --ps-error:        var(--plairsoft-status-closed);
+    --ps-aviso:        #9A5B12;
+    --ps-exito-tinte:  color-mix(in srgb, var(--ps-exito) 9%, var(--plairsoft-bg));
+    --ps-error-tinte:  color-mix(in srgb, var(--ps-error) 8%, var(--plairsoft-bg));
+    --ps-aviso-tinte:  color-mix(in srgb, var(--ps-aviso) 9%, var(--plairsoft-bg));
+    /* Forma: el radio del ajuste es el de botones y campos; las tarjetas, ×1,5; las etiquetas, ×0,5 */
+    --ps-r-sm:         calc(var(--plairsoft-radius) * .5);
+    --ps-r-md:         var(--plairsoft-radius);
+    --ps-r-lg:         calc(var(--plairsoft-radius) * 1.5);
+    /* Alturas de control: S, M (la del dedo) y L */
+    --ps-control-s:    36px;
+    --ps-control-m:    44px;
+    --ps-control-l:    52px;
+    /* Sombra solo para lo que flota (ventanas y menús) */
+    --ps-sombra-flotante: 0 12px 32px rgb(21 19 15 / .18), 0 2px 6px rgb(21 19 15 / .08);
+    /* Movimiento */
+    --ps-rapido:       120ms;
+    --ps-normal:       200ms;
+    --ps-lento:        320ms;
+    --ps-curva:        cubic-bezier(.2, 0, 0, 1);
+    --ps-curva-salida: cubic-bezier(.3, 0, 1, 1);
+    /* Foco: anillo de 2 px separado 2 px, del principal en su tono legible */
+    --ps-foco:         var(--ps-caqui-texto);
+    /* Iconos de estado de las tarjetas (con mask: toman el color del texto). Lucide, ISC */
+    --ps-i-check:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    --ps-i-reloj:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2'/%3E%3C/svg%3E");
+    --ps-i-lleno:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+    --ps-i-x:      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E");
+    --ps-i-candado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+    --ps-i-punto:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23000'/%3E%3C/svg%3E");
+    --ps-i-juego:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M22 12h-4M6 12H2M12 6V2M12 22v-4'/%3E%3C/svg%3E");
+    --ps-i-bandera: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528'/%3E%3C/svg%3E");
+}

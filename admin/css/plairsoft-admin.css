@@ -1,8 +1,26 @@
-/* Plairsoft Admin Styles */
+/* Plairsoft Integration — admin (Configuración, Apariencia y Leads)
+   El admin es de Plairsoft, no del campo: lleva la marca fija (plairsoft-diseno, juego claro) sobre los grises
+   de WordPress. Los colores, en las variables de abajo; nada escrito a mano en las reglas. */
+
+.plairsoft-admin,
+.plairsoft-leads {
+    --psa-caqui: #A08B65;
+    --psa-caqui-pulsado: #B59F78;
+    --psa-caqui-texto: #6E5E42;
+    --psa-sobre-caqui: #15130F;
+    --psa-tinte: #F5F2EC;
+    --psa-fondo: #F7F6F3;
+    --psa-linea: #DEDAD2;
+    --psa-texto: #1d2327;
+    --psa-texto-2: #646970;
+    --psa-negro: #0A0B0B;
+    --psa-exito: #2F7A45;
+    --psa-error: #B5302F;
+    --psa-aviso: #9A5B12;
+}
 
 .plairsoft-admin {
     max-width: 1400px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Header */
@@ -19,7 +37,7 @@
     gap: 8px;
     font-size: 22px;
     font-weight: 700;
-    color: #1a1a1a;
+    color: var(--psa-texto);
     letter-spacing: -0.5px;
 }
 
@@ -29,7 +47,7 @@
 
 .plairsoft-admin__version {
     font-size: 11px;
-    color: #999;
+    color: var(--psa-texto-2);
     background: #f0f0f1;
     padding: 2px 8px;
     border-radius: 20px;
@@ -59,7 +77,7 @@
 
 .plairsoft-admin__tab--active {
     color: #1d2327;
-    border-bottom-color: #9A8866;
+    border-bottom-color: var(--psa-caqui);
     font-weight: 600;
 }
 
@@ -121,7 +139,7 @@
     padding: 3px 8px;
     border-radius: 4px;
     font-size: 12px;
-    color: #9A8866;
+    color: var(--psa-caqui-texto);
 }
 
 /* Key row */
@@ -139,9 +157,9 @@
     font-weight: 500;
 }
 
-.plairsoft-admin__key-status--success { color: #00a32a; }
-.plairsoft-admin__key-status--error   { color: #d63638; }
-.plairsoft-admin__key-status--loading { color: #9A8866; }
+.plairsoft-admin__key-status--success { color: var(--psa-exito); }
+.plairsoft-admin__key-status--error   { color: var(--psa-error); }
+.plairsoft-admin__key-status--loading { color: var(--psa-caqui-texto); }
 
 /* Pages list */
 .plairsoft-admin__pages-list {
@@ -168,7 +186,7 @@
     flex-shrink: 0;
 }
 
-.plairsoft-admin__page-dot--green { background: #00a32a; }
+.plairsoft-admin__page-dot--green { background: var(--psa-exito); }
 .plairsoft-admin__page-dot--gray  { background: #c3c4c7; }
 
 .plairsoft-admin__page-link {
@@ -227,17 +245,17 @@
     text-align: center;
     transition: border-color .15s, box-shadow .15s;
 }
-.plairsoft-admin__layout-option:hover { border-color: #9A8866; }
+.plairsoft-admin__layout-option:hover { border-color: var(--psa-caqui); }
 .plairsoft-admin__layout-option--active {
-    border-color: #9A8866;
-    background: #faf8f5;
-    box-shadow: 0 0 0 1px #9A8866;
+    border-color: var(--psa-caqui);
+    background: var(--psa-tinte);
+    box-shadow: 0 0 0 1px var(--psa-caqui);
 }
 .plairsoft-admin__layout-option input { display: none; }
 .plairsoft-admin__layout-icon { color: #646970; }
-.plairsoft-admin__layout-option--active .plairsoft-admin__layout-icon { color: #9A8866; }
+.plairsoft-admin__layout-option--active .plairsoft-admin__layout-icon { color: var(--psa-caqui-texto); }
 .plairsoft-admin__layout-option strong { font-size: 13px; }
-.plairsoft-admin__layout-option span { font-size: 11px; color: #888; }
+.plairsoft-admin__layout-option span { font-size: 11px; color: var(--psa-texto-2); }
 
 /* Appearance layout */
 #ps-form-col .plairsoft-admin__card {
@@ -275,20 +293,20 @@
     border: 1px solid #dcdcde;
     border-radius: 6px;
     background: #fff;
-    color: #888;
+    color: var(--psa-texto-2);
     cursor: pointer;
     transition: all .15s;
 }
-.plairsoft-admin__preview-device:hover { border-color: #9A8866; color: #9A8866; }
+.plairsoft-admin__preview-device:hover { border-color: var(--psa-caqui); color: var(--psa-caqui-texto); }
 .plairsoft-admin__preview-device--active {
-    border-color: #9A8866;
-    background: #9A8866;
-    color: #fff;
+    border-color: var(--psa-caqui);
+    background: var(--psa-caqui);
+    color: var(--psa-sobre-caqui);
 }
 
 /* Desktop preview */
 .plairsoft-admin__preview-desktop {
-    background: #e5e7eb;
+    background: #f0f0f1;
     border-radius: 10px;
     border: 1px solid #dcdcde;
     overflow: hidden;
@@ -307,7 +325,7 @@
 }
 .plairsoft-admin__phone-frame {
     width: 280px;
-    background: #1a1a1a;
+    background: var(--psa-negro);
     border-radius: 32px;
     padding: 12px;
     box-shadow: 0 8px 40px rgba(0,0,0,.2), inset 0 0 0 2px #333;
@@ -350,13 +368,13 @@
     transition: all .15s;
     color: #646970;
 }
-.plairsoft-admin__mini-option:hover { border-color: #9A8866; color: #1d2327; }
+.plairsoft-admin__mini-option:hover { border-color: var(--psa-caqui); color: #1d2327; }
 .plairsoft-admin__mini-option--active {
-    border-color: #9A8866;
-    background: #faf8f5;
+    border-color: var(--psa-caqui);
+    background: var(--psa-tinte);
     color: #1d2327;
     font-weight: 600;
-    box-shadow: 0 0 0 1px #9A8866;
+    box-shadow: 0 0 0 1px var(--psa-caqui);
 }
 .plairsoft-admin__mini-option input { display: none; }
 
@@ -370,21 +388,21 @@
 }
 
 .plairsoft-notice--success {
-    background: #edfaef;
-    border-color: #00a32a;
-    color: #00a32a;
+    background: color-mix(in srgb, var(--psa-exito) 8%, #fff);
+    border-color: var(--psa-exito);
+    color: var(--psa-exito);
 }
 
 .plairsoft-notice--error {
-    background: #fce8e8;
-    border-color: #d63638;
-    color: #d63638;
+    background: color-mix(in srgb, var(--psa-error) 8%, #fff);
+    border-color: var(--psa-error);
+    color: var(--psa-error);
 }
 
 .plairsoft-notice--warning {
-    background: #fff8e5;
-    border-color: #dba617;
-    color: #7a5c00;
+    background: color-mix(in srgb, var(--psa-aviso) 8%, #fff);
+    border-color: var(--psa-aviso);
+    color: var(--psa-aviso);
 }
 
 /* Leads (Plairsoft → Leads) */
@@ -396,8 +414,83 @@
 .plairsoft-leads__filters label{display:flex;flex-direction:column;gap:3px;font-size:12px}
 .plairsoft-leads__filters label:has(input[type=checkbox]){flex-direction:row;align-items:center}
 .plairsoft-leads__badge{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:99px;font-size:11px}
-.plairsoft-leads__badge.is-yes{background:#d1fae5;color:#065f46}
-.plairsoft-leads__badge.is-no{background:#f3f4f6;color:#9ca3af;text-decoration:line-through}
+.plairsoft-leads__badge.is-yes{background:color-mix(in srgb, var(--psa-exito) 10%, #fff);color:var(--psa-exito)}
+.plairsoft-leads__badge.is-no{background:#f0f0f1;color:var(--psa-texto-2);text-decoration:line-through}
 .plairsoft-leads__fields dt{font-weight:600;margin-top:6px}
 .plairsoft-leads__fields dd{margin:0}
-.plairsoft-leads__delete{color:#b32d2e}
+.plairsoft-leads__delete{color:var(--psa-error)}
+
+
+/* ── 1.7.0: marca en el admin ─────────────────────────── */
+.plairsoft-admin__logo { color: var(--psa-texto); }
+.plairsoft-admin__logo .plairsoft-logo { width: 132px; height: auto; }
+.plairsoft-admin .button-primary,
+.plairsoft-leads .button-primary {
+    background: var(--psa-caqui);
+    border-color: var(--psa-caqui);
+    color: var(--psa-sobre-caqui);
+    font-weight: 500;
+}
+.plairsoft-admin .button-primary:hover,
+.plairsoft-admin .button-primary:focus,
+.plairsoft-leads .button-primary:hover,
+.plairsoft-leads .button-primary:focus { background: var(--psa-caqui-pulsado); border-color: var(--psa-caqui-pulsado); color: var(--psa-sobre-caqui); }
+.plairsoft-admin .button:focus, .plairsoft-leads .button:focus { box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--psa-caqui-texto); }
+.plairsoft-admin .button:not(.button-primary),
+.plairsoft-leads .button:not(.button-primary) { border-color: var(--psa-linea); color: var(--psa-texto); background: #fff; }
+.plairsoft-admin .button:not(.button-primary):hover,
+.plairsoft-leads .button:not(.button-primary):hover { border-color: var(--psa-caqui); background: var(--psa-tinte); color: var(--psa-texto); }
+.plairsoft-admin .button.plairsoft-admin__danger { color: var(--psa-error); }
+.plairsoft-admin .button.plairsoft-admin__danger:hover { border-color: var(--psa-error); color: var(--psa-error); background: #fff; }
+.plairsoft-admin input[type="checkbox"]:checked::before { filter: none; }
+.plairsoft-admin input[type="checkbox"], .plairsoft-admin input[type="radio"] { accent-color: var(--psa-caqui-texto); }
+.plairsoft-admin input[type="text"]:focus, .plairsoft-admin input[type="password"]:focus, .plairsoft-admin input[type="number"]:focus, .plairsoft-admin input[type="email"]:focus {
+    border-color: var(--psa-caqui-texto);
+    box-shadow: 0 0 0 1px var(--psa-caqui-texto);
+}
+.plairsoft-admin a:focus, .plairsoft-admin__tab:focus { box-shadow: 0 0 0 2px var(--psa-caqui-texto); outline: none; }
+.plairsoft-admin__tab--active { color: var(--psa-texto); }
+.plairsoft-admin__card h2 { font-size: 16px; }
+
+/* Aviso de alta, para quien aún no tiene la API key */
+.plairsoft-admin__welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 24px 28px;
+    border-radius: 12px;
+    background: var(--psa-negro);
+    background-image: radial-gradient(120% 140% at 100% 0%, #2a251c 0%, var(--psa-negro) 60%);
+    color: #F2F0EC;
+}
+.plairsoft-admin__welcome-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.plairsoft-admin__welcome-text { font-size: 13px; color: #A8A49C; }
+.plairsoft-admin__welcome-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.plairsoft-admin__welcome-actions a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.plairsoft-admin__welcome-primary { background: var(--psa-caqui); color: var(--psa-sobre-caqui); }
+.plairsoft-admin__welcome-primary:hover { background: var(--psa-caqui-pulsado); color: var(--psa-sobre-caqui); }
+.plairsoft-admin__welcome-secondary { border: 1px solid rgb(255 255 255 / .25); color: #F2F0EC; }
+.plairsoft-admin__welcome-secondary:hover { border-color: var(--psa-caqui); color: #F2F0EC; }
+
+/* Accesos a Plairsoft Manager */
+.plairsoft-admin__links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.plairsoft-admin__link {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+    border: 1px solid var(--psa-linea); border-radius: 8px; background: #fff;
+    font-size: 13px; font-weight: 500; color: var(--psa-texto); text-decoration: none;
+}
+.plairsoft-admin__link:hover { border-color: var(--psa-caqui); background: var(--psa-tinte); color: var(--psa-texto); }
+.plairsoft-admin__link svg { color: var(--psa-caqui-texto); }
+
+/* Estado del cliente OAuth: icono y texto */
+.plairsoft-admin__state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.plairsoft-admin__state--ok { color: var(--psa-exito); }
+.plairsoft-admin__state--ko { color: var(--psa-error); }
+.plairsoft-admin__subheading { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--psa-linea); }
+.plairsoft-admin__subheading--sm { margin: 16px 0 4px; padding-top: 12px; font-size: 13px; font-weight: 600; }

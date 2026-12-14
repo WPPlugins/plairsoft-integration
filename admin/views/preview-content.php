@@ -36,13 +36,13 @@ if ($api_key_pv && $field_id_pv) {
         <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.7),rgba(0,0,0,.15))"></div>
         <div style="position:relative;z-index:1;height:100%;display:flex;align-items:flex-end;padding:14px 16px">
             <div>
-                <span style="display:inline-block;font-size:8px;font-weight:700;padding:2px 8px;border-radius:var(--plairsoft-radius);background:#16a34a;color:#fff"><?php esc_html_e('Inscripción abierta', 'plairsoft-integration'); ?></span>
+                <span style="display:inline-block;font-size:8px;font-weight:700;padding:2px 8px;border-radius:var(--plairsoft-radius);background:var(--ps-exito);color:#fff"><?php esc_html_e('Inscripción abierta', 'plairsoft-integration'); ?></span>
                 <div style="font-size:16px;font-weight:800;color:#fff;margin:4px 0 3px"><?php esc_html_e('Partida Domingo', 'plairsoft-integration'); ?></div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                     <?php if ($field_logo): ?><img src="<?php echo esc_url($field_logo); ?>" style="width:16px;height:16px;border-radius:3px;object-fit:cover" /><?php endif; ?>
-                    <span style="font-size:9px;color:rgba(255,255,255,.8)"><?php echo esc_html($ff_name); ?> · ★ 4.5</span>
+                    <span style="font-size:9px;color:rgba(255,255,255,.8)"><?php echo esc_html($ff_name); ?> · <?php plairsoft_the_icon('star', 9); ?> 4,5</span>
                 </div>
-                <span style="display:inline-block;margin-top:4px;font-size:8px;font-weight:600;padding:2px 8px;border:1px solid #16a34a;border-radius:4px;color:#fff"><?php /* translators: %1$d: jugadores inscritos, %2$d: plazas totales */ echo esc_html(sprintf(_n('%1$d/%2$d jugador', '%1$d/%2$d jugadores', 40, 'plairsoft-integration'), 28, 40)); ?></span>
+                <span style="display:inline-block;margin-top:4px;font-size:8px;font-weight:600;padding:2px 8px;border:1px solid rgba(255,255,255,.35);border-radius:4px;color:#fff"><?php /* translators: %1$d: jugadores inscritos, %2$d: plazas totales */ echo esc_html(sprintf(_n('%1$d/%2$d jugador', '%1$d/%2$d jugadores', 40, 'plairsoft-integration'), 28, 40)); ?></span>
             </div>
         </div>
     </div>
@@ -80,8 +80,8 @@ if ($api_key_pv && $field_id_pv) {
             <div class="plairsoft-game-detail__section pv-teams">
                 <h2 style="font-size:15px"><?php esc_html_e('Equipos', 'plairsoft-integration'); ?></h2>
                 <div class="plairsoft-game-detail__teams-grid">
-                    <div class="plairsoft-game-detail__team-card" style="border-left:4px solid #ef4444"><div class="plairsoft-game-detail__team-header"><span class="plairsoft-game-detail__team-name">Alpha</span><span class="plairsoft-game-detail__team-slots">14/20</span></div></div>
-                    <div class="plairsoft-game-detail__team-card" style="border-left:4px solid #3b82f6"><div class="plairsoft-game-detail__team-header"><span class="plairsoft-game-detail__team-name">Bravo</span><span class="plairsoft-game-detail__team-slots">14/20</span></div></div>
+                    <div class="plairsoft-game-detail__team-card" style="--ps-equipo:#4E6B3A"><div class="plairsoft-game-detail__team-header"><span class="plairsoft-game-detail__team-name">Alpha</span><span class="plairsoft-game-detail__team-slots">14/20</span></div></div>
+                    <div class="plairsoft-game-detail__team-card" style="--ps-equipo:#8A5A2B"><div class="plairsoft-game-detail__team-header"><span class="plairsoft-game-detail__team-name">Bravo</span><span class="plairsoft-game-detail__team-slots">14/20</span></div></div>
                 </div>
             </div>
         </div>
@@ -125,10 +125,10 @@ if ($api_key_pv && $field_id_pv) {
 
     <?php
     $pv_design = (string) apply_filters('plairsoft_card_design', $s['card_design'] ?? 'classic');
-    $pv_date_style   = $s['date_badge_style'] ?? 'circle';
-    $pv_price_style  = $s['price_style'] ?? 'filled';
-    $pv_status_style = $s['status_style'] ?? 'text';
-    $pv_card_style   = $s['card_style'] ?? 'shadow';
+    $pv_date_style   = plairsoft_style($s, 'date_badge_style');
+    $pv_price_style  = plairsoft_style($s, 'price_style');
+    $pv_status_style = plairsoft_style($s, 'status_style');
+    $pv_card_style   = plairsoft_style($s, 'card_style');
     $mock_games = [
         ['day' => 15, 'name' => __('Partida Domingo', 'plairsoft-integration'), 'price' => 25.0, 'count' => 28, 'time' => '10:00'],
         ['day' => 22, 'name' => __('Milsim Nocturna', 'plairsoft-integration'), 'price' => 35.0, 'count' => 12, 'time' => '20:00'],
@@ -158,7 +158,7 @@ if ($api_key_pv && $field_id_pv) {
             <?php foreach ($mock_games as $mg): ?>
                 <a class="plairsoft-card-overlay" href="#" onclick="return false" style="aspect-ratio:4/3">
                     <div class="plairsoft-card-overlay__img"><?php if ($field_cover): ?><img src="<?php echo esc_url($field_cover); ?>" /><?php endif; ?><div class="plairsoft-card-overlay__gradient"></div></div>
-                    <div class="plairsoft-card-overlay__content"><div class="plairsoft-card-overlay__top"><span class="plairsoft-card-overlay__players"><?php echo esc_html($mg['count']); ?>/40</span><span class="plairsoft-card-overlay__price" style="font-size:14px"><?php echo esc_html(plairsoft_money($mg['price'])); ?></span></div><div class="plairsoft-card-overlay__bottom"><h3 class="plairsoft-card-overlay__name" style="font-size:13px"><?php echo esc_html($mg['name']); ?></h3><div class="plairsoft-card-overlay__meta" style="font-size:9px"><span class="plairsoft-card-overlay__rating">★ 4.5</span><span><?php echo esc_html(wp_date('j M', gmmktime(12, 0, 0, 11, $mg['day'], 2026), $pv_utc)); ?></span></div></div></div>
+                    <div class="plairsoft-card-overlay__content"><div class="plairsoft-card-overlay__top"><span class="plairsoft-card-overlay__players"><?php echo esc_html($mg['count']); ?>/40</span><span class="plairsoft-card-overlay__price" style="font-size:14px"><?php echo esc_html(plairsoft_money($mg['price'])); ?></span></div><div class="plairsoft-card-overlay__bottom"><h3 class="plairsoft-card-overlay__name" style="font-size:13px"><?php echo esc_html($mg['name']); ?></h3><div class="plairsoft-card-overlay__meta" style="font-size:9px"><span class="plairsoft-card-overlay__rating"><?php plairsoft_the_icon('star', 9); ?>4,5</span><span><?php echo esc_html(wp_date('j M', gmmktime(12, 0, 0, 11, $mg['day'], 2026), $pv_utc)); ?></span></div></div></div>
                 </a>
             <?php endforeach; ?>
             </div>
@@ -219,7 +219,7 @@ if ($api_key_pv && $field_id_pv) {
             <div class="plairsoft-sidebar__field-header">
                 <?php if ($field_logo): ?><img src="<?php echo esc_url($field_logo); ?>" class="plairsoft-sidebar__field-logo" /><?php endif; ?>
                 <div><strong class="plairsoft-sidebar__field-name" style="font-size:12px"><?php echo esc_html($ff_name); ?></strong>
-                <div class="plairsoft-sidebar__rating" style="font-size:10px"><span class="plairsoft-sidebar__stars">★★★★★</span> 4.5</div></div>
+                <div class="plairsoft-sidebar__rating" style="font-size:10px"><span class="plairsoft-sidebar__stars"><?php for ($pv_i = 0; $pv_i < 5; $pv_i++) plairsoft_the_icon('star', 10); ?></span> 4,5</div></div>
             </div>
             <div class="plairsoft-sidebar__row pv-sb-address" style="font-size:10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><div><?php /* translators: ejemplo de dirección de un campo de airsoft */ esc_html_e('Polígono 56, Agost', 'plairsoft-integration'); ?><br/><span class="plairsoft-sidebar__muted"><?php /* translators: ejemplo de provincia o región del campo */ esc_html_e('Alicante', 'plairsoft-integration'); ?></span></div></div>
             <div class="plairsoft-sidebar__row pv-sb-phone" style="font-size:10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3"/></svg><span><?php /* translators: ejemplo de teléfono con el prefijo del país */ esc_html_e('+34 653 73 18 53', 'plairsoft-integration'); ?></span></div>
@@ -236,7 +236,7 @@ if ($api_key_pv && $field_id_pv) {
                 <span class="plairsoft-sidebar__share-btn" style="width:28px;height:28px;font-size:9px">WA</span>
                 <span class="plairsoft-sidebar__share-btn" style="width:28px;height:28px;font-size:9px">X</span>
                 <span class="plairsoft-sidebar__share-btn" style="width:28px;height:28px;font-size:9px">FB</span>
-                <span class="plairsoft-sidebar__share-btn" style="width:28px;height:28px;font-size:9px">🔗</span>
+                <span class="plairsoft-sidebar__share-btn" style="width:28px;height:28px"><?php plairsoft_the_icon('link', 12); ?></span>
             </div>
         </div>
     </aside>

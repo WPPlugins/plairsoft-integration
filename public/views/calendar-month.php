@@ -53,9 +53,9 @@ $start_offset = ($first_day_of_week - $week_start + 7) % 7;
 <div class="plairsoft-month">
     <!-- Navigation -->
     <div class="plairsoft-month__nav">
-        <a href="<?php echo esc_url(add_query_arg(['plairsoft_month' => $prev_month, 'plairsoft_year' => $prev_year], $base_url)); ?>" class="plairsoft-month__nav-btn">&larr;</a>
+        <a href="<?php echo esc_url(add_query_arg(['plairsoft_month' => $prev_month, 'plairsoft_year' => $prev_year], $base_url)); ?>" class="plairsoft-month__nav-btn" aria-label="<?php esc_attr_e('Mes anterior', 'plairsoft-integration'); ?>"><?php plairsoft_the_icon('chevron-left', 20); ?></a>
         <h2 class="plairsoft-month__title"><?php echo esc_html($month_label); ?></h2>
-        <a href="<?php echo esc_url(add_query_arg(['plairsoft_month' => $next_month, 'plairsoft_year' => $next_year], $base_url)); ?>" class="plairsoft-month__nav-btn">&rarr;</a>
+        <a href="<?php echo esc_url(add_query_arg(['plairsoft_month' => $next_month, 'plairsoft_year' => $next_year], $base_url)); ?>" class="plairsoft-month__nav-btn" aria-label="<?php esc_attr_e('Mes siguiente', 'plairsoft-integration'); ?>"><?php plairsoft_the_icon('chevron-right', 20); ?></a>
     </div>
 
     <!-- Grid -->

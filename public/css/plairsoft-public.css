@@ -1,139 +1,257 @@
 /* ─────────────────────────────────────────────────────────
-   Plairsoft Public Styles
-   CSS variables injected from WP admin appearance settings
+   Plairsoft Integration — calendario y ficha de partida
+   Colores, radios y movimiento: plairsoft-tokens.css (los de la marca por defecto, los de la
+   Apariencia de la web encima). Aquí no hay ningún color escrito a mano: todo sale de las
+   variables, para que el plugin siga al color principal que elija cada campo.
+   La letra es la del tema; de la marca se toma la jerarquía (pesos, tamaños, rótulos en
+   mayúsculas y cifras tabulares). Sombras, solo en lo que flota.
    ───────────────────────────────────────────────────────── */
 
-:root {
-    --plairsoft-primary:      #9A8866;
-    --plairsoft-secondary:    #080A09;
-    --plairsoft-bg:           #ffffff;
-    --plairsoft-text:         #1a1a1a;
-    --plairsoft-radius:       8px;
-    --plairsoft-font-heading: inherit;
-    --plairsoft-font-body:    inherit;
-}
-
-/* Global border-radius override — applies to all plairsoft elements */
-.plairsoft-calendar [class*="plairsoft-"],
-.plairsoft-game-detail [class*="plairsoft-"],
-[class*="plairsoft-gc"],
-[class*="plairsoft-list__"],
-[class*="plairsoft-month__"],
-[class*="plairsoft-sidebar__"],
-[class*="plairsoft-card-"],
-[class*="plairsoft-power-"] {
-    border-radius: var(--plairsoft-radius) !important;
-}
-/* Exceptions — these override the global radius */
-.plairsoft-gc__date-badge { border-radius: 50% !important; }
-.plairsoft-gc--date-circle .plairsoft-gc__date-badge { border-radius: 50% !important; }
-.plairsoft-gc--date-square .plairsoft-gc__date-badge { border-radius: 4px !important; }
-.plairsoft-gc--date-rounded .plairsoft-gc__date-badge { border-radius: 12px !important; }
-.plairsoft-gc--date-none .plairsoft-gc__date-badge { display: none !important; }
-/* Hero never gets global radius */
-.plairsoft-game-detail__hero { border-radius: var(--plairsoft-radius) !important; overflow: hidden !important; }
-.plairsoft-game-detail__hero-img,
-.plairsoft-game-detail__hero-overlay,
-.plairsoft-game-detail__hero-content { border-radius: 0 !important; }
-.plairsoft-game-detail__person-avatar,
-.plairsoft-game-detail__person-avatar img,
-.plairsoft-game-detail__person-avatar span,
-.plairsoft-um__avatar,
-.plairsoft-um__avatar img,
-.plairsoft-game-detail__user-bar img,
-.plairsoft-nav__avatar,
-.plairsoft-nav__avatar img,
-.plairsoft-sidebar__field-logo,
-[class*="plairsoft-"] img[style*="border-radius:50%"] { border-radius: 50% !important; }
-.plairsoft-game-detail__hero-field-logo { border-radius: 4px !important; }
-.plairsoft-game-detail__progress-bar,
-.plairsoft-game-detail__progress-fill,
-.plairsoft-gc__progress-bar,
-.plairsoft-gc__progress-fill,
-.plairsoft-power-bar,
-.plairsoft-power-bar__track { border-radius: 99px !important; }
-
-/* ── Shared ──────────────────────────────────────────── */
+/* ── Base ─────────────────────────────────────────────── */
 .plairsoft-calendar,
 .plairsoft-game-detail {
     font-family: var(--plairsoft-font-body);
-    color: var(--plairsoft-text);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ps-texto);
     width: 100%;
     max-width: var(--plairsoft-content-width, 1200px);
     margin: 0 auto;
     padding: 0 20px;
     box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
 }
-
-.plairsoft-notice {
-    padding: 12px 16px;
-    border-radius: var(--plairsoft-radius);
-    font-size: 14px;
-    border-left: 4px solid var(--plairsoft-primary);
-    background: #fdf6ec;
-    margin: 16px 0;
+/* En un tema de bloques (Twenty Twenty-Five…) el contenido va «restringido» al ancho de lectura (unos
+   650 px) y el calendario quedaba en una columna. Se usa el «Ancho contenido» de la Apariencia. */
+.is-layout-constrained > div.plairsoft-calendar,
+.is-layout-constrained > div.plairsoft-game-detail { max-width: var(--plairsoft-content-width, 1200px); }
+/* En el móvil, el tema ya deja su margen lateral: sin el nuestro, las tarjetas ganan 40 px */
+@media (max-width: 640px) {
+    .is-layout-constrained > div.plairsoft-calendar,
+    .is-layout-constrained > div.plairsoft-game-detail,
+    .has-global-padding > div.plairsoft-calendar,
+    .has-global-padding > div.plairsoft-game-detail { padding-left: 0; padding-right: 0; }
 }
-.plairsoft-notice--error { border-color: #d63638; background: #fce8e8; }
-.plairsoft-notice--warning { border-color: #dba617; background: #fff8e5; }
-
-/* ── Calendar ────────────────────────────────────────── */
-.plairsoft-calendar__title {
-    font-size: 28px;
-    font-weight: 500;
+.is-layout-flow > div.plairsoft-calendar,
+.is-layout-flow > div.plairsoft-game-detail { max-width: var(--plairsoft-content-width, 1200px); margin-left: auto; margin-right: auto; }
+:where(.plairsoft-calendar, .plairsoft-game-detail, .plairsoft-sidebar) *,
+:where(.plairsoft-calendar, .plairsoft-game-detail, .plairsoft-sidebar) *::before,
+:where(.plairsoft-calendar, .plairsoft-game-detail, .plairsoft-sidebar) *::after { box-sizing: border-box; }
+.plairsoft-calendar :where(h1, h2, h3, h4, p, ul, ol),
+.plairsoft-game-detail :where(h1, h2, h3, h4, p, ul, ol) { margin: 0; }
+.plairsoft-calendar :where(h1, h2, h3, h4),
+.plairsoft-game-detail :where(h1, h2, h3, h4) {
     font-family: var(--plairsoft-font-heading);
-    color: var(--plairsoft-text);
-    margin: 0 0 24px;
-    padding: 0;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+}
+.plairsoft-calendar :where(a),
+.plairsoft-game-detail :where(a) { color: inherit; }
+.plairsoft-icon { flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.plairsoft-logo { display: inline-block; vertical-align: middle; height: auto; }
+
+/* Foco visible en todo lo que se toca */
+.plairsoft-calendar :is(a, button, summary, select, input):focus-visible,
+.plairsoft-game-detail :is(a, button, summary, select, input):focus-visible,
+.plairsoft-sidebar :is(a, button):focus-visible,
+.plairsoft-game-detail__mobile-bar :is(a, button):focus-visible {
+    outline: 2px solid var(--ps-foco);
+    outline-offset: 2px;
 }
 
+/* Cifras que se comparan: tabulares */
+.plairsoft-gc__date-day, .plairsoft-gc__tag, .plairsoft-gc__attendees, .plairsoft-card-event__date-day,
+.plairsoft-card-event__tag, .plairsoft-card-overlay__price, .plairsoft-card-overlay__players,
+.plairsoft-card-minimal__day, .plairsoft-card-minimal__price, .plairsoft-card-minimal__info,
+.plairsoft-list__date-day, .plairsoft-list__price, .plairsoft-list__meta, .plairsoft-month__day,
+.plairsoft-month__event-time, .plairsoft-game-detail__price-final, .plairsoft-game-detail__value,
+.plairsoft-game-detail__hero-badge, .plairsoft-power-value, .plairsoft-game-detail__team-slots,
+.plairsoft-waitlist__title, .plairsoft-waitlist__countdown, .plairsoft-waitlist__breakdown,
+.plairsoft-game-detail__mobile-bar-amount, .plairsoft-rating__score, .plairsoft-pagination__info {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Rótulo corto en mayúsculas (la «etiqueta» de la marca): lo único por debajo de 12 px */
+.plairsoft-gc__date-month, .plairsoft-card-event__date-month, .plairsoft-card-minimal__month,
+.plairsoft-list__date-month, .plairsoft-month__header, .plairsoft-power-label,
+.plairsoft-game-detail__field-info > .plairsoft-game-detail__label,
+.plairsoft-game-detail__minors > .plairsoft-game-detail__label,
+.plairsoft-game-detail__payment-label, .plairsoft-waitlist__eyebrow,
+.plairsoft-game-detail__mobile-bar-label, .plairsoft-game-detail__price-note {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+}
+@media (min-width: 1024px) {
+    .plairsoft-gc__date-month, .plairsoft-card-event__date-month, .plairsoft-card-minimal__month,
+    .plairsoft-list__date-month, .plairsoft-month__header, .plairsoft-power-label,
+    .plairsoft-game-detail__field-info > .plairsoft-game-detail__label,
+    .plairsoft-game-detail__minors > .plairsoft-game-detail__label,
+    .plairsoft-game-detail__payment-label, .plairsoft-waitlist__eyebrow { font-size: 12px; }
+}
+
+/* Valoración: estrella y nota, siempre juntas */
+.plairsoft-rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; white-space: nowrap; }
+.plairsoft-rating__star { color: var(--plairsoft-primary); }
+.plairsoft-rating__count { font-weight: 400; color: var(--ps-texto-3); }
+
+/* ── Botones ──────────────────────────────────────────── */
+/* Principal: relleno del color principal y su texto legible (oscuro sobre el caqui) */
+.plairsoft-game-detail .plairsoft-game-detail__cta-join,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn,
+.plairsoft-sidebar .plairsoft-sidebar__directions-btn,
+.plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--ps-control-l);
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: var(--ps-r-md);
+    background: var(--plairsoft-primary);
+    color: var(--plairsoft-on-primary);
+    font-family: var(--plairsoft-font-body);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--ps-rapido) var(--ps-curva), transform var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-game-detail .plairsoft-game-detail__cta-join,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn { display: flex; width: 100%; }
+.plairsoft-game-detail .plairsoft-game-detail__cta-join:hover,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn:hover,
+.plairsoft-sidebar .plairsoft-sidebar__directions-btn:hover,
+.plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn:hover {
+    background: color-mix(in srgb, var(--plairsoft-primary) 84%, var(--plairsoft-bg));
+    color: var(--plairsoft-on-primary);
+}
+.plairsoft-game-detail .plairsoft-game-detail__cta-join:active,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn:active,
+.plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn:active { transform: translateY(1px); }
+.plairsoft-game-detail .plairsoft-game-detail__cta-join:disabled,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn:disabled { opacity: .6; cursor: wait; }
+/* Sin acción posible (aforo completo, inscripciones cerradas): se lee, no se toca */
+.plairsoft-game-detail .plairsoft-game-detail__register-btn--disabled,
+.plairsoft-game-detail .plairsoft-game-detail__register-btn--disabled:hover {
+    background: var(--ps-sup-2);
+    color: var(--ps-texto-2);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Secundario: borde y texto, sin relleno */
+.plairsoft-game-detail .plairsoft-game-detail__leave-btn,
+.plairsoft-calendar .plairsoft-pagination__btn,
+.plairsoft-calendar .plairsoft-month__nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--ps-control-m);
+    padding: 0 16px;
+    border: 1px solid var(--ps-linea-fuerte);
+    border-radius: var(--ps-r-md);
+    background: transparent;
+    color: var(--ps-texto);
+    font-family: var(--plairsoft-font-body);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--ps-rapido) var(--ps-curva), border-color var(--ps-rapido) var(--ps-curva), color var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-game-detail .plairsoft-game-detail__leave-btn { display: flex; width: 100%; color: var(--ps-texto-2); }
+.plairsoft-game-detail .plairsoft-game-detail__leave-btn:hover { border-color: var(--ps-error); color: var(--ps-error); background: transparent; }
+.plairsoft-calendar .plairsoft-pagination__btn:hover,
+.plairsoft-calendar .plairsoft-month__nav-btn:hover { background: var(--ps-fondo); border-color: var(--plairsoft-primary); color: var(--ps-texto); }
+
+/* ── Avisos (estado = filo + texto, nunca un fondo de color) ── */
+.plairsoft-notice,
+.plairsoft-closure,
+.plairsoft-game-detail__cancelled-notice,
+.plairsoft-game-detail__finished-notice {
+    --ps-estado: var(--ps-caqui-texto);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-estado);
+    border-radius: var(--ps-r-md);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ps-estado) 9%, var(--plairsoft-bg)), var(--ps-fondo) 60%);
+    color: var(--ps-texto);
+    font-family: var(--plairsoft-font-body);
+    font-size: 15px;
+    line-height: 1.55;
+}
+.plairsoft-notice > .plairsoft-icon,
+.plairsoft-closure > .plairsoft-icon,
+.plairsoft-game-detail__cancelled-notice > .plairsoft-icon,
+.plairsoft-game-detail__finished-notice > .plairsoft-icon { color: var(--ps-estado); margin-top: 2px; }
+.plairsoft-notice__body { min-width: 0; flex: 1; }
+.plairsoft-notice--error { --ps-estado: var(--ps-error); }
+.plairsoft-notice--warning { --ps-estado: var(--ps-aviso); }
+
+/* ── Calendario ───────────────────────────────────────── */
+.plairsoft-calendar .plairsoft-calendar__title {
+    font-size: clamp(28px, 1.6vw + 20px, 40px);
+    line-height: 1.15;
+    margin: 0 0 24px;
+}
 .plairsoft-calendar__empty {
     text-align: center;
-    padding: 60px 0;
-    color: #888;
+    padding: 56px 16px;
+    color: var(--ps-texto-2);
+    border: 1px dashed var(--ps-linea);
+    border-radius: var(--ps-r-lg);
+    background: var(--ps-fondo);
 }
-
+.plairsoft-calendar__empty .plairsoft-icon { color: var(--ps-caqui-texto); margin: 0 auto 12px; display: block; }
 .plairsoft-calendar__grid {
     display: grid;
     /* min(): en un tema de contenido estrecho la tarjeta no se sale de su columna */
-    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 20px;
 }
 
-/* ── Game card (calendar) ─────────────────────────────── */
+/* ── Tarjeta clásica ──────────────────────────────────── */
 .plairsoft-gc,
-.plairsoft-gc:link,
-.plairsoft-gc:visited,
-.plairsoft-gc:hover,
-.plairsoft-gc:active,
-.plairsoft-gc *,
-.plairsoft-gc *:link,
-.plairsoft-gc *:visited {
-    text-decoration: none !important;
-}
+.plairsoft-gc:is(:link, :visited, :hover, :active),
+.plairsoft-gc * { text-decoration: none !important; }
 .plairsoft-gc {
     display: flex;
     flex-direction: column;
-    background: var(--plairsoft-bg);
-    border-radius: var(--plairsoft-radius);
+    background: var(--ps-sup);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-lg);
     overflow: hidden;
-    color: var(--plairsoft-text);
-    border: 1px solid rgba(0,0,0,.08);
-    transition: box-shadow .25s, transform .25s;
+    color: var(--ps-texto);
+    transition: border-color var(--ps-normal) var(--ps-curva), transform var(--ps-normal) var(--ps-curva);
 }
-.plairsoft-gc:hover {
-    box-shadow: 0 10px 40px rgba(0,0,0,.1);
-    transform: translateY(-3px);
-    color: var(--plairsoft-text);
-}
-.plairsoft-gc--cancelled { opacity: .55; filter: grayscale(.4); }
-.plairsoft-gc--finished  { opacity: .7; }
+.plairsoft-gc:hover { border-color: var(--plairsoft-primary); color: var(--ps-texto); }
+.plairsoft-gc--cancelled, .plairsoft-gc--finished { opacity: .72; }
+.plairsoft-gc--cancelled .plairsoft-gc__cover { filter: grayscale(.6); }
 
-/* Cover */
 .plairsoft-gc__cover {
     position: relative;
-    height: 180px;
-    background: #1a1a1a;
+    height: var(--gc-cover-h, 180px);
+    background: var(--plairsoft-secondary);
     overflow: hidden;
 }
 .plairsoft-gc__cover-img {
@@ -142,55 +260,52 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform var(--ps-lento) var(--ps-curva);
 }
+.plairsoft-gc:hover .plairsoft-gc__cover-img:not(.plairsoft-cartel) { transform: scale(1.03); }
 .plairsoft-gc__cover-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,.05) 0%, rgba(0,0,0,.5) 100%);
+    background: linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--plairsoft-secondary) 70%, transparent) 100%);
 }
 
-/* Date badge */
+/* Fecha sobre la portada */
 .plairsoft-gc__date-badge {
     position: absolute;
     top: 12px;
-    right: 12px;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.92);
-    backdrop-filter: blur(8px);
+    left: 12px;
+    min-width: 52px;
+    padding: 6px 8px 7px;
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-sup);
+    color: var(--ps-texto);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.15);
-}
-.plairsoft-gc__date-month {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    color: #666;
     line-height: 1;
 }
-.plairsoft-gc__date-day {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--plairsoft-text);
-    line-height: 1.1;
-}
+.plairsoft-gc--date-circle .plairsoft-gc__date-badge { width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+.plairsoft-gc--date-rounded .plairsoft-gc__date-badge { border-radius: var(--ps-r-lg); }
+.plairsoft-gc--date-square .plairsoft-gc__date-badge { border-radius: var(--ps-r-sm); }
+.plairsoft-gc--date-none .plairsoft-gc__date-badge { display: none; }
+.plairsoft-gc .plairsoft-gc__date-month { color: var(--ps-caqui-texto); font-size: 11px; }
+.plairsoft-gc__date-day { font-size: 22px; font-weight: 700; line-height: 1.05; margin-top: 2px; }
 
-/* Attendees */
+/* Asistentes, abajo de la portada */
 .plairsoft-gc__attendees {
     position: absolute;
-    bottom: 10px;
-    right: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    left: 12px;
+    bottom: 12px;
+    padding: 4px 8px;
+    border-radius: var(--ps-r-sm);
+    background: color-mix(in srgb, var(--plairsoft-secondary) 72%, transparent);
+    color: var(--plairsoft-on-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
 }
 
-/* Body */
 .plairsoft-gc__body {
     padding: 16px 18px 18px;
     display: flex;
@@ -198,831 +313,234 @@
     gap: 10px;
     flex: 1;
 }
-
-.plairsoft-gc__name {
-    font-size: 18px;
-    font-weight: 500;
-    font-family: var(--plairsoft-font-heading);
+.plairsoft-calendar .plairsoft-gc__name { font-size: 19px; line-height: 1.25; margin: 0; }
+.plairsoft-gc__excerpt {
+    font-size: 14px;
+    color: var(--ps-texto-2);
+    line-height: 1.45;
     margin: 0;
-    line-height: 1.25;
-    color: var(--plairsoft-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
+.plairsoft-gc__details { display: flex; flex-direction: column; gap: 6px; }
+.plairsoft-gc__detail { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-gc__detail svg { flex-shrink: 0; color: var(--ps-caqui-texto); }
 
-.plairsoft-gc__details {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+/* Precio y oferta */
+.plairsoft-gc__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 2px; }
+.plairsoft-gc__tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: var(--ps-r-sm);
+    border: 1px solid transparent;
+    line-height: 1.3;
 }
-.plairsoft-gc__detail {
+.plairsoft-gc__tag--price { background: var(--plairsoft-primary); color: var(--plairsoft-on-primary); }
+.plairsoft-gc__tag--free { background: var(--ps-sup-2); color: var(--ps-texto); }
+.plairsoft-gc__tag--offer { background: var(--ps-tinte); border-color: var(--ps-linea); color: var(--ps-caqui-texto); }
+.plairsoft-gc--price-outline .plairsoft-gc__tag--price,
+.plairsoft-gc--price-outline .plairsoft-gc__tag--free { background: transparent; border-color: var(--plairsoft-primary); color: var(--ps-caqui-texto); }
+.plairsoft-gc--price-minimal .plairsoft-gc__tag--price,
+.plairsoft-gc--price-minimal .plairsoft-gc__tag--free { background: transparent; padding: 0; font-size: 18px; font-weight: 700; color: var(--ps-texto); }
+.plairsoft-gc--price-none .plairsoft-gc__tags { display: none; }
+
+/* ── Estado de una partida (tarjetas, lista y mes) ─────── *
+ * Siempre con texto; el icono lo acompaña para no depender del color. */
+.plairsoft-gc__status,
+.plairsoft-card-event__status,
+.plairsoft-card-minimal__status,
+.plairsoft-list__status,
+.plairsoft-card-overlay__status,
+.plairsoft-game-detail__status {
+    --ps-estado: var(--ps-texto-2);
+    --ps-icono: var(--ps-i-punto);
+}
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--open"]        { --ps-estado: var(--ps-exito); --ps-icono: var(--ps-i-punto); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--inscribed"]   { --ps-estado: var(--ps-exito); --ps-icono: var(--ps-i-check); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--in-progress"] { --ps-estado: var(--ps-caqui-texto); --ps-icono: var(--ps-i-juego); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--full"]        { --ps-estado: var(--ps-texto); --ps-icono: var(--ps-i-lleno); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--waitlist"]    { --ps-estado: var(--ps-aviso); --ps-icono: var(--ps-i-reloj); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--closed"]      { --ps-estado: var(--ps-texto-2); --ps-icono: var(--ps-i-candado); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--finished"]    { --ps-estado: var(--ps-texto-3); --ps-icono: var(--ps-i-bandera); }
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-card-minimal__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status)[class*="--cancelled"]   { --ps-estado: var(--ps-error); --ps-icono: var(--ps-i-x); }
+
+.plairsoft-gc__status,
+.plairsoft-card-event__status {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #666;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ps-linea);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ps-estado);
 }
-.plairsoft-gc__detail svg {
+:is(.plairsoft-gc__status, .plairsoft-card-event__status, .plairsoft-list__status, .plairsoft-card-overlay__status, .plairsoft-game-detail__status, .plairsoft-card-minimal__status)::before {
+    content: "";
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
-    opacity: .5;
+    background: currentColor;
+    -webkit-mask: var(--ps-icono) center / contain no-repeat;
+    mask: var(--ps-icono) center / contain no-repeat;
 }
+.plairsoft-gc--status-style-dot .plairsoft-gc__status::before { width: 10px; height: 10px; -webkit-mask-image: var(--ps-i-punto); mask-image: var(--ps-i-punto); }
+.plairsoft-gc--status-style-badge .plairsoft-gc__status {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 4px 10px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-estado);
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-fondo);
+}
+.plairsoft-gc--status-style-none .plairsoft-gc__status { display: none; }
 
-/* Tags */
-.plairsoft-gc__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: auto;
-}
-.plairsoft-gc__tag {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 6px;
-}
-.plairsoft-gc__tag--price {
-    background: var(--plairsoft-primary);
-    color: #fff;
-}
-.plairsoft-gc__tag--free {
-    background: #16a34a;
-    color: #fff;
-}
-.plairsoft-gc__tag--offer {
-    background: #dc2626;
-    color: #fff;
-}
+/* Contenedor de la tarjeta (Apariencia → Card) */
+.plairsoft-gc--card-shadow { border-color: transparent; box-shadow: 0 1px 2px rgb(21 19 15 / .06), 0 4px 16px rgb(21 19 15 / .06); }
+.plairsoft-gc--card-shadow:hover { border-color: var(--plairsoft-primary); }
+.plairsoft-gc--card-flat { border-color: transparent; background: var(--ps-fondo); }
+.plairsoft-gc--card-flat:hover { border-color: var(--ps-linea); }
 
-/* Status */
-.plairsoft-gc__status {
-    font-size: 13px;
-    font-weight: 600;
-    padding-top: 10px;
-    border-top: 1px solid rgba(0,0,0,.06);
-}
-.plairsoft-gc__status--open       { color: var(--plairsoft-status-open, #16a34a); }
-.plairsoft-gc__status--inscribed  { color: #16a34a; font-weight: 700; }
-.plairsoft-gc__status--in-progress{ color: #2563eb; }
-.plairsoft-gc__status--full       { color: var(--plairsoft-status-closed, #dc2626); }
-.plairsoft-gc__status--finished   { color: #6b7280; }
-.plairsoft-gc__status--cancelled  { color: var(--plairsoft-status-closed, #dc2626); }
+/* Extracto en cualquier tarjeta */
+.plairsoft-gc__excerpt + .plairsoft-gc__details { margin-top: 2px; }
 
-/* ── Pagination ──────────────────────────────────────── */
+/* ── Paginación ───────────────────────────────────────── */
 .plairsoft-pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 16px;
-    margin-top: 36px;
+    margin-top: 32px;
     padding-top: 24px;
-    border-top: 1px solid rgba(0,0,0,.08);
+    border-top: 1px solid var(--ps-linea);
 }
-.plairsoft-pagination__btn {
-    padding: 8px 20px;
-    border: 1px solid rgba(0,0,0,.12);
-    border-radius: var(--plairsoft-radius);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--plairsoft-text);
-    text-decoration: none;
-    transition: all .15s;
-}
-.plairsoft-pagination__btn:hover {
-    background: var(--plairsoft-primary);
-    border-color: var(--plairsoft-primary);
-    color: #fff;
-}
-.plairsoft-pagination__info { font-size: 13px; color: #888; }
+.plairsoft-pagination__info { font-size: 14px; color: var(--ps-texto-2); }
 
-/* ── Game detail ─────────────────────────────────────── */
-.plairsoft-game-detail__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    color: #666;
-    text-decoration: none;
-    margin-bottom: 24px;
-}
-.plairsoft-game-detail__back:hover { color: var(--plairsoft-primary); }
-
-/* ── Hero (game detail) ───────────────────────────────── */
-.plairsoft-game-detail__hero {
-    position: relative;
-    border-radius: var(--plairsoft-radius);
+/* ── Tarjeta «Evento» ─────────────────────────────────── */
+.plairsoft-card-event,
+.plairsoft-card-event:is(:link, :visited),
+.plairsoft-card-event * { text-decoration: none !important; }
+.plairsoft-card-event {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--ps-r-lg);
     overflow: hidden;
-    margin-bottom: 28px;
-    /* Mínimo, no fijo: con un título largo o un tema sin border-box el contenido quedaba recortado */
-    min-height: 220px;
-    background: #1a1a1a;
+    border: 1px solid var(--ps-linea);
+    background: var(--ps-sup);
+    color: var(--ps-texto);
+    transition: border-color var(--ps-normal) var(--ps-curva);
 }
-@media (max-width: 768px) {
-    .plairsoft-game-detail__hero { min-height: 180px; }
+.plairsoft-card-event:hover { border-color: var(--plairsoft-primary); color: var(--ps-texto); }
+.plairsoft-card-event__img { position: relative; height: var(--plairsoft-event-cover-h, 200px); background: var(--plairsoft-secondary); overflow: hidden; }
+.plairsoft-card-event__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plairsoft-card-event__gradient { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--plairsoft-secondary) 65%, transparent)); }
+.plairsoft-card-event__date-badge {
+    position: absolute; top: 12px; left: 12px; min-width: 52px; padding: 6px 8px 7px;
+    border-radius: var(--ps-r-sm); background: var(--ps-sup); color: var(--ps-texto);
+    display: flex; flex-direction: column; align-items: center; line-height: 1;
 }
-
-.plairsoft-game-detail__hero-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(.2);
+.plairsoft-card-event .plairsoft-card-event__date-month { color: var(--ps-caqui-texto); font-size: 11px; }
+.plairsoft-card-event__date-day { font-size: 22px; font-weight: 700; line-height: 1.05; margin-top: 2px; }
+.plairsoft-card-event__attendees {
+    position: absolute; left: 12px; bottom: 12px; padding: 4px 8px; border-radius: var(--ps-r-sm);
+    background: color-mix(in srgb, var(--plairsoft-secondary) 72%, transparent); color: var(--plairsoft-on-secondary);
+    font-size: 12px; font-weight: 500;
 }
-
-.plairsoft-game-detail__hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, rgba(0,0,0,.75) 0%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.15) 100%);
-}
-
-.plairsoft-game-detail__hero-content {
-    position: relative;
-    z-index: 1;
-    box-sizing: border-box;
-    min-height: inherit;
-    display: flex;
-    align-items: flex-end;
-    padding: 24px 28px;
-}
-
-.plairsoft-game-detail__hero-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.plairsoft-game-detail__title {
-    font-size: 26px;
-    font-weight: 500;
-    font-family: var(--plairsoft-font-heading);
-    margin: 0;
-    color: #fff;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-}
-
-.plairsoft-game-detail__hero-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-.plairsoft-game-detail__hero-field-logo {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,.2);
-}
-.plairsoft-game-detail__hero-field-name {
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255,255,255,.85);
-}
-.plairsoft-game-detail__hero-rating {
+.plairsoft-card-event__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.plairsoft-calendar .plairsoft-card-event__title { margin: 0; font-size: 19px; line-height: 1.25; }
+.plairsoft-card-event__weekday {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--plairsoft-event-weekday, var(--ps-caqui-texto));
+    font-family: var(--plairsoft-font-body);
     font-size: 12px;
-    color: #facc15;
-    font-weight: 600;
-}
-.plairsoft-game-detail__hero-reviews {
-    font-size: 11px;
-    color: rgba(255,255,255,.45);
-}
-
-.plairsoft-game-detail__hero-badge {
-    display: inline-flex;
-    align-items: center;
-    font-size: 13px;
     font-weight: 500;
-    background: transparent;
-    padding: 5px 14px;
-    border-radius: 6px;
-    border: 1px solid #16a34a;
-    color: #fff;
-    width: fit-content;
-}
-
-.plairsoft-game-detail__layout {
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    gap: 28px;
-    align-items: start;
-}
-@media (max-width: 768px) {
-    .plairsoft-game-detail__layout { grid-template-columns: 1fr; }
-}
-
-/* Sections */
-.plairsoft-game-detail__section {
-    margin-bottom: 28px;
-}
-.plairsoft-game-detail__section h2 {
-    font-size: 22px;
-    font-weight: 500;
-    font-family: var(--plairsoft-font-heading);
-    margin: 0 0 16px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid rgba(0,0,0,.06);
-    color: var(--plairsoft-text);
-    letter-spacing: -0.01em;
-}
-.plairsoft-game-detail__text {
-    font-size: 14px;
-    line-height: 1.8;
-    color: #444;
-}
-
-.plairsoft-game-detail__cancelled-notice {
-    background: #fee2e2;
-    border-left: 4px solid #dc2626;
-    padding: 12px 16px;
-    border-radius: var(--plairsoft-radius);
-    margin-bottom: 24px;
-    font-size: 14px;
-    color: #991b1b;
-}
-
-/* Power gauge grid */
-.plairsoft-power-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 12px;
-}
-
-.plairsoft-power-item {
-    background: #f9fafb;
-    border: 1px solid rgba(0,0,0,.06);
-    border-radius: 10px;
-    padding: 14px 16px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.plairsoft-power-label {
-    font-size: 11px;
-    color: #888;
+    letter-spacing: .08em;
     text-transform: uppercase;
-    letter-spacing: .04em;
-    font-weight: 500;
 }
+.plairsoft-card-event__date-line { font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-card-event__location { font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-card-event__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.plairsoft-card-event__tag {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px;
+    border-radius: var(--ps-r-sm); font-size: 14px; font-weight: 500;
+    background: var(--plairsoft-event-tag, var(--ps-sup-2)); color: var(--plairsoft-event-tag-text, var(--ps-texto));
+}
+.plairsoft-card-event__tag--price { background: var(--plairsoft-event-price, var(--plairsoft-primary)); color: var(--plairsoft-on-event-price, var(--plairsoft-on-primary)); }
 
-.plairsoft-power-value {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--plairsoft-text);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-}
-
-.plairsoft-power-bar {
-    position: relative;
-    height: 6px;
-    margin-top: 8px;
-    border-radius: 99px;
-    overflow: visible;
-}
-
-.plairsoft-power-bar__track {
-    position: absolute;
-    inset: 0;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #22c55e 0%, #22c55e 33%, #eab308 33%, #eab308 50%, #ef4444 50%, #ef4444 100%);
-    opacity: .7;
-}
-
-.plairsoft-power-bar__indicator {
-    position: absolute;
-    top: 50%;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid #fff;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 1px 4px rgba(0,0,0,.4);
-    transition: left .4s ease;
-}
-
-/* Teams */
-.plairsoft-game-detail__teams-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 10px;
-}
-.plairsoft-game-detail__team-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #f9fafb;
-    padding: 12px 16px;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.06);
-}
-.plairsoft-game-detail__team-name { font-weight: 600; font-size: 14px; }
-.plairsoft-game-detail__team-slots { font-size: 12px; color: #888; }
-
-/* Video */
-.plairsoft-game-detail__video {
-    position: relative;
-    padding-bottom: 56.25%;
-    border-radius: var(--plairsoft-radius);
-    overflow: hidden;
-}
-.plairsoft-game-detail__video iframe {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-}
-
-/* Sidebar card */
-.plairsoft-game-detail__card {
-    background: var(--plairsoft-bg);
-    border: 1px solid rgba(0,0,0,.08);
-    border-radius: var(--plairsoft-radius);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: sticky;
-    top: 80px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.06);
-}
-
-.plairsoft-game-detail__price-block {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.plairsoft-game-detail__price-final {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--plairsoft-primary);
-}
-.plairsoft-game-detail__price-original {
-    font-size: 14px;
-    color: #999;
-    text-decoration: line-through;
-}
-.plairsoft-game-detail__price-offer {
-    font-size: 12px;
-    font-weight: 700;
-    color: #dc2626;
-    background: #fee2e2;
-    padding: 2px 8px;
-    border-radius: 4px;
-}
-.plairsoft-game-detail__price-note {
-    font-size: 12px;
-    color: #999;
-}
-
-.plairsoft-game-detail__divider {
-    border: none;
-    border-top: 1px solid rgba(0,0,0,.06);
-    margin: 4px 0;
-}
-
-.plairsoft-game-detail__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-}
-.plairsoft-game-detail__label { color: #888; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
-.plairsoft-game-detail__label svg { opacity: .5; flex-shrink: 0; }
-.plairsoft-game-detail__value { font-weight: 600; }
-
-.plairsoft-game-detail__progress-bar {
-    height: 6px;
-    background: rgba(0,0,0,.06);
-    border-radius: 99px;
-    overflow: hidden;
-}
-.plairsoft-game-detail__progress-fill {
-    height: 100%;
-    background: var(--plairsoft-primary);
-    border-radius: 99px;
-    transition: width .4s;
-}
-.plairsoft-game-detail__progress-fill--full { background: #dc2626; }
-
-.plairsoft-game-detail__slots {
-    font-size: 12px;
-    color: #888;
-    margin: -4px 0 0;
-}
-.plairsoft-game-detail__slots--full { color: #dc2626; font-weight: 600; }
-
-.plairsoft-game-detail__status {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 20px;
-}
-.plairsoft-game-detail__status--open       { background: #16a34a; color: #fff; }
-.plairsoft-game-detail__status--in-progress{ background: #2563eb; color: #fff; }
-.plairsoft-game-detail__status--finished   { background: #6b7280; color: #fff; }
-.plairsoft-game-detail__status--cancelled  { background: #dc2626; color: #fff; }
-
-.plairsoft-game-detail__badge-row { text-align: center; }
-.plairsoft-game-detail__badge {
-    display: inline-block;
-    font-size: 12px;
-    padding: 4px 12px;
-    border-radius: var(--plairsoft-radius);
-}
-.plairsoft-game-detail__badge--password {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.plairsoft-game-detail__field-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.plairsoft-game-detail__field-name { font-weight: 600; font-size: 14px; }
-.plairsoft-game-detail__field-location { font-size: 12px; color: #888; }
-
-/* ── Field card (main content) ───────────────────────── */
-.plairsoft-game-detail__field-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
-    background: #f9fafb;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.06);
-}
-.plairsoft-game-detail__field-card-logo {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid rgba(0,0,0,.08);
-}
-.plairsoft-game-detail__field-card-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-.plairsoft-game-detail__field-card-name {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--plairsoft-text);
-}
-.plairsoft-game-detail__field-card-rating {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--plairsoft-text);
-}
-.plairsoft-game-detail__field-card-stars {
-    color: #facc15;
-    letter-spacing: 1px;
-}
-.plairsoft-game-detail__field-card-reviews {
-    font-weight: 400;
-    color: #888;
-    font-size: 12px;
-}
-.plairsoft-game-detail__field-card-address {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    color: #888;
-}
-.plairsoft-game-detail__field-card-address svg {
-    flex-shrink: 0;
-    opacity: .5;
-}
-
-/* ── CTA Join button — inherits theme styles, only forces width ── */
-.plairsoft-game-detail__cta-join,
-.plairsoft-game-detail__register-btn {
+/* ── Tarjeta «Superpuesta» ────────────────────────────── */
+.plairsoft-card-overlay,
+.plairsoft-card-overlay:is(:link, :visited),
+.plairsoft-card-overlay * { text-decoration: none !important; }
+.plairsoft-card-overlay {
     display: block;
-    width: 100% !important;
-    box-sizing: border-box;
-    padding: 12px 20px;
-    font-size: inherit;
-    font-family: inherit;
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    border-radius: var(--plairsoft-radius);
-}
-.plairsoft-game-detail__cta-join:disabled,
-.plairsoft-game-detail__register-btn:disabled {
-    opacity: .5;
-    cursor: wait;
-}
-.plairsoft-game-detail__register-btn--disabled {
-    opacity: .5;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-.plairsoft-game-detail__cta-note {
-    font-size: 12px;
-    color: inherit;
-    opacity: .6;
-    text-align: center;
-    margin: 8px 0 0;
-    line-height: 1.6;
-}
-.plairsoft-game-detail__register-note {
-    font-size: 12px;
-    color: inherit;
-    opacity: .6;
-    text-align: center;
-    margin: 8px 0 0;
-}
-
-/* ── People grid (players + referees) ─────────────────── */
-.plairsoft-game-detail__count-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 99px;
-    background: var(--plairsoft-primary);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    margin-left: 6px;
-    vertical-align: middle;
-}
-
-.plairsoft-game-detail__people-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 8px;
-}
-
-.plairsoft-game-detail__person-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border: 1px solid rgba(0,0,0,.06);
-    border-radius: var(--plairsoft-radius) !important;
-    transition: border-color .15s;
-}
-
-.plairsoft-game-detail__person-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    position: relative;
+    border-radius: var(--ps-r-lg);
     overflow: hidden;
-    flex-shrink: 0;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 700;
-    color: #888;
+    aspect-ratio: 4 / 3;
+    background: var(--plairsoft-secondary);
+    color: #FFFFFF; /* sobre la foto oscurecida, como el texto de la cabecera de la ficha */
 }
-.plairsoft-game-detail__person-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.plairsoft-card-overlay__img { position: absolute; inset: 0; }
+.plairsoft-card-overlay__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--ps-lento) var(--ps-curva); }
+.plairsoft-card-overlay:hover .plairsoft-card-overlay__img img:not(.plairsoft-cartel) { transform: scale(1.03); }
+.plairsoft-card-overlay__gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top,
+        color-mix(in srgb, var(--plairsoft-overlay-color, #0A0B0B) var(--plairsoft-overlay-opacity, 80%), transparent) 0%,
+        color-mix(in srgb, var(--plairsoft-overlay-color, #0A0B0B) 25%, transparent) 55%,
+        color-mix(in srgb, var(--plairsoft-overlay-color, #0A0B0B) 35%, transparent) 100%);
 }
-.plairsoft-game-detail__person-avatar--referee {
-    background: transparent;
-    color: var(--plairsoft-primary);
+.plairsoft-card-overlay__content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+.plairsoft-card-overlay__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.plairsoft-card-overlay__players,
+.plairsoft-card-overlay__status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: var(--ps-r-sm);
+    background: rgb(10 11 11 / .6); color: #FFFFFF;
 }
+.plairsoft-card-overlay__status { border-left: 3px solid var(--ps-estado); }
+.plairsoft-card-overlay__price { margin-left: auto; font-size: 20px; font-weight: 700; color: var(--plairsoft-overlay-price, #FFFFFF); }
+.plairsoft-calendar .plairsoft-card-overlay__name { font-size: 20px; line-height: 1.2; margin: 0 0 6px; color: #FFFFFF; }
+.plairsoft-card-overlay__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: rgb(255 255 255 / .82); }
+.plairsoft-card-overlay__meta .plairsoft-rating__star,
+.plairsoft-card-overlay__rating .plairsoft-icon { color: color-mix(in srgb, var(--plairsoft-primary) 60%, #FFFFFF); }
+.plairsoft-card-overlay__rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: #FFFFFF; }
 
-.plairsoft-game-detail__person-info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 1px;
+/* ── Tarjeta «Mínima» ─────────────────────────────────── */
+.plairsoft-calendar__grid--minimal { grid-template-columns: 1fr !important; gap: 8px; }
+.plairsoft-card-minimal,
+.plairsoft-card-minimal:is(:link, :visited),
+.plairsoft-card-minimal * { text-decoration: none !important; }
+.plairsoft-card-minimal {
+    display: flex; align-items: center; gap: 16px; padding: 14px 16px;
+    border-radius: var(--ps-r-lg); border: 1px solid var(--ps-linea); background: var(--ps-sup); color: var(--ps-texto);
+    transition: border-color var(--ps-normal) var(--ps-curva);
 }
-.plairsoft-game-detail__person-name {
-    font-weight: 500;
-    font-size: 13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--plairsoft-text);
-}
-.plairsoft-game-detail__person-role {
-    font-size: 11px;
-    color: #888;
-    font-weight: 500;
-}
-.plairsoft-game-detail__person-role--referee {
-    color: var(--plairsoft-primary);
-    font-weight: 600;
-}
+.plairsoft-card-minimal:hover { border-color: var(--plairsoft-primary); color: var(--ps-texto); }
+.plairsoft-card-minimal__left { flex-shrink: 0; }
+.plairsoft-card-minimal__date { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 8px 6px; background: var(--ps-fondo); border: 1px solid var(--ps-linea); border-radius: var(--ps-r-md); line-height: 1; }
+.plairsoft-card-minimal__day { font-size: 22px; font-weight: 700; }
+.plairsoft-card-minimal .plairsoft-card-minimal__month { color: var(--ps-caqui-texto); margin-top: 3px; }
+.plairsoft-card-minimal__center { flex: 1; min-width: 0; }
+.plairsoft-calendar .plairsoft-card-minimal__name { font-size: 17px; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plairsoft-card-minimal__info { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-card-minimal__status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ps-estado); }
+.plairsoft-card-minimal__right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.plairsoft-card-minimal__price { font-size: 18px; font-weight: 700; }
+.plairsoft-card-minimal__price--free { font-size: 14px; font-weight: 500; color: var(--ps-texto-2); }
+.plairsoft-card-minimal__thumb { width: 72px; height: 54px; border-radius: var(--ps-r-md); overflow: hidden; background: var(--plairsoft-secondary); }
+.plairsoft-card-minimal__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* ── Teams detail ────────────────────────────────────── */
-.plairsoft-game-detail__teams-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px;
-}
-.plairsoft-game-detail__team-card {
-    background: #f9fafb;
-    padding: 14px 16px;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.06);
-}
-.plairsoft-game-detail__team-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-.plairsoft-game-detail__team-name { font-weight: 500; font-size: 14px; }
-.plairsoft-game-detail__team-slots { font-size: 12px; color: #888; }
-.plairsoft-game-detail__team-players {
-    margin: 0;
-    padding: 0 0 0 16px;
-    font-size: 13px;
-    color: #555;
-}
-.plairsoft-game-detail__team-players li {
-    padding: 2px 0;
-}
-
-/* ── Payment methods ─────────────────────────────────── */
-.plairsoft-game-detail__payment-methods {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.plairsoft-game-detail__payment-badge {
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 20px;
-    background: #f3f4f6;
-    color: #555;
-    font-weight: 500;
-}
-
-/* ── User session bar ────────────────────────────────── */
-.plairsoft-game-detail__user-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 0;
-    gap: 10px;
-}
-.plairsoft-game-detail__user-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-.plairsoft-game-detail__user-avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-.plairsoft-game-detail__user-name {
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.plairsoft-game-detail__logout-btn {
-    font-size: 11px;
-    color: #999;
-    background: none;
-    border: none;
-    cursor: pointer;
-    white-space: nowrap;
-    text-decoration: underline;
-}
-.plairsoft-game-detail__logout-btn:hover { color: #dc2626; }
-
-/* ── Registered badge ────────────────────────────────── */
-.plairsoft-game-detail__registered-badge {
-    text-align: center;
-    padding: 12px;
-    border-radius: var(--plairsoft-radius);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.plairsoft-game-detail__leave-btn {
-    display: block;
-    width: 100% !important;
-    box-sizing: border-box;
-    padding: 10px;
-    border-radius: var(--plairsoft-radius);
-    font-size: inherit;
-    font-family: inherit;
-    cursor: pointer;
-    text-align: center;
-    opacity: .7;
-}
-.plairsoft-game-detail__leave-btn:hover {
-    opacity: 1;
-}
-
-/* ── Team select ─────────────────────────────────────── */
-.plairsoft-game-detail__team-select {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.plairsoft-game-detail__select {
-    width: 100%;
-    padding: 8px 12px;
-    border: 1px solid rgba(0,0,0,.12);
-    border-radius: var(--plairsoft-radius);
-    font-size: 13px;
-    background: #fff;
-}
-
-/* ── Feedback ────────────────────────────────────────── */
-.plairsoft-game-detail__feedback {
-    padding: 10px 14px;
-    border-radius: var(--plairsoft-radius);
-    font-size: 13px;
-    text-align: center;
-    font-weight: 500;
-}
-.plairsoft-game-detail__feedback--success {
-    background: #dcfce7;
-    color: #166534;
-}
-.plairsoft-game-detail__feedback--error {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-/* ── Mobile sticky bottom bar ────────────────────────── */
-.plairsoft-game-detail__mobile-bar {
-    display: none;
-}
-@media (max-width: 768px) {
-    .plairsoft-game-detail__mobile-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 99998;
-        background: var(--plairsoft-secondary, #0a0b0a);
-        padding: 12px 20px;
-        box-shadow: 0 -4px 20px rgba(0,0,0,.2);
-    }
-    .plairsoft-game-detail__mobile-bar-price {
-        display: flex;
-        flex-direction: column;
-    }
-    .plairsoft-game-detail__mobile-bar-label {
-        font-size: 11px;
-        color: rgba(255,255,255,.5);
-    }
-    .plairsoft-game-detail__mobile-bar-amount {
-        font-size: 20px;
-        font-weight: 800;
-        color: #fff;
-    }
-    .plairsoft-game-detail__mobile-bar-btn {
-        padding: 12px 28px;
-        background: var(--plairsoft-primary, #9A8866);
-        color: #fff !important;
-        border: none;
-        border-radius: 10px;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: opacity .15s;
-        white-space: nowrap;
-    }
-    .plairsoft-game-detail__mobile-bar-btn:hover { opacity: .85; }
-    .plairsoft-game-detail__mobile-bar-btn--inscribed {
-        background: #16a34a;
-        cursor: default;
-    }
-    /* Add bottom padding to page so content isn't hidden behind the bar */
-    .plairsoft-game-detail {
-        padding-bottom: 80px !important;
-    }
-}
-
-/* ═══════════════════════════════════════════════════════
-   WITH SIDEBAR LAYOUT
-   ═══════════════════════════════════════════════════════ */
+/* ── Con barra lateral ────────────────────────────────── */
 .plairsoft-calendar__content--with-sidebar {
     display: flex;
     flex-wrap: wrap; /* sin sitio para las dos columnas (tema estrecho), la barra baja debajo */
@@ -1035,73 +553,48 @@
     .plairsoft-calendar__content--with-sidebar { flex-direction: column; }
 }
 
-/* ═══════════════════════════════════════════════════════
-   LIST VIEW
-   ═══════════════════════════════════════════════════════ */
+/* ── Vista de lista ───────────────────────────────────── */
 .plairsoft-list { display: flex; flex-direction: column; gap: 8px; }
-
 .plairsoft-list__item,
-.plairsoft-list__item:link,
-.plairsoft-list__item:visited,
-.plairsoft-list__item *  { text-decoration: none !important; }
+.plairsoft-list__item:is(:link, :visited),
+.plairsoft-list__item * { text-decoration: none !important; }
 .plairsoft-list__item {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 14px 18px;
-    background: var(--plairsoft-bg);
-    border: 1px solid rgba(0,0,0,.06);
-    border-radius: var(--plairsoft-radius);
-    color: var(--plairsoft-text);
-    transition: box-shadow .2s, border-color .2s;
+    min-height: 76px;
+    padding: 12px 16px;
+    background: var(--ps-sup);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-lg);
+    color: var(--ps-texto);
+    transition: border-color var(--ps-normal) var(--ps-curva);
 }
-.plairsoft-list__item:hover {
-    border-color: var(--plairsoft-primary);
-    box-shadow: 0 4px 16px rgba(0,0,0,.06);
-    color: var(--plairsoft-text);
-}
-.plairsoft-list__item--cancelled { opacity: .5; }
-.plairsoft-list__item--finished  { opacity: .7; }
-
+.plairsoft-list__item:hover { border-color: var(--plairsoft-primary); color: var(--ps-texto); }
+.plairsoft-list__item--cancelled, .plairsoft-list__item--finished { opacity: .72; }
 .plairsoft-list__date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 44px;
-    padding: 6px;
-    background: #f3f4f6;
-    border-radius: var(--plairsoft-radius);
+    display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 8px 6px;
+    background: var(--ps-fondo); border: 1px solid var(--ps-linea); border-radius: var(--ps-r-md); line-height: 1;
 }
-.plairsoft-list__date-day { font-size: 22px; font-weight: 800; color: var(--plairsoft-text); line-height: 1; }
-.plairsoft-list__date-month { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .06em; }
-
-.plairsoft-list__thumb {
-    width: 64px;
-    height: 48px;
-    border-radius: 6px;
-    overflow: hidden;
-    flex-shrink: 0;
-}
-.plairsoft-list__thumb img { width: 100%; height: 100%; object-fit: cover; }
-
+.plairsoft-list__date-day { font-size: 22px; font-weight: 700; }
+.plairsoft-list .plairsoft-list__date-month { color: var(--ps-caqui-texto); margin-top: 3px; }
+.plairsoft-list__thumb { width: 72px; height: 54px; border-radius: var(--ps-r-md); overflow: hidden; flex-shrink: 0; background: var(--plairsoft-secondary); }
+.plairsoft-list__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .plairsoft-list__info { flex: 1; min-width: 0; }
-.plairsoft-list__name { font-size: 15px; font-weight: 500; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plairsoft-list__meta { display: flex; gap: 12px; font-size: 12px; color: #888; margin-top: 3px; }
-
-.plairsoft-list__price { font-size: 16px; font-weight: 800; color: var(--plairsoft-primary); white-space: nowrap; }
-
-.plairsoft-list__status { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
-.plairsoft-list__status--open       { background: #dcfce7; color: #16a34a; }
-.plairsoft-list__status--inscribed  { background: #dcfce7; color: #16a34a; font-weight: 700; }
-.plairsoft-list__status--in-progress{ background: #dbeafe; color: #2563eb; }
-.plairsoft-list__status--full       { background: #fee2e2; color: #dc2626; }
-.plairsoft-list__status--finished   { background: #f3f4f6; color: #6b7280; }
-.plairsoft-list__status--cancelled  { background: #fee2e2; color: #dc2626; }
-
+.plairsoft-calendar .plairsoft-list__name { font-size: 17px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plairsoft-list__meta { display: flex; gap: 4px 14px; font-size: 14px; color: var(--ps-texto-2); margin-top: 2px; }
+.plairsoft-list__price { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.plairsoft-list__status {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
+    font-size: 13px; font-weight: 500; padding: 2px 10px; white-space: nowrap;
+    border: 1px solid var(--ps-linea); border-left: 3px solid var(--ps-estado); border-radius: var(--ps-r-sm);
+    background: var(--ps-fondo); color: var(--ps-estado);
+}
+.plairsoft-list__status--full, .plairsoft-list__status--closed { color: var(--ps-texto-2); }
 @media (max-width: 640px) {
-    .plairsoft-list__item { flex-wrap: wrap; gap: 10px; }
+    .plairsoft-list__item { flex-wrap: wrap; gap: 10px 12px; }
     .plairsoft-list__thumb { display: none; }
-    .plairsoft-list__price { font-size: 14px; }
+    .plairsoft-list__price { font-size: 15px; }
     /* El nombre ocupa su fila y el precio y el estado bajan a la siguiente: con pesos («$ 150.000»)
        el precio no cabía al lado y el texto se encogía hasta quedar debajo de él */
     .plairsoft-list__info { flex-basis: calc(100% - 80px); }
@@ -1109,117 +602,62 @@
     .plairsoft-list__price { margin-left: auto; }
 }
 
-/* ═══════════════════════════════════════════════════════
-   CALENDAR MONTH VIEW
-   ═══════════════════════════════════════════════════════ */
-.plairsoft-month__nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
-.plairsoft-month__title {
-    font-size: 20px;
-    font-weight: 700;
-    font-family: var(--plairsoft-font-heading);
-    margin: 0;
-    text-transform: capitalize;
-}
-.plairsoft-month__nav-btn {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.1);
-    text-decoration: none;
-    color: var(--plairsoft-text);
-    font-size: 18px;
-    transition: background .15s;
-}
-.plairsoft-month__nav-btn:hover { background: #f3f4f6; }
-
+/* ── Vista de mes ─────────────────────────────────────── */
+.plairsoft-month__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.plairsoft-calendar .plairsoft-month__title { font-size: 22px; margin: 0; text-transform: capitalize; }
+.plairsoft-calendar .plairsoft-month__nav-btn { width: var(--ps-control-m); padding: 0; }
 .plairsoft-month__grid {
     display: grid;
     /* minmax(0, …): sin él, el nombre de una partida ensancha su columna (no se cortaba con …) */
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    border: 1px solid rgba(0,0,0,.08);
-    border-radius: var(--plairsoft-radius);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-lg);
     overflow: hidden;
+    background: var(--ps-linea);
+    gap: 1px;
 }
-
-.plairsoft-month__header {
-    padding: 8px;
-    text-align: center;
-    font-size: 11px;
-    font-weight: 700;
-    color: #888;
-    text-transform: uppercase;
-    background: #f9fafb;
-    border-bottom: 1px solid rgba(0,0,0,.06);
-}
-
-.plairsoft-month__cell {
-    min-height: 90px;
-    padding: 6px;
-    border-right: 1px solid rgba(0,0,0,.04);
-    border-bottom: 1px solid rgba(0,0,0,.04);
-    background: var(--plairsoft-bg);
-    position: relative;
-}
-.plairsoft-month__cell--empty { background: #fafafa; }
-.plairsoft-month__cell--today { background: #fffbeb; }
-.plairsoft-month__cell--has-games { background: #f0fdf4; }
-
+/* Lo que queda de la última semana: con el fondo vacío (si no, se ve el color de las líneas) */
+.plairsoft-month__grid::after { content: ""; grid-column-end: -1; background: var(--ps-fondo); }
+.plairsoft-month .plairsoft-month__header { padding: 10px 6px; text-align: center; color: var(--ps-texto-2); background: var(--ps-fondo); }
+.plairsoft-month__cell { min-height: 104px; padding: 8px; background: var(--ps-sup); position: relative; }
+.plairsoft-month__cell--empty { background: var(--ps-fondo); }
 .plairsoft-month__day {
-    font-size: 12px;
-    font-weight: 600;
-    color: #888;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 26px; border-radius: 50%;
+    font-size: 13px; font-weight: 500; color: var(--ps-texto-2);
 }
-.plairsoft-month__cell--today .plairsoft-month__day {
-    color: var(--plairsoft-primary);
-    font-weight: 800;
-}
-
-.plairsoft-month__events {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin-top: 4px;
-}
-
+.plairsoft-month__cell--today .plairsoft-month__day { background: var(--plairsoft-primary); color: var(--plairsoft-on-primary); font-weight: 700; }
+.plairsoft-month__cell--has-games .plairsoft-month__day { color: var(--ps-texto); }
+.plairsoft-month__events { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .plairsoft-month__event,
-.plairsoft-month__event:link,
-.plairsoft-month__event:visited { text-decoration: none !important; }
+.plairsoft-month__event:is(:link, :visited) { text-decoration: none !important; }
 .plairsoft-month__event {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    --ps-estado: var(--plairsoft-primary);
+    display: flex; align-items: center; gap: 6px; min-height: 26px;
     padding: 3px 6px;
-    border-radius: 4px;
-    font-size: 10px;
-    background: var(--plairsoft-primary);
-    color: #fff;
-    transition: opacity .15s;
+    border-radius: var(--ps-r-sm);
+    border-left: 3px solid var(--ps-estado);
+    background: var(--ps-tinte);
+    color: var(--ps-texto);
+    font-size: 12px;
+    line-height: 1.3;
     overflow: hidden;
+    transition: background-color var(--ps-rapido) var(--ps-curva);
 }
-.plairsoft-month__event:hover { opacity: .8; color: #fff; }
-.plairsoft-month__event--cancelled { background: #dc2626; opacity: .6; }
-.plairsoft-month__event--inscribed { background: #16a34a; }
-.plairsoft-month__event--finished { background: #6b7280; opacity: .7; }
-
-.plairsoft-month__event-time { font-weight: 700; flex-shrink: 0; }
+.plairsoft-month__event:hover { background: var(--ps-sup-2); color: var(--ps-texto); }
+.plairsoft-month__event--inscribed { --ps-estado: var(--ps-exito); }
+.plairsoft-month__event--waitlist { --ps-estado: var(--ps-aviso); }
+.plairsoft-month__event--full, .plairsoft-month__event--closed, .plairsoft-month__event--finished { --ps-estado: var(--ps-linea-fuerte); background: var(--ps-fondo); color: var(--ps-texto-2); }
+.plairsoft-month__event--cancelled { --ps-estado: var(--ps-error); background: var(--ps-fondo); color: var(--ps-texto-3); text-decoration: line-through !important; }
+.plairsoft-month__event-time { font-weight: 600; flex-shrink: 0; }
 .plairsoft-month__event-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 @media (max-width: 640px) {
-    .plairsoft-month__cell { min-height: 60px; padding: 4px; }
+    .plairsoft-month__cell { min-height: 64px; padding: 4px; }
+    .plairsoft-month__event { padding: 2px 4px; font-size: 11px; }
     .plairsoft-month__event-name { display: none; }
 }
 
-/* ═══════════════════════════════════════════════════════
-   SIDEBAR
-   ═══════════════════════════════════════════════════════ */
+/* ── Barra lateral del calendario ─────────────────────── */
 .plairsoft-sidebar {
     width: 300px;
     flex-shrink: 0;
@@ -1227,574 +665,646 @@
     flex-direction: column;
     gap: 16px;
     position: sticky;
-    top: 80px;
+    top: 96px;
+    font-family: var(--plairsoft-font-body);
+    color: var(--ps-texto);
 }
-@media (max-width: 900px) {
-    .plairsoft-sidebar { width: 100%; position: static; }
-}
-
+@media (max-width: 900px) { .plairsoft-sidebar { width: 100%; position: static; } }
 .plairsoft-sidebar__card {
-    background: var(--plairsoft-bg);
-    border: 1px solid rgba(0,0,0,.08);
-    border-radius: var(--plairsoft-radius);
+    background: var(--ps-sup);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-lg);
     padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
-
-.plairsoft-sidebar__field-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.plairsoft-sidebar__field-logo {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid rgba(0,0,0,.08);
-}
-.plairsoft-sidebar__field-name {
-    font-size: 15px;
-    display: block;
-    color: var(--plairsoft-text);
-}
-.plairsoft-sidebar__rating {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 2px;
-}
-.plairsoft-sidebar__stars { color: #facc15; letter-spacing: 1px; }
-.plairsoft-sidebar__reviews { font-weight: 400; color: #888; font-size: 12px; }
-
-.plairsoft-sidebar__row {
-    display: flex;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--plairsoft-text);
-    line-height: 1.5;
-}
-.plairsoft-sidebar__row svg { flex-shrink: 0; margin-top: 2px; opacity: .5; }
-.plairsoft-sidebar__row a { color: var(--plairsoft-primary); text-decoration: none; }
-.plairsoft-sidebar__row a:hover { text-decoration: underline; }
-.plairsoft-sidebar__muted { color: #888; font-size: 12px; }
-
-.plairsoft-sidebar__directions-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px;
-    background: var(--plairsoft-primary);
-    color: #fff;
-    border-radius: var(--plairsoft-radius);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity .15s;
-}
-.plairsoft-sidebar__directions-btn:hover { opacity: .85; color: #fff; }
-
-.plairsoft-sidebar__heading {
-    font-size: 14px;
-    font-weight: 700;
-    margin: 0;
-    color: var(--plairsoft-text);
-}
-
-.plairsoft-sidebar__organizer {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.plairsoft-sidebar__organizer strong { font-size: 14px; }
-.plairsoft-sidebar__org-detail {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #666;
-    text-decoration: none;
-}
-.plairsoft-sidebar__org-detail:hover { color: var(--plairsoft-primary); }
-.plairsoft-sidebar__org-detail svg { opacity: .5; }
-
-.plairsoft-sidebar__share-text {
-    font-size: 12px;
-    color: #888;
-    margin: 0;
-}
-.plairsoft-sidebar__share-btns {
-    display: flex;
-    gap: 8px;
-}
+.plairsoft-sidebar__field-header { display: flex; align-items: center; gap: 12px; }
+.plairsoft-sidebar__field-logo { width: 52px; height: 52px; border-radius: var(--ps-r-md); object-fit: cover; flex-shrink: 0; border: 1px solid var(--ps-linea); }
+.plairsoft-sidebar__field-name { font-size: 17px; font-weight: 700; display: block; color: var(--ps-texto); font-family: var(--plairsoft-font-heading); }
+.plairsoft-sidebar__rating { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; margin-top: 2px; }
+.plairsoft-sidebar__stars { display: inline-flex; gap: 1px; color: var(--plairsoft-primary); }
+.plairsoft-sidebar__stars .plairsoft-icon--empty { color: var(--ps-linea); }
+.plairsoft-sidebar__reviews { font-weight: 400; color: var(--ps-texto-3); font-size: 13px; }
+.plairsoft-sidebar__row { display: flex; gap: 10px; font-size: 14px; color: var(--ps-texto); line-height: 1.5; }
+.plairsoft-sidebar__row svg { flex-shrink: 0; margin-top: 3px; color: var(--ps-caqui-texto); }
+.plairsoft-sidebar__row a { color: var(--ps-caqui-texto); text-decoration: underline; text-underline-offset: 2px; }
+.plairsoft-sidebar__muted { color: var(--ps-texto-2); font-size: 13px; }
+.plairsoft-sidebar .plairsoft-sidebar__directions-btn { width: 100%; min-height: var(--ps-control-m); font-size: 15px; }
+.plairsoft-sidebar .plairsoft-sidebar__heading { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-texto-2); margin: 0; font-family: var(--plairsoft-font-body); }
+.plairsoft-sidebar__organizer { display: flex; flex-direction: column; gap: 6px; }
+.plairsoft-sidebar__organizer strong { font-size: 15px; }
+.plairsoft-sidebar__org-detail { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; color: var(--ps-texto-2); text-decoration: none; }
+.plairsoft-sidebar__org-detail:hover { color: var(--ps-caqui-texto); }
+.plairsoft-sidebar__org-detail svg { color: var(--ps-caqui-texto); }
+.plairsoft-sidebar__share-text { font-size: 13px; color: var(--ps-texto-2); margin: 0; }
+.plairsoft-sidebar__share-btns { display: flex; gap: 8px; }
 .plairsoft-sidebar__share-btn {
-    width: 40px;
-    height: 40px;
+    width: var(--ps-control-m); height: var(--ps-control-m);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--ps-r-md); border: 1px solid var(--ps-linea-fuerte); background: transparent;
+    color: var(--ps-texto); cursor: pointer; text-decoration: none;
+    transition: border-color var(--ps-rapido) var(--ps-curva), background-color var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-sidebar__share-btn:hover { border-color: var(--plairsoft-primary); background: var(--ps-fondo); color: var(--ps-texto); }
+
+/* ── Ficha de partida ─────────────────────────────────── */
+.plairsoft-game-detail .plairsoft-game-detail__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--ps-control-m);
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: var(--ps-texto-2);
+    text-decoration: none;
+    transition: color var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-game-detail .plairsoft-game-detail__back:hover { color: var(--ps-caqui-texto); }
+
+/* Cabecera con la portada o el cartel */
+.plairsoft-game-detail__hero {
+    position: relative;
+    border-radius: var(--ps-r-lg);
+    overflow: hidden;
+    margin-bottom: 32px;
+    /* Mínimo, no fijo: con un título largo o un tema sin border-box el contenido quedaba recortado */
+    min-height: 320px;
+    background: var(--plairsoft-secondary);
+    color: #FFFFFF; /* sobre la imagen oscurecida */
+}
+@media (max-width: 768px) { .plairsoft-game-detail__hero { min-height: 240px; margin-bottom: 24px; } }
+.plairsoft-game-detail__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plairsoft-game-detail__hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgb(10 11 11 / .88) 0%, rgb(10 11 11 / .45) 45%, rgb(10 11 11 / .1) 100%),
+        linear-gradient(to right, rgb(10 11 11 / .55) 0%, transparent 65%);
+}
+.plairsoft-game-detail__hero-content {
+    position: relative;
+    z-index: 1;
+    min-height: inherit;
+    display: flex;
+    align-items: flex-end;
+    padding: 28px 32px;
+}
+@media (max-width: 768px) { .plairsoft-game-detail__hero-content { padding: 20px; } }
+.plairsoft-game-detail__hero-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: min(680px, 100%); }
+.plairsoft-game-detail .plairsoft-game-detail__title {
+    font-size: clamp(28px, 2.4vw + 16px, 44px);
+    line-height: 1.1;
+    margin: 0;
+    color: #FFFFFF;
+    text-wrap: balance;
+}
+.plairsoft-game-detail__hero-meta { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 15px; }
+.plairsoft-game-detail__hero-field-logo { width: 28px; height: 28px; border-radius: var(--ps-r-sm); object-fit: cover; border: 1px solid rgb(255 255 255 / .25); }
+.plairsoft-game-detail__hero-field-name { font-weight: 500; color: rgb(255 255 255 / .92); }
+.plairsoft-game-detail__hero-meta .plairsoft-rating { color: #FFFFFF; }
+.plairsoft-game-detail__hero-meta .plairsoft-rating__star { color: color-mix(in srgb, var(--plairsoft-primary) 55%, #FFFFFF); }
+.plairsoft-game-detail__hero-meta .plairsoft-rating__count { color: rgb(255 255 255 / .7); }
+.plairsoft-game-detail__hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: var(--ps-r-sm);
+    border: 1px solid rgb(255 255 255 / .3);
+    background: rgb(255 255 255 / .1);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 500;
+}
+.plairsoft-game-detail__hero-badge .plairsoft-icon { color: color-mix(in srgb, var(--plairsoft-primary) 55%, #FFFFFF); }
+/* Estado en la cabecera (cancelada, terminada, en curso, privada): chip sobre la imagen */
+.plairsoft-game-detail__hero-bottom .plairsoft-game-detail__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--ps-r-sm);
+    border-left: 3px solid var(--ps-estado);
+    background: rgb(10 11 11 / .7);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+}
+.plairsoft-game-detail__hero-bottom .plairsoft-game-detail__status:not([class*="--"]) { --ps-icono: var(--ps-i-candado); --ps-estado: var(--plairsoft-primary); }
+
+/* Columnas */
+.plairsoft-game-detail__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px;
+    align-items: start;
+}
+@media (max-width: 960px) { .plairsoft-game-detail__layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; } }
+@media (max-width: 768px) { .plairsoft-game-detail__layout { grid-template-columns: 1fr; } }
+
+/* Secciones */
+.plairsoft-game-detail__section { margin-bottom: 36px; }
+.plairsoft-game-detail .plairsoft-game-detail__section h2 {
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.08);
-    background: var(--plairsoft-bg);
-    color: #555;
-    cursor: pointer;
-    transition: all .15s;
-    text-decoration: none;
+    gap: 10px;
+    font-size: 21px;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
 }
-.plairsoft-sidebar__share-btn:hover { border-color: var(--plairsoft-primary); color: var(--plairsoft-primary); }
-.plairsoft-sidebar__share-btn--wa:hover { color: #25d366; border-color: #25d366; }
-.plairsoft-sidebar__share-btn--tw:hover { color: #1da1f2; border-color: #1da1f2; }
-.plairsoft-sidebar__share-btn--fb:hover { color: #1877f2; border-color: #1877f2; }
-
-/* Excerpt in grid card */
-.plairsoft-gc__excerpt {
-    font-size: 12px;
-    color: #888;
-    line-height: 1.4;
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+.plairsoft-game-detail .plairsoft-game-detail__section h2::before {
+    content: "";
+    width: 4px;
+    height: 1em;
+    border-radius: 1px;
+    background: var(--plairsoft-primary);
+    flex-shrink: 0;
 }
+.plairsoft-game-detail__text { font-size: 16px; line-height: 1.65; color: var(--ps-texto); }
+.plairsoft-game-detail__text p + p { margin-top: .75em; }
+.plairsoft-game-detail__muted { font-size: 14px; color: var(--ps-texto-2); margin: 0 0 12px; }
 
-/* ═══ Card Design: Overlay ═══════════════════════════════ */
-.plairsoft-card-overlay,
-.plairsoft-card-overlay:link,
-.plairsoft-card-overlay:visited,
-.plairsoft-card-overlay *  { text-decoration: none !important; }
-.plairsoft-card-overlay {
-    display: block;
-    position: relative;
-    border-radius: var(--plairsoft-radius);
-    overflow: hidden;
-    aspect-ratio: 4/3;
-    color: #fff;
-    transition: transform .25s, box-shadow .25s;
-}
-.plairsoft-card-overlay:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(0,0,0,.15); }
-.plairsoft-card-overlay__img { position: absolute; inset: 0; }
-.plairsoft-card-overlay__img img { width: 100%; height: 100%; object-fit: cover; }
-.plairsoft-card-overlay__gradient { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--plairsoft-overlay-color, #000) var(--plairsoft-overlay-opacity, 80)%, transparent) 0%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%); }
-.plairsoft-card-overlay__content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
-.plairsoft-card-overlay__top { display: flex; justify-content: space-between; align-items: flex-start; }
-.plairsoft-card-overlay__players { font-size: 11px; font-weight: 600; background: rgba(255,255,255,.15); padding: 3px 10px; border-radius: 20px; backdrop-filter: blur(4px); }
-.plairsoft-card-overlay__price { font-size: 18px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.4); color: var(--plairsoft-overlay-price, #fff); }
-.plairsoft-card-overlay__bottom {}
-.plairsoft-card-overlay__name { font-size: 18px; font-weight: 800; margin: 0 0 4px; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,.4); color: #fff; }
-.plairsoft-card-overlay__meta { display: flex; gap: 8px; font-size: 12px; color: rgba(255,255,255,.7); }
-.plairsoft-card-overlay__rating { color: #facc15; font-weight: 600; }
+/* Cancelada y terminada */
+.plairsoft-game-detail__cancelled-notice { --ps-estado: var(--ps-error); flex-direction: column; gap: 4px; }
+.plairsoft-game-detail__finished-notice { --ps-estado: var(--ps-texto-3); }
+.plairsoft-game-detail__cancelled-notice strong { display: block; font-size: 16px; }
+.plairsoft-game-detail__cancelled-notice p { margin: 0 0 4px; color: var(--ps-texto-2); }
+.plairsoft-game-detail__cancelled-notice a,
+.plairsoft-game-detail__finished-notice a { color: var(--ps-caqui-texto); font-weight: 500; }
 
-/* ═══ Card Design: Event ════════════════════════════════ */
-.plairsoft-card-event,
-.plairsoft-card-event:link,
-.plairsoft-card-event:visited,
-.plairsoft-card-event *  { text-decoration: none !important; }
-.plairsoft-card-event {
+/* Potencias: barra de julios con la escala de la marca (degradado de potencia) */
+.plairsoft-power-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr)); gap: 12px; }
+.plairsoft-power-item {
+    background: var(--ps-fondo);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    padding: 14px 16px 16px;
     display: flex;
     flex-direction: column;
-    border-radius: var(--plairsoft-radius);
-    overflow: hidden;
-    border: 1px solid rgba(0,0,0,.08);
-    background: var(--plairsoft-bg);
-    color: var(--plairsoft-text);
-    transition: transform .25s, box-shadow .25s;
+    gap: 2px;
 }
-.plairsoft-card-event:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(0,0,0,.1); color: var(--plairsoft-text); }
-.plairsoft-card-event__img { position: relative; height: var(--plairsoft-event-cover-h, 200px); background: #1a1a1a; overflow: hidden; }
-.plairsoft-card-event__img img { width: 100%; height: 100%; object-fit: cover; }
-.plairsoft-card-event__gradient { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.05), rgba(0,0,0,.4)); }
-.plairsoft-card-event__date-badge { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; border-radius: 8px; background: rgba(255,255,255,.95); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-.plairsoft-card-event__date-month { font-size: 9px; font-weight: 700; color: var(--plairsoft-primary); letter-spacing: .08em; }
-.plairsoft-card-event__date-day { font-size: 22px; font-weight: 800; color: var(--plairsoft-text); line-height: 1; }
-.plairsoft-card-event__attendees { position: absolute; bottom: 10px; right: 12px; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-.plairsoft-card-event__body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.plairsoft-card-event__title { margin: 0; font-size: 17px; font-weight: 800; font-family: var(--plairsoft-font-heading); line-height: 1.3; }
-.plairsoft-card-event__weekday { color: var(--plairsoft-event-weekday, var(--plairsoft-primary)); text-transform: uppercase; font-size: 14px; }
-.plairsoft-card-event__date-line { font-size: 13px; color: #666; }
-.plairsoft-card-event__location { font-size: 12px; color: #888; }
-.plairsoft-card-event__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-.plairsoft-card-event__tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--plairsoft-event-tag, var(--plairsoft-primary)); color: #fff; }
-.plairsoft-card-event__tag--price { background: var(--plairsoft-event-price, #dc2626); }
-.plairsoft-card-event__status { font-size: 13px; font-weight: 600; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.06); }
-.plairsoft-card-event__status--open { color: #16a34a; }
-.plairsoft-card-event__status--inscribed { color: #16a34a; font-weight: 700; }
-.plairsoft-card-event__status--full { color: #dc2626; }
-.plairsoft-card-event__status--finished { color: #6b7280; }
-.plairsoft-card-event__status--cancelled { color: #dc2626; }
-
-/* ═══ Card Design: Minimal ══════════════════════════════ */
-.plairsoft-calendar__grid--minimal { grid-template-columns: 1fr !important; gap: 8px; }
-.plairsoft-card-minimal,
-.plairsoft-card-minimal:link,
-.plairsoft-card-minimal:visited,
-.plairsoft-card-minimal *  { text-decoration: none !important; }
-.plairsoft-card-minimal {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 20px;
-    border-radius: var(--plairsoft-radius);
-    border: 1px solid rgba(0,0,0,.06);
-    background: var(--plairsoft-bg);
-    color: var(--plairsoft-text);
-    transition: border-color .2s, box-shadow .2s;
+.plairsoft-power-item .plairsoft-power-label { color: var(--ps-texto-2); }
+.plairsoft-power-value { font-size: 26px; font-weight: 700; color: var(--ps-texto); line-height: 1.2; font-family: var(--plairsoft-font-heading); }
+.plairsoft-power-bar { position: relative; height: 6px; margin-top: 10px; }
+.plairsoft-power-bar__track {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #4E8A45 0%, #9A9A3E 50%, #A8473F 100%);
 }
-.plairsoft-card-minimal:hover { border-color: var(--plairsoft-primary); box-shadow: 0 4px 16px rgba(0,0,0,.06); color: var(--plairsoft-text); }
-.plairsoft-card-minimal__left { flex-shrink: 0; }
-.plairsoft-card-minimal__date { display: flex; flex-direction: column; align-items: center; min-width: 48px; padding: 8px; background: #f3f4f6; border-radius: var(--plairsoft-radius); }
-.plairsoft-card-minimal__day { font-size: 24px; font-weight: 800; color: var(--plairsoft-text); line-height: 1; }
-.plairsoft-card-minimal__month { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .06em; }
-.plairsoft-card-minimal__center { flex: 1; min-width: 0; }
-.plairsoft-card-minimal__name { font-size: 16px; font-weight: 700; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--plairsoft-font-heading); }
-.plairsoft-card-minimal__info { display: flex; gap: 12px; font-size: 13px; color: #888; }
-.plairsoft-card-minimal__status { font-weight: 600; }
-.plairsoft-card-minimal__status--open { color: #16a34a; }
-.plairsoft-card-minimal__status--full { color: #dc2626; }
-.plairsoft-card-minimal__status--finished { color: #6b7280; }
-.plairsoft-card-minimal__status--cancelled { color: #dc2626; }
-.plairsoft-card-minimal__right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.plairsoft-card-minimal__price { font-size: 20px; font-weight: 800; color: var(--plairsoft-primary); }
-.plairsoft-card-minimal__price--free { color: #16a34a; font-size: 14px; }
-.plairsoft-card-minimal__thumb { width: 64px; height: 48px; border-radius: 6px; overflow: hidden; }
-.plairsoft-card-minimal__thumb img { width: 100%; height: 100%; object-fit: cover; }
-
-/* ═══ Card style variants (classic) ═════════════════════ */
-
-/* Cover height via variable */
-.plairsoft-gc__cover { height: var(--gc-cover-h, 180px); }
-
-/* -- Date badge styles -- */
-.plairsoft-gc--date-circle .plairsoft-gc__date-badge { border-radius: 50%; }
-.plairsoft-gc--date-square .plairsoft-gc__date-badge { border-radius: 4px; }
-.plairsoft-gc--date-rounded .plairsoft-gc__date-badge { border-radius: 10px; }
-.plairsoft-gc--date-none .plairsoft-gc__date-badge { display: none; }
-
-/* -- Price styles -- */
-/* filled = default (already styled) */
-.plairsoft-gc--price-outline .plairsoft-gc__tag--price {
-    background: transparent;
-    border: 1.5px solid var(--plairsoft-primary);
-    color: var(--plairsoft-primary);
-}
-.plairsoft-gc--price-outline .plairsoft-gc__tag--free {
-    background: transparent;
-    border: 1.5px solid #16a34a;
-    color: #16a34a;
-}
-.plairsoft-gc--price-minimal .plairsoft-gc__tag--price,
-.plairsoft-gc--price-minimal .plairsoft-gc__tag--free {
-    background: transparent;
-    padding: 0;
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--plairsoft-primary);
-}
-.plairsoft-gc--price-minimal .plairsoft-gc__tag--free { color: #16a34a; }
-.plairsoft-gc--price-none .plairsoft-gc__tags { display: none; }
-
-/* -- Status styles -- */
-/* text = default */
-.plairsoft-gc--status-style-badge .plairsoft-gc__status {
-    border-top: none;
-    padding: 6px 12px;
-    border-radius: 6px;
-    text-align: center;
-}
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--open { background: #dcfce7; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--in-progress { background: #dbeafe; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--full { background: #fee2e2; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--finished { background: #f3f4f6; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--cancelled { background: #fee2e2; }
-
-.plairsoft-gc--status-style-dot .plairsoft-gc__status::before {
-    content: '';
-    display: inline-block;
-    width: 7px;
-    height: 7px;
+.plairsoft-power-bar__indicator {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    margin-right: 6px;
-    vertical-align: middle;
-}
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--open::before { background: #16a34a; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--in-progress::before { background: #2563eb; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--full::before { background: #dc2626; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--finished::before { background: #6b7280; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--cancelled::before { background: #dc2626; }
-
-.plairsoft-gc--status-style-none .plairsoft-gc__status { display: none; }
-
-/* -- Card container styles -- */
-.plairsoft-gc--card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,.06); border-color: transparent; }
-.plairsoft-gc--card-shadow:hover { box-shadow: 0 10px 40px rgba(0,0,0,.12); }
-.plairsoft-gc--card-border { box-shadow: none; border: 1px solid rgba(0,0,0,.12); }
-.plairsoft-gc--card-border:hover { border-color: var(--plairsoft-primary); box-shadow: none; }
-.plairsoft-gc--card-flat { box-shadow: none; border: none; }
-.plairsoft-gc--card-flat:hover { box-shadow: none; background: #f9fafb; }
-
-/* ══ TYPOGRAPHY — inherit everything from theme ══ */
-.plairsoft-calendar,
-.plairsoft-calendar *,
-.plairsoft-game-detail,
-.plairsoft-game-detail *,
-.plairsoft-sidebar,
-.plairsoft-sidebar *,
-.plairsoft-list,
-.plairsoft-list *,
-.plairsoft-month,
-.plairsoft-month * {
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-}
-/* Only set size on the top containers so children inherit */
-.plairsoft-calendar,
-.plairsoft-game-detail { font-size: 15px; line-height: 1.6; }
-/* Headings get slightly larger, no bold */
-.plairsoft-calendar__title { font-size: 1.6em; }
-.plairsoft-game-detail__section h2 { font-size: 1.3em; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,.06); }
-.plairsoft-game-detail__title { font-size: 1.5em; color: #fff; }
-/* Card names */
-.plairsoft-gc__name { font-size: 1.1em; }
-/* Small text */
-.plairsoft-gc__detail,
-.plairsoft-gc__excerpt,
-.plairsoft-gc__attendees,
-.plairsoft-gc__date-month,
-.plairsoft-game-detail__label,
-.plairsoft-game-detail__text,
-.plairsoft-game-detail__person-role,
-.plairsoft-game-detail__slots,
-.plairsoft-sidebar__muted,
-.plairsoft-sidebar__reviews,
-.plairsoft-sidebar__org-detail,
-.plairsoft-sidebar__share-text,
-.plairsoft-list__meta,
-.plairsoft-list__date-month,
-.plairsoft-month__day,
-.plairsoft-month__header,
-.plairsoft-month__event-time,
-.plairsoft-month__event-name,
-.plairsoft-power-label { font-size: .8em; }
-/* Medium text */
-.plairsoft-gc__status,
-.plairsoft-gc__tag,
-.plairsoft-game-detail__person-name,
-.plairsoft-game-detail__value,
-.plairsoft-sidebar__field-name,
-.plairsoft-sidebar__heading,
-.plairsoft-list__name,
-.plairsoft-month__title { font-size: .95em; }
-/* Large accent text */
-.plairsoft-gc__date-day,
-.plairsoft-game-detail__price-final,
-.plairsoft-list__price,
-.plairsoft-list__date-day,
-.plairsoft-power-value { font-size: 1.3em; }
-
-/* ══ AVATARS — always circular, overrides everything ══ */
-.plairsoft-game-detail__person-avatar,
-.plairsoft-game-detail__person-avatar *,
-.plairsoft-game-detail__user-bar img,
-.plairsoft-um__avatar,
-.plairsoft-um__avatar *,
-.plairsoft-nav__avatar,
-.plairsoft-nav__avatar * {
-    border-radius: 50% !important;
+    background: var(--ps-sup);
+    border: 3px solid var(--ps-texto);
+    transform: translate(-50%, -50%);
 }
 
-
-/* ═══════════════════════════════════════════════════════
-   1.6.0 — LISTA DE ESPERA, CIERRE DEL CAMPO Y LO QUE FALTABA DE LA FICHA
-   ═══════════════════════════════════════════════════════ */
-
-/* Estados nuevos de las tarjetas, la lista y el mes */
-.plairsoft-gc__status--waitlist,
-.plairsoft-card-event__status--waitlist { color: #92400e; }
-.plairsoft-gc__status--closed,
-.plairsoft-card-event__status--closed,
-.plairsoft-gc__status--finished { color: #6b7280; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--waitlist { background: #fef3c7; }
-.plairsoft-gc--status-style-badge .plairsoft-gc__status--closed { background: #f3f4f6; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--waitlist::before { background: #d97706; }
-.plairsoft-gc--status-style-dot .plairsoft-gc__status--closed::before { background: #6b7280; }
-.plairsoft-list__status--waitlist { background: #fef3c7; color: #92400e; }
-.plairsoft-list__status--closed   { background: #f3f4f6; color: #4b5563; }
-.plairsoft-month__event--full,
-.plairsoft-month__event--closed { background: #6b7280; }
-.plairsoft-month__event--waitlist { background: #b45309; }
-.plairsoft-card-overlay__status {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: rgba(0,0,0,.55);
-    color: #fff;
-}
-.plairsoft-card-overlay__status--waitlist { background: #b45309; }
-.plairsoft-card-overlay__status--cancelled,
-.plairsoft-card-overlay__status--full { background: #b91c1c; }
-
-/* Aviso del cierre del campo, encima del calendario */
-.plairsoft-closure {
-    border-left: 4px solid #b45309;
-    background: #fffbeb;
-    color: #78350f;
-    padding: 14px 16px;
-    border-radius: var(--plairsoft-radius);
-    margin: 0 0 20px;
-    font-size: 14px;
-    line-height: 1.6;
-}
-.plairsoft-closure--permanente { border-left-color: #6b7280; background: #f3f4f6; color: #1f2937; }
-.plairsoft-closure__title { display: block; font-size: 16px; margin-bottom: 2px; }
-.plairsoft-closure p { margin: 2px 0 0; }
-.plairsoft-closure a { color: inherit; font-weight: 600; }
-.plairsoft-closure__summary { opacity: .8; font-size: 13px; }
-
-/* Ficha: estado en la portada, avisos de cancelada y terminada */
-.plairsoft-game-detail__hero-bottom .plairsoft-game-detail__status {
-    align-self: flex-start;
-    margin-bottom: 8px;
-    background: rgba(0,0,0,.6);
-    color: #fff;
-}
-.plairsoft-game-detail__cancelled-notice strong { display: block; margin-bottom: 2px; }
-.plairsoft-game-detail__cancelled-notice p { margin: 0 0 6px; }
-.plairsoft-game-detail__cancelled-notice a,
-.plairsoft-game-detail__finished-notice a { color: inherit; font-weight: 600; }
-.plairsoft-game-detail__finished-notice {
-    background: #f3f4f6;
-    border-left: 4px solid #6b7280;
-    padding: 12px 16px;
-    border-radius: var(--plairsoft-radius);
-    margin-bottom: 24px;
-    font-size: 14px;
-    color: #374151;
-}
-.plairsoft-game-detail__muted { font-size: 13px; color: #6b7280; margin: 0 0 12px; }
-
-/* Galería, roles, archivos y ubicación */
-.plairsoft-game-detail__gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-    gap: 8px;
-}
-.plairsoft-game-detail__gallery img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--plairsoft-radius);
-    display: block;
-}
+/* Roles */
 .plairsoft-game-detail__roles,
 .plairsoft-game-detail__files { list-style: none; margin: 0; padding: 0; }
 .plairsoft-game-detail__roles li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
+    min-height: 48px;
     padding: 8px 0;
-    border-bottom: 1px solid rgba(0,0,0,.06);
-    font-size: 14px;
+    border-bottom: 1px solid var(--ps-linea);
+    font-size: 15px;
 }
-.plairsoft-game-detail__role-free { color: #15803d; font-weight: 600; white-space: nowrap; }
-.plairsoft-game-detail__role-free--none { color: #b91c1c; }
-.plairsoft-game-detail__files li { padding: 6px 0; font-size: 14px; }
-.plairsoft-game-detail__files a::before { content: "\1F4C4\00A0"; }
-.plairsoft-game-detail__directions { font-size: 14px; font-weight: 600; }
+.plairsoft-game-detail__role-free { color: var(--ps-exito); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plairsoft-game-detail__role-free--none { color: var(--ps-texto-2); }
 
-/* Barra lateral: oferta, plazos, menores */
-.plairsoft-game-detail__price-offer-note {
-    display: block;
-    margin-top: 6px;
+/* Personas (árbitros y jugadores) */
+.plairsoft-game-detail__people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.plairsoft-game-detail__person-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-sup);
+}
+.plairsoft-game-detail__person-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--ps-sup-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 13px;
     font-weight: 600;
-    color: #15803d;
+    color: var(--ps-caqui-texto);
 }
-.plairsoft-game-detail__deadlines,
-.plairsoft-game-detail__minors {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 10px 0 0;
-    font-size: 13px;
+.plairsoft-game-detail__person-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.plairsoft-game-detail__person-avatar--referee { background: var(--plairsoft-primary); color: var(--plairsoft-on-primary); }
+.plairsoft-game-detail__person-info { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.plairsoft-game-detail__person-name { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ps-texto); }
+.plairsoft-game-detail__person-role { font-size: 13px; color: var(--ps-texto-2); }
+.plairsoft-game-detail__person-role--referee { color: var(--ps-caqui-texto); font-weight: 500; }
+/* El equipo con su color (dato del campo) en un punto: el texto sigue legible con cualquier color */
+.plairsoft-game-detail__person-role--team { display: inline-flex; align-items: center; gap: 6px; }
+.plairsoft-game-detail__person-role--team::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ps-equipo, var(--ps-linea-fuerte)); flex-shrink: 0; }
+.plairsoft-game-detail__count-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px;
+    border-radius: var(--ps-r-sm); background: var(--ps-sup-2); color: var(--ps-texto); font-size: 13px; font-weight: 500;
 }
-.plairsoft-game-detail__deadline { color: #374151; }
-.plairsoft-game-detail__deadline--closed { color: #b91c1c; font-weight: 600; }
-.plairsoft-game-detail__minors { margin-top: 12px; }
-.plairsoft-game-detail__minors-line { color: #4b5563; }
 
-/* Lista de espera en la ficha */
-.plairsoft-waitlist {
+/* Equipos: el color es el del equipo (dato del campo), como filo */
+.plairsoft-game-detail__teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.plairsoft-game-detail__team-card {
+    --ps-equipo: var(--ps-linea-fuerte);
+    background: var(--ps-fondo);
+    padding: 14px 16px;
+    border-radius: var(--ps-r-md);
+    border: 1px solid var(--ps-linea);
+    border-left: 4px solid var(--ps-equipo);
+}
+.plairsoft-game-detail__team-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plairsoft-game-detail__team-header + .plairsoft-game-detail__team-players { margin-top: 8px; }
+.plairsoft-game-detail__team-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+.plairsoft-game-detail__team-name::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ps-equipo); }
+.plairsoft-game-detail__team-slots { font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-game-detail__team-players { margin: 0; padding: 0 0 0 18px; font-size: 14px; color: var(--ps-texto-2); }
+.plairsoft-game-detail__team-players li { padding: 2px 0; }
+
+/* Galería, archivos, vídeo y ubicación */
+.plairsoft-game-detail__gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.plairsoft-game-detail__gallery a { display: block; border-radius: var(--ps-r-md); overflow: hidden; }
+.plairsoft-game-detail__gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; transition: transform var(--ps-lento) var(--ps-curva); }
+.plairsoft-game-detail__gallery a:hover img { transform: scale(1.04); }
+.plairsoft-game-detail__files li + li { margin-top: 6px; }
+.plairsoft-game-detail__files a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-fondo);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ps-texto);
+}
+.plairsoft-game-detail__files a:hover { border-color: var(--plairsoft-primary); }
+.plairsoft-game-detail__files .plairsoft-icon { color: var(--ps-caqui-texto); }
+.plairsoft-game-detail__video { position: relative; padding-bottom: 56.25%; border-radius: var(--ps-r-lg); overflow: hidden; background: var(--plairsoft-secondary); }
+.plairsoft-game-detail__video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.plairsoft-game-detail .plairsoft-game-detail__directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ps-caqui-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── Tarjeta lateral de la ficha (precio, plazas y reserva) ── */
+.plairsoft-game-detail__card {
+    background: var(--ps-sup);
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-lg);
+    padding: 24px;
     display: flex;
     flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 96px;
+}
+@media (max-width: 768px) { .plairsoft-game-detail__card { position: static; padding: 20px; } }
+.plairsoft-game-detail__price-block { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.plairsoft-game-detail__price-final { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--ps-texto); font-family: var(--plairsoft-font-heading); }
+.plairsoft-game-detail__price-block .plairsoft-game-detail__price-note { color: var(--ps-texto-2); }
+.plairsoft-game-detail__price-original { font-size: 15px; color: var(--ps-texto-3); text-decoration: line-through; }
+.plairsoft-game-detail__price-offer-note,
+.plairsoft-game-detail__price-offer {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
+    flex-basis: 100%;
+    margin-top: 4px;
+    padding: 6px 10px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--plairsoft-primary);
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-tinte);
+    color: var(--ps-texto);
+    font-size: 14px;
+    font-weight: 500;
 }
-.plairsoft-waitlist .plairsoft-game-detail__user-bar { margin-bottom: 6px; }
-.plairsoft-waitlist__eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: #92400e;
+.plairsoft-game-detail__price-offer-note .plairsoft-icon { color: var(--ps-caqui-texto); }
+.plairsoft-game-detail__divider { border: none; border-top: 1px solid var(--ps-linea); margin: 4px 0; height: 0; background: none; }
+.plairsoft-game-detail__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; min-height: 28px; }
+.plairsoft-game-detail__label { color: var(--ps-texto-2); font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.plairsoft-game-detail__label svg { flex-shrink: 0; color: var(--ps-caqui-texto); }
+.plairsoft-game-detail__value { font-weight: 500; text-align: right; }
+.plairsoft-game-detail__local-time { display: block; font-weight: 400; font-size: 13px; color: var(--ps-texto-2); }
+
+/* Aforo: más llena, más verde (la regla de la marca). La cifra va al lado: el color no lo dice solo */
+.plairsoft-game-detail__progress-bar { height: 8px; background: var(--ps-sup-2); border-radius: 99px; overflow: hidden; }
+.plairsoft-game-detail__progress-fill { height: 100%; background: var(--ps-texto-3); border-radius: 99px; transition: width var(--ps-lento) var(--ps-curva); }
+.plairsoft-game-detail__progress-fill--media { background: var(--ps-aviso); }
+.plairsoft-game-detail__progress-fill--alta,
+.plairsoft-game-detail__progress-fill--full { background: var(--ps-exito); }
+.plairsoft-game-detail__slots { font-size: 14px; color: var(--ps-texto-2); margin: -2px 0 0; }
+.plairsoft-game-detail__slots--full { color: var(--ps-texto); font-weight: 500; }
+
+.plairsoft-game-detail__deadlines,
+.plairsoft-game-detail__minors { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; font-size: 14px; }
+.plairsoft-game-detail__deadline { display: flex; align-items: center; gap: 8px; color: var(--ps-texto-2); }
+.plairsoft-game-detail__deadline .plairsoft-icon { color: var(--ps-caqui-texto); }
+.plairsoft-game-detail__deadline--closed { color: var(--ps-error); font-weight: 500; }
+.plairsoft-game-detail__deadline--closed .plairsoft-icon { color: var(--ps-error); }
+.plairsoft-game-detail__minors { margin-top: 6px; }
+.plairsoft-game-detail__minors-line { color: var(--ps-texto); }
+
+.plairsoft-game-detail__badge-row { text-align: left; }
+.plairsoft-game-detail__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-fondo);
+    font-size: 14px;
+    font-weight: 500;
 }
-.plairsoft-waitlist__title { margin: 0; font-size: 22px; line-height: 1.2; }
-.plairsoft-waitlist__title small { font-size: 13px; font-weight: 500; opacity: .7; margin-left: 4px; }
-.plairsoft-waitlist__text { margin: 0; font-size: 14px; line-height: 1.5; }
-.plairsoft-waitlist__count { margin: 0; font-size: 13px; font-weight: 600; color: #92400e; }
-.plairsoft-waitlist--held .plairsoft-waitlist__eyebrow { color: #15803d; }
+.plairsoft-game-detail__badge .plairsoft-icon { color: var(--ps-caqui-texto); }
+
+.plairsoft-game-detail__field-info { display: flex; flex-direction: column; gap: 2px; }
+.plairsoft-game-detail__field-info > .plairsoft-game-detail__label,
+.plairsoft-game-detail__minors > .plairsoft-game-detail__label { color: var(--ps-texto-2); margin-bottom: 2px; }
+.plairsoft-game-detail__field-name { font-weight: 600; font-size: 16px; }
+.plairsoft-game-detail__field-location { font-size: 14px; color: var(--ps-texto-2); }
+
+/* Formas de pago */
+.plairsoft-game-detail__payment-methods { display: flex; flex-wrap: wrap; gap: 6px; }
+.plairsoft-game-detail__payment-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 3px 10px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-fondo);
+    color: var(--ps-texto);
+    font-size: 14px;
+    font-weight: 500;
+}
+.plairsoft-game-detail__payment-badge .plairsoft-icon { color: var(--ps-caqui-texto); }
+
+/* Sesión del jugador */
+.plairsoft-game-detail__user-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 6px; }
+.plairsoft-game-detail__user-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.plairsoft-game-detail__user-bar .plairsoft-game-detail__person-avatar { width: 32px; height: 32px; font-size: 12px; }
+.plairsoft-game-detail__user-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plairsoft-game-detail .plairsoft-game-detail__logout-btn {
+    min-height: 36px;
+    padding: 0 4px;
+    font-family: var(--plairsoft-font-body);
+    font-size: 14px;
+    color: var(--ps-texto-2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.plairsoft-game-detail .plairsoft-game-detail__logout-btn:hover { color: var(--ps-texto); background: none; }
+
+/* Ya inscrito: estado con filo, icono y texto */
+.plairsoft-game-detail__registered-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-exito);
+    border-radius: var(--ps-r-md);
+    background: linear-gradient(90deg, var(--ps-exito-tinte), var(--ps-fondo) 70%);
+    color: var(--ps-texto);
+    font-size: 15px;
+    font-weight: 500;
+}
+.plairsoft-game-detail__registered-badge .plairsoft-icon { color: var(--ps-exito); }
+.plairsoft-game-detail__cta-note,
+.plairsoft-game-detail__register-note {
+    font-size: 14px;
+    color: var(--ps-texto-2);
+    text-align: center;
+    margin: 8px 0 0;
+    line-height: 1.55;
+}
+.plairsoft-game-detail__cta-note .plairsoft-logo { color: var(--ps-texto); margin-left: 4px; vertical-align: -2px; }
+
+/* Separación de lo que va en el bloque de la reserva (antes, márgenes en línea) */
+#plairsoft-auth-section :is(.plairsoft-game-detail__register-btn, .plairsoft-game-detail__cta-join, .plairsoft-game-detail__registered-badge):not(:first-child) { margin-top: 12px; }
+#plairsoft-auth-section .plairsoft-game-detail__leave-btn { margin-top: 8px; }
+#plairsoft-auth-section .plairsoft-game-detail__feedback { margin-top: 10px; }
+
+/* Selector y mensajes de la reserva en la ficha */
+.plairsoft-game-detail__team-select { display: flex; flex-direction: column; gap: 4px; }
+.plairsoft-game-detail__select {
+    width: 100%; min-height: var(--ps-control-m); padding: 0 12px;
+    border: 1px solid var(--ps-linea-fuerte); border-radius: var(--ps-r-md);
+    font-size: 16px; background: var(--ps-sup); color: var(--ps-texto);
+}
+.plairsoft-game-detail__feedback {
+    --ps-estado: var(--ps-texto-2);
+    padding: 10px 14px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-estado);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-fondo);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ps-texto);
+}
+.plairsoft-game-detail__feedback--success { --ps-estado: var(--ps-exito); }
+.plairsoft-game-detail__feedback--error { --ps-estado: var(--ps-error); }
+
+/* ── Barra fija del móvil ─────────────────────────────── */
+.plairsoft-game-detail__mobile-bar { display: none; }
+@media (max-width: 768px) {
+    .plairsoft-game-detail__mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 99998;
+        background: var(--plairsoft-secondary);
+        color: var(--plairsoft-on-secondary);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -8px 24px rgb(10 11 11 / .18);
+        font-family: var(--plairsoft-font-body);
+    }
+    .plairsoft-game-detail__mobile-bar-price { display: flex; flex-direction: column; min-width: 0; }
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-label { color: color-mix(in srgb, var(--plairsoft-on-secondary) 72%, transparent); }
+    .plairsoft-game-detail__mobile-bar-amount { font-size: 21px; font-weight: 700; line-height: 1.2; color: var(--plairsoft-on-secondary); }
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn { min-height: 48px; padding: 0 22px; white-space: nowrap; }
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn--inscribed,
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn--secondary {
+        background: transparent;
+        border-color: color-mix(in srgb, var(--plairsoft-on-secondary) 35%, transparent);
+        color: var(--plairsoft-on-secondary);
+    }
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn--inscribed { cursor: default; }
+    /* Hueco al final para que la barra no tape el contenido */
+    .plairsoft-game-detail { padding-bottom: 96px !important; }
+}
+
+/* ── Cierre del campo, encima del calendario ──────────── */
+.plairsoft-closure { --ps-estado: var(--ps-aviso); flex-direction: column; gap: 2px; }
+.plairsoft-closure--permanente { --ps-estado: var(--ps-texto-3); }
+.plairsoft-closure__title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.plairsoft-closure__title .plairsoft-icon { color: var(--ps-estado); }
+.plairsoft-closure p { margin: 2px 0 0; }
+.plairsoft-closure a { color: var(--ps-caqui-texto); font-weight: 500; }
+.plairsoft-closure__summary { color: var(--ps-texto-2); font-size: 14px; }
+
+/* ── Lista de espera en la ficha ──────────────────────── */
+.plairsoft-waitlist { display: flex; flex-direction: column; gap: 8px; }
+.plairsoft-waitlist .plairsoft-game-detail__user-bar { margin-bottom: 4px; }
+.plairsoft-waitlist .plairsoft-waitlist__eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--ps-aviso); }
+.plairsoft-waitlist--held .plairsoft-waitlist__eyebrow { color: var(--ps-exito); }
+.plairsoft-game-detail .plairsoft-waitlist__title { margin: 0; font-size: 26px; line-height: 1.15; }
+.plairsoft-waitlist__title small { font-family: var(--plairsoft-font-body); font-size: 15px; font-weight: 400; color: var(--ps-texto-2); margin-left: 4px; }
+.plairsoft-waitlist__text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ps-texto); }
+.plairsoft-waitlist__count { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--ps-texto-2); }
+.plairsoft-waitlist__count .plairsoft-icon { color: var(--ps-aviso); }
 .plairsoft-waitlist__countdown {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
     margin: 4px 0;
-    padding: 10px 12px;
-    border-radius: var(--plairsoft-radius);
-    background: #f0fdf4;
-    color: #14532d;
-    font-size: 13px;
+    padding: 12px 14px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-exito);
+    border-radius: var(--ps-r-md);
+    background: linear-gradient(90deg, var(--ps-exito-tinte), var(--ps-fondo) 70%);
+    font-size: 14px;
+    color: var(--ps-texto);
 }
-.plairsoft-waitlist__countdown strong { font-size: 16px; white-space: nowrap; }
+.plairsoft-waitlist__countdown strong { font-size: 20px; white-space: nowrap; }
 .plairsoft-waitlist__countdown span { min-width: 0; }
 .plairsoft-waitlist__breakdown {
     list-style: none;
     margin: 4px 0;
-    padding: 0;
-    font-size: 13px;
-}
-.plairsoft-waitlist__breakdown li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 4px 0;
-}
-.plairsoft-waitlist__discount { color: #15803d; }
-.plairsoft-waitlist__total {
-    border-top: 1px solid rgba(0,0,0,.1);
-    margin-top: 4px;
-    padding-top: 8px !important;
-    font-weight: 700;
+    padding: 4px 14px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-fondo);
     font-size: 14px;
 }
-.plairsoft-waitlist__how { font-size: 13px; line-height: 1.5; }
-.plairsoft-waitlist__how summary { cursor: pointer; font-weight: 600; }
-.plairsoft-waitlist__how ol { margin: 8px 0; padding-left: 20px; }
-.plairsoft-waitlist__how li { margin-bottom: 4px; }
-.plairsoft-waitlist__how p { margin: 4px 0 0; opacity: .75; }
-
-@media (max-width: 768px) {
-    .plairsoft-game-detail__mobile-bar-btn--secondary {
-        background: transparent;
-        border: 1px solid rgba(255,255,255,.4);
-        text-decoration: none;
-    }
+.plairsoft-waitlist__breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; }
+.plairsoft-waitlist__breakdown li + li { border-top: 1px solid var(--ps-linea); }
+.plairsoft-waitlist__breakdown li > span:first-child { color: var(--ps-texto-2); }
+.plairsoft-waitlist__discount > span:last-child { color: var(--ps-exito); }
+.plairsoft-waitlist__total { font-weight: 600; font-size: 15px; }
+.plairsoft-waitlist__breakdown .plairsoft-waitlist__total > span:first-child { color: var(--ps-texto); }
+.plairsoft-waitlist__how {
+    font-size: 14px;
+    line-height: 1.55;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-fondo);
 }
-.plairsoft-waitlist .plairsoft-game-detail__cta-note { text-align: left; }
+.plairsoft-waitlist__how summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+    font-weight: 500;
+    list-style-position: inside;
+}
+.plairsoft-waitlist__how[open] summary { border-bottom: 1px solid var(--ps-linea); }
+.plairsoft-waitlist__how ol { margin: 10px 14px 6px; padding-left: 18px; }
+.plairsoft-waitlist__how li { margin-bottom: 6px; }
+.plairsoft-waitlist__how p { margin: 4px 14px 10px; color: var(--ps-texto-2); }
+.plairsoft-waitlist .plairsoft-game-detail__cta-note { text-align: left; margin-top: 2px; }
+
+/* ── El cartel de la partida (backend games.md §18.1) ────
+ * Se sube vertical (4:5): a lo ancho de una tarjeta o de la cabecera, recortado, perdía la cabeza y los pies. Va entero
+ * (contain) sobre la misma imagen desenfocada, que llena el hueco: el alto de las tarjetas no cambia. En la cabecera de
+ * la ficha, a la derecha, lejos del título. La portada del campo (una foto) se sigue pintando a todo el hueco. */
+.plairsoft-cartel-fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(14px) brightness(.75);
+    transform: scale(1.15);
+    pointer-events: none;
+}
+/* En la cabecera de la ficha, el fondo va más difuminado y más oscuro: si no, las letras grandes del
+   cartel se adivinan detrás del título */
+.plairsoft-game-detail__hero .plairsoft-cartel-fondo { filter: blur(40px) brightness(.5) saturate(.9); transform: scale(1.3); }
+img.plairsoft-cartel { position: relative; object-fit: contain !important; filter: none !important; transform: none !important; }
+.plairsoft-gc__cover-img.plairsoft-cartel,
+.plairsoft-game-detail__hero-img.plairsoft-cartel { position: absolute; }
+.plairsoft-card-event__img img.plairsoft-cartel,
+.plairsoft-card-overlay__img img.plairsoft-cartel,
+.plairsoft-list__thumb img.plairsoft-cartel,
+.plairsoft-card-minimal__thumb img.plairsoft-cartel { position: absolute; }
+.plairsoft-game-detail__hero-img.plairsoft-cartel { object-position: right center; padding: 16px 24px; }
+/* En el móvil no cabe al lado del título: arriba, entero, y el título debajo */
+@media (max-width: 768px) {
+    .plairsoft-game-detail__hero--cartel { padding-top: 300px; }
+    .plairsoft-game-detail__hero--cartel .plairsoft-game-detail__hero-img.plairsoft-cartel { height: 300px; bottom: auto; object-position: center; padding: 16px 16px 0; }
+}
+.plairsoft-list__thumb,
+.plairsoft-card-minimal__thumb { position: relative; }
+
+/* ── Avatares: siempre redondos ───────────────────────── */
+.plairsoft-game-detail__person-avatar,
+.plairsoft-game-detail__person-avatar *,
+.plairsoft-game-detail__user-bar img { border-radius: 50%; }
+
+/* ── Movimiento reducido ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .plairsoft-calendar *, .plairsoft-game-detail *, .plairsoft-sidebar *,
+    .plairsoft-calendar, .plairsoft-game-detail { transition: none !important; animation: none !important; }
+}
+
+/* «Cómo funciona» de la lista de espera: flecha propia (el summary es flex y pierde el marcador) */
+.plairsoft-waitlist__how summary { list-style: none; justify-content: space-between; gap: 12px; }
+.plairsoft-waitlist__how summary::-webkit-details-marker { display: none; }
+.plairsoft-waitlist__how summary::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: var(--ps-caqui-texto);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform var(--ps-normal) var(--ps-curva);
+}
+.plairsoft-waitlist__how[open] summary::after { transform: rotate(180deg); }

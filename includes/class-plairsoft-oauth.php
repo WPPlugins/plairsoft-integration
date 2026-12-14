@@ -577,14 +577,18 @@ class Plairsoft_OAuth {
             'locale'     => plairsoft_js_locale(),
             'timezone'   => plairsoft_site_timezone()->getName(),
             // Nombres de los tipos de pago (plairsoft_payment_label), para la ventana de reserva
-            'payLabels'  => [0 => plairsoft_payment_label(0, false), 1 => plairsoft_payment_label(1, false), 2 => plairsoft_payment_label(2, false)],
+            // (los cortos, los mismos que la ficha: «Pago online», «Efectivo en el campo», «Tarjeta en el campo»)
+            'payLabels'  => [0 => plairsoft_payment_label(0), 1 => plairsoft_payment_label(1), 2 => plairsoft_payment_label(2)],
+            // Trazados de los iconos (los de plairsoft_icon()), para que el JS pinte los mismos
+            'icons'      => plairsoft_icon_paths(),
             // Textos del JS en el idioma de la web (vacío en español: el JS ya los lleva)
             'i18n'       => (object) plairsoft_js_strings_public(),
         ]);
     }
 
     public function enqueue_global_assets(): void {
-        wp_enqueue_style('plairsoft-header', PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-header.css', [], plairsoft_asset_ver('public/css/plairsoft-header.css'));
+        Plairsoft_Integration::enqueue_tokens();
+        wp_enqueue_style('plairsoft-header', PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-header.css', ['plairsoft-tokens'], plairsoft_asset_ver('public/css/plairsoft-header.css'));
         wp_enqueue_script('plairsoft-header', PLAIRSOFT_PLUGIN_URL . 'public/js/plairsoft-header.js', [], plairsoft_asset_ver('public/js/plairsoft-header.js'), true);
 
         wp_localize_script('plairsoft-header', 'plairsoftHeader', [
@@ -656,10 +660,10 @@ class Plairsoft_OAuth {
         if (!self::is_logged_in()) return;
         ?>
         <div class="plairsoft-modal-overlay" id="plairsoft-games-modal" style="display:none">
-            <div class="plairsoft-modal">
+            <div class="plairsoft-modal" role="dialog" aria-modal="true" aria-labelledby="plairsoft-games-title">
                 <div class="plairsoft-modal__header">
-                    <h3><?php esc_html_e('Mis partidas', 'plairsoft-integration'); ?></h3>
-                    <button type="button" class="plairsoft-modal__close" onclick="document.getElementById('plairsoft-games-modal').style.display='none'">&times;</button>
+                    <h3 id="plairsoft-games-title"><?php esc_html_e('Mis partidas', 'plairsoft-integration'); ?></h3>
+                    <button type="button" class="plairsoft-modal__close" aria-label="<?php esc_attr_e('Cerrar', 'plairsoft-integration'); ?>" onclick="document.getElementById('plairsoft-games-modal').style.display='none'"><?php plairsoft_the_icon('x', 20); ?></button>
                 </div>
                 <div class="plairsoft-modal__body" id="plairsoft-games-list">
                     <div class="plairsoft-modal__loading"><?php esc_html_e('Cargando partidas...', 'plairsoft-integration'); ?></div>

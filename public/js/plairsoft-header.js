@@ -151,7 +151,7 @@
         waitlist = waitlist || [];
         if (!games.length && !waitlist.length) {
             container.innerHTML = '<div class="plairsoft-modal__empty">' +
-                '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" style="margin:0 auto 12px;display:block"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+                '<svg class="plairsoft-modal__empty-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>' +
                 '<p>' + escHtml(tr('No estás inscrito en ninguna partida próxima.')) + '</p></div>';
             return;
         }

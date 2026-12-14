@@ -4,7 +4,7 @@ Tags: airsoft, calendar, events, booking, sports
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,11 +22,12 @@ Once connected, your site shows:
 * **Waiting list.** When a game is full, players can join its waiting list for free. When a spot frees up it goes to the first in line: those who pay at the field get in directly, and those who pay online get the spot held for a while to pay it. The game page shows their position, the held spot with its countdown, and lets them pay, confirm or leave the list.
 * **Field closures.** If the field closes temporarily or for good, the calendar says so, with the reopening date.
 * **A user menu** for the player: the plugin adds a log-in button to the site's navigation menu (themes that use `wp_nav_menu()`), and once logged in, the player's name with "Mis partidas" (their upcoming games and waiting lists at this field) and log out. The `[plairsoft_user_menu]` shortcode shows the same menu anywhere else, for example in a block theme's header.
+* **Your field's look.** Out of the box it uses the Plairsoft colours on a light background and your theme's font. In Plairsoft → Apariencia you choose the main, secondary, background and text colours, corner radius, fonts, content width and how the calendar looks (cards, list or month, with an optional side panel about the field); the calendar, game page, booking window and user menu all follow them.
 * **A leads register** (Plairsoft → Leads) for your site's own forms. The plugin does not replace your form plugin: your theme or form code saves each submission by calling `Plairsoft_Leads::record()` (and can print the consent checkbox with `Plairsoft_Leads::plairsoft_consent_field()`). The plugin stores them in WordPress with the consent given and its exact text, lists and counts them, exports them as CSV, and supports WordPress' personal data export and erase tools.
 
 The plugin is for fields that already have a Plairsoft account. The field manager creates the API key in Plairsoft Manager, and the Plairsoft team registers the site's login client. See Installation.
 
-The plugin is in Spanish and European Portuguese (pt_PT, also used for other Portuguese locales without their own translation): it follows the site language. Currency, time zone and the ID document asked for the insurance follow the country of the field (Spain, Portugal, Colombia…), not the language.
+The plugin is in Spanish and European Portuguese (pt_PT, also used for other Portuguese locales without their own translation): it follows the site language. On sites in any other language it is shown in Spanish. Currency, time zone and the ID document asked for the insurance follow the country of the field (Spain, Portugal, Colombia…), not the language.
 
 = Shortcodes =
 
@@ -77,7 +78,7 @@ Leads from your forms are stored only in your WordPress database. They are not s
 1. Install and activate the plugin. It creates a "Calendario de partidas" page (`[plairsoft_calendar]`) and a "Partida" page (`[plairsoft_game_detail]`).
 2. In Plairsoft Manager → Integraciones, create an API key for your field.
 3. In WordPress, go to Plairsoft → Configuración, enter the Field ID and the API key, and click "Validar".
-4. Ask the Plairsoft team to register your site's login client, using the callback URL shown on that screen (`https://your-domain/plairsoft/callback`). Enter the client ID and secret there, or in `wp-config.php` as `PLAIRSOFT_OAUTH_CLIENT_ID` and `PLAIRSOFT_OAUTH_CLIENT_SECRET`.
+4. Ask the Plairsoft team (info@plairsoft.com) to register your site's login client, using the callback URL shown on that screen (`https://your-domain/plairsoft/callback`). Enter the client ID and secret there, or in `wp-config.php` as `PLAIRSOFT_OAUTH_CLIENT_ID` and `PLAIRSOFT_OAUTH_CLIENT_SECRET`.
 5. Click "Comprobar inicio de sesión" and check Tools → Site Health.
 
 == Frequently Asked Questions ==
@@ -102,14 +103,33 @@ Yes. Plugins → Plairsoft Integration → "Enable auto-updates". Fixes to the p
 
 Yes. See "Caching" above.
 
+= Where do I get help? =
+
+In this plugin's support forum, or by writing to info@plairsoft.com. For anything about your field's account, games or payments, use Plairsoft Manager.
+
 == Screenshots ==
 
-1. Game calendar.
-2. Game page with sign-up.
-3. Sign-up and payment window.
-4. Settings screen.
+1. Game calendar with the field's games: date, price, free spots and status of each one.
+2. Game page: poster, description, power limits, players and the box with price, spots and sign-up.
+3. Booking window, payment step: summary of the booking and the payment methods ("Pago online", "Efectivo en el campo", "Tarjeta en el campo").
+4. A full game: the player joins its waiting list for free.
+5. "Mis partidas": the player's upcoming games and waiting lists at this field.
+6. Settings screen (Plairsoft → Configuración).
 
 == Changelog ==
+
+= 1.7.0 =
+* New look based on the Plairsoft design system: the brand colours by default (light theme), clearer type hierarchy, tabular figures, visible keyboard focus and larger touch targets. Shadows only on floating elements (booking window and menus).
+* Everything follows the colours set in Appearance: the calendar, game page, booking window, user menu, "Mis partidas" and the waiting list (before, some parts kept fixed colours). Sites that never changed the default colours get the new brand ones; custom colours are kept.
+* Buttons on the main colour pick a readable text colour automatically (dark on light colours, white on dark ones).
+* Icons are drawn as SVG instead of emoji, and a status is never shown by colour alone: it always has its text and an icon.
+* Capacity bar: the fuller the game, the greener (as in Plairsoft).
+* In block themes (such as Twenty Twenty-Five) the calendar and game page use the content width set in Appearance instead of the narrow reading column, and the empty "Partida" page no longer appears in the page list of the navigation.
+* The booking window uses the same payment method names as the game page.
+* Fixed: the default skin was never applied, and the Plairsoft logo was always dark (invisible on dark themes): it now takes the text colour.
+
+= 1.6.1 =
+* The game poster (a portrait image, 4:5) is shown whole on the cards, the list and the game page, over a blurred copy of itself, instead of being cropped. Field photos are shown as before.
 
 = 1.6.0 =
 * Waiting list for full games: join it for free, see your position, pay or confirm the held spot with its countdown, or leave it. Your waiting lists also appear in "Mis partidas".
@@ -185,6 +205,12 @@ Yes. See "Caching" above.
 * Settings, caching, Site Health checks and many security fixes.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+New look with the Plairsoft colours, SVG icons and better contrast and focus. Custom colours are kept.
+
+= 1.6.1 =
+Game posters are no longer cropped.
 
 = 1.6.0 =
 Waiting list for full games, field closures and the full information of each game.

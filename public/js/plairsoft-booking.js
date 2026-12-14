@@ -204,9 +204,9 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.className = 'plairsoft-booking-overlay';
-            modal.innerHTML = '<div class="plairsoft-booking-modal">' +
+            modal.innerHTML = '<div class="plairsoft-booking-modal" role="dialog" aria-modal="true" aria-labelledby="pb-title">' +
                 '<div class="plairsoft-booking-modal__header"><h3 id="pb-title">' + t('Reservar plaza') + '</h3>' +
-                '<button type="button" class="plairsoft-booking-modal__close" onclick="plairsoftCloseBooking()">&times;</button></div>' +
+                '<button type="button" class="plairsoft-booking-modal__close" aria-label="' + t('Cerrar') + '" onclick="plairsoftCloseBooking()">' + icon('x', 20) + '</button></div>' +
                 '<div class="plairsoft-booking-modal__progress" id="pb-progress"></div>' +
                 '<div class="plairsoft-booking-modal__body" id="pb-body"></div>' +
                 '<div class="plairsoft-booking-modal__footer" id="pb-footer"></div></div>';
@@ -224,13 +224,13 @@
     function closeModal() { plairsoftCloseBooking(); }
 
     function showLoading() {
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:40px;color:#888">' + t('Cargando...') + '</div>';
+        el('pb-body').innerHTML = '<div class="pb-state pb-state--loading" role="status"><div class="pb-spinner"></div>' + t('Cargando...') + '</div>';
         el('pb-footer').innerHTML = '';
     }
 
     function showError(msg) {
         el('pb-progress').innerHTML = '';
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:30px;color:#dc2626">' + esc(msg) + '</div>';
+        el('pb-body').innerHTML = stateHtml('error', 'alert', '', '<p class="pb-state__error">' + esc(msg) + '</p>');
         el('pb-footer').innerHTML = '';
     }
 
@@ -239,11 +239,41 @@
     /** No se puede seguir por aquí, pero sí por el otro camino (inscribirse o la lista de espera). */
     function offerSwitch(msg, action, toMode) {
         el('pb-progress').innerHTML = '';
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:24px"><p style="color:#444;font-size:14px;margin:0">' + esc(msg) + '</p></div>';
+        el('pb-body').innerHTML = stateHtml('waiting', toMode === 'lista' ? 'hourglass' : 'ticket', '', '<p class="pb-state__text">' + esc(msg) + '</p>');
         renderFooter(null, esc(action), toMode === 'lista' ? 'plairsoftStartWaitlist(' + (parseInt(gameId, 10) || 0) + ')' : 'plairsoftStartBooking(' + (parseInt(gameId, 10) || 0) + ')');
     }
 
     function el(id) { return document.getElementById(id) || document.createElement('div'); }
+
+    /**
+     * Icono en SVG en línea, con los trazados que manda PHP (plairsoft_icon_paths(), en plairsoftPublic.icons):
+     * los mismos que plairsoft_icon(). Hereda el color del texto y es decorativo (aria-hidden).
+     */
+    function icon(name, size) {
+        var paths = (typeof plairsoftPublic !== 'undefined' && plairsoftPublic.icons) || {};
+        if (!paths[name]) return '';
+        size = size || 16;
+        return '<svg class="plairsoft-icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (name === 'star' ? 'currentColor' : 'none') +
+            '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths[name] + '</svg>';
+    }
+    window.plairsoftIcon = icon;
+
+    /** Icono de cada forma de pago: 0 efectivo en el campo · 1 online · 2 tarjeta en el campo. */
+    function payIcon(type) { return icon({ 0: 'banknote', 1: 'globe', 2: 'credit-card' }[type] || 'credit-card'); }
+
+    /**
+     * Pantalla de resultado de la ventana (hecha, en espera, error): icono en su círculo, título y líneas. `kind`
+     * es success | waiting | error | '' y solo cambia el color del icono: el título dice lo que ha pasado.
+     */
+    function stateHtml(kind, iconName, title, lines) {
+        return '<div class="pb-state' + (kind ? ' pb-state--' + kind : '') + '" role="status">' +
+            (iconName ? '<div class="pb-state__icon">' + icon(iconName, 30) + '</div>' : '') +
+            (title ? '<h3 class="pb-state__title">' + title + '</h3>' : '') + (lines || '') + '</div>';
+    }
+    /** Botón ancho del pie (Cerrar, Ver la partida). */
+    function blockButton(label, action) {
+        return '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary plairsoft-booking-btn--block" onclick="' + action + '">' + label + '</button>';
+    }
     function esc(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -280,7 +310,7 @@
     }
 
     function renderFooter(back, next, action, disabled) {
-        var html = '<div style="display:flex;justify-content:space-between;gap:12px">';
+        var html = '<div class="pb-actions">';
         html += back ? '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--secondary" onclick="plairsoftBookingBack()">' + back + '</button>' : '<div></div>';
         html += next ? '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" id="pb-next" onclick="' + action + '"' + (disabled ? ' disabled' : '') + '>' + next + '</button>' : '';
         html += '</div>';
@@ -300,8 +330,8 @@
     function renderHowto() {
         var wl = bookingData.waitlist || {};
         var plazo = wl.deadline || {};
-        var html = '<h4 style="margin:0 0 4px">' + t('Si alguien se borra, entras') + '</h4>';
-        html += '<p style="color:#888;font-size:13px;margin:0 0 12px">' + t('Por turno de la lista. No hace falta estar pendiente del móvil.') + '</p>';
+        var html = '<h4 class="pb-h">' + t('Si alguien se borra, entras') + '</h4>';
+        html += '<p class="pb-hint">' + t('Por turno de la lista. No hace falta estar pendiente del móvil.') + '</p>';
         html += '<ol class="plairsoft-booking-howto">';
         html += '<li><strong>' + t('Te apuntas gratis.') + '</strong> ' + t('Eliges extras y forma de pago. Ahora no pagas nada.') + '</li>';
         html += '<li><strong>' + t('Esperas tu turno.') + '</strong> ' + t('Ves tu puesto en la ficha de la partida. Puedes salir cuando quieras.') + '</li>';
@@ -309,8 +339,8 @@
             '<ul><li>' + th('<strong>En el campo:</strong> entras directo y pagas en el campo.') + '</li>' +
             '<li>' + th('<strong>Online:</strong> tienes %1$s para pagar (%2$s si falta poco).', minutesText(plazo.minutos || 120), minutesText(plazo.minutosCercaDelInicio || 30)) + '</li></ul></li>';
         html += '</ol>';
-        html += '<p style="color:#888;font-size:12px;margin:8px 0 0">' + t('Si te toca de noche, tu plazo empieza a contar a las %s (si la partida no es antes).', (parseInt(plazo.nocheHasta, 10) || 8) + ':00') + '</p>';
-        if (wl.waiting) html += '<p style="color:#888;font-size:12px;margin:4px 0 0">' + tn('%d persona esperando', '%d personas esperando', (wl.waiting || 0) + (wl.held || 0)) + '</p>';
+        html += '<p class="pb-hint pb-hint--sm">' + t('Si te toca de noche, tu plazo empieza a contar a las %s (si la partida no es antes).', (parseInt(plazo.nocheHasta, 10) || 8) + ':00') + '</p>';
+        if (wl.waiting) html += '<p class="pb-hint pb-hint--sm">' + tn('%d persona esperando', '%d personas esperando', (wl.waiting || 0) + (wl.held || 0)) + '</p>';
         el('pb-body').innerHTML = html;
         renderFooter(t('Ahora no'), t('Apuntarme a la lista'), 'plairsoftBookingNext()');
         // «Ahora no» cierra, no vuelve atrás (es el primer paso)
@@ -320,12 +350,12 @@
 
     // ── Step: Password ───────────────────────────
     function renderPassword() {
-        var html = '<h4 style="margin:0 0 8px">' + t('Contraseña de partida') + '</h4>';
-        html += '<p style="color:#888;font-size:13px;margin-bottom:12px">' + t('Esta partida requiere contraseña para inscribirse.') + '</p>';
+        var html = '<h4 class="pb-h">' + t('Contraseña de partida') + '</h4>';
+        html += '<p class="pb-hint">' + t('Esta partida requiere contraseña para inscribirse.') + '</p>';
         html += '<div class="plairsoft-booking-form">';
         html += '<label>' + t('Contraseña') + '<input type="password" id="pb-pw" placeholder="' + t('Introduce la contraseña') + '" /></label>';
         html += '</div>';
-        html += '<div id="pb-pw-status" style="margin-top:8px;font-size:12px"></div>';
+        html += '<div id="pb-pw-status" class="pb-status" role="alert"></div>';
         el('pb-body').innerHTML = html;
         renderFooter(null, t('Verificar y continuar'), 'plairsoftVerifyPassword()');
     }
@@ -333,7 +363,7 @@
     window.plairsoftVerifyPassword = function () {
         var pw = document.getElementById('pb-pw').value;
         var status = document.getElementById('pb-pw-status');
-        if (!pw) { status.innerHTML = '<span style="color:#dc2626">' + t('Introduce la contraseña.') + '</span>'; return; }
+        if (!pw) { status.innerHTML = '<span class="pb-error-text">' + t('Introduce la contraseña.') + '</span>'; return; }
         var btn = document.getElementById('pb-next');
         if (btn) { btn.disabled = true; btn.textContent = tr('Verificando...'); }
         ajax('check_password', { password: pw }, function (res) {
@@ -341,7 +371,7 @@
                 passwordVerified = true;
                 plairsoftBookingNext();
             } else {
-                status.innerHTML = '<span style="color:#dc2626">' + esc(res.data.message) + '</span>';
+                status.innerHTML = '<span class="pb-error-text">' + esc(res.data.message) + '</span>';
                 if (btn) { btn.disabled = false; btn.textContent = tr('Verificar y continuar'); }
             }
         });
@@ -361,8 +391,8 @@
 
     function renderExtras() {
         var products = bookingData.products || [];
-        var html = '<h4 style="margin:0 0 8px">' + t('Extras opcionales') + '</h4>';
-        html += '<p style="color:#888;font-size:13px;margin-bottom:12px">' + t('Añade extras a tu reserva.') + '</p>';
+        var html = '<h4 class="pb-h">' + t('Extras opcionales') + '</h4>';
+        html += '<p class="pb-hint">' + t('Añade extras a tu reserva.') + '</p>';
         if (soldOutMsg) html += '<p class="plairsoft-booking-alert">' + esc(soldOutMsg) + '</p>';
         products.forEach(function (p) {
             var fp = p.fieldProduct || p;
@@ -378,18 +408,18 @@
                 // «desaparecía», la gente creía que había que pedirlo aparte.
                 html += '<span class="plairsoft-booking-product__soldout-detail">' + t('No quedan unidades para esta partida') + '</span>';
             } else if (left !== null) {
-                if (left <= QUEDAN_HASTA) html += '<span style="font-size:11px;color:#888"> · ' + tn('Queda %d', 'Quedan %d', left) + '</span>';
+                if (left <= QUEDAN_HASTA) html += '<span class="plairsoft-booking-product__left"> · ' + tn('Queda %d', 'Quedan %d', left) + '</span>';
             } else {
                 // Backend anterior al tope: las unidades de la partida vienen en el envoltorio ({quantity, fieldProduct})
                 var qty = p.fieldProduct ? p.quantity : fp.quantity;
-                if (qty !== undefined && qty > 0) html += '<span style="font-size:11px;color:#888"> · ' + tn('%d disponible', '%d disponibles', parseInt(qty, 10) || 0) + '</span>';
+                if (qty !== undefined && qty > 0) html += '<span class="plairsoft-booking-product__left"> · ' + tn('%d disponible', '%d disponibles', parseInt(qty, 10) || 0) + '</span>';
             }
             html += '</div>' + (agotado
                 ? '<span class="plairsoft-booking-product__soldout">' + t('Agotado') + '</span>'
                 : '<span class="plairsoft-booking-product__price">' + money((fp.price || 0)) + '</span>');
             html += '</label>';
         });
-        html += '<div id="pb-price-summary" style="margin-top:16px">' + renderPriceSummary() + '</div>';
+        html += '<div id="pb-price-summary">' + renderPriceSummary() + '</div>';
         el('pb-body').innerHTML = html;
         renderFooter(STEPS[currentStep - 1] ? t('Atrás') : null, t('Continuar'), 'plairsoftBookingNext()');
     }
@@ -429,16 +459,16 @@
     function renderInsurance() {
         // El documento es el del país del campo (DNI en España, cédula en Colombia…), no el del idioma
         var doc = bookingData.idDocument || {};
-        var html = '<h4 style="margin:0 0 4px">' + t('Seguro obligatorio') + '</h4>';
-        html += '<p style="color:#888;font-size:13px;margin-bottom:12px">' + t('Este campo requiere un seguro para participar.') + '</p>';
+        var html = '<h4 class="pb-h">' + t('Seguro obligatorio') + '</h4>';
+        html += '<p class="pb-hint">' + t('Este campo requiere un seguro para participar.') + '</p>';
         html += '<div class="plairsoft-booking-form">';
         html += '<label>' + esc(doc.label || tr('DNI / NIE')) + '<input type="text" id="pb-dni" value="' + esc(insuranceData.identifierDocument || '') + '" placeholder="' + esc(doc.placeholder != null ? doc.placeholder : '12345678A') + '" /></label>';
         html += '<label>' + t('Dirección') + '<input type="text" id="pb-address" value="' + esc(insuranceData.address || '') + '" placeholder="' + t('Calle, número, ciudad') + '" /></label>';
         html += '<label>' + t('Fecha de nacimiento') + '<input type="date" id="pb-birthdate" value="' + esc(insuranceData.birthdate || '') + '" /></label>';
         html += '<label class="plairsoft-booking-checkbox"><input type="checkbox" id="pb-save-data" ' + (insuranceData.saveUserData ? 'checked' : '') + ' /> ' + t('Guardar datos para futuras partidas') + '</label>';
         html += '</div>';
-        html += '<h4 style="margin:16px 0 8px">' + t('Firma') + '</h4>';
-        html += '<p style="color:#888;font-size:13px;margin-bottom:8px">' + t('Firma en el recuadro.') + '</p>';
+        html += '<h4 class="pb-h">' + t('Firma') + '</h4>';
+        html += '<p class="pb-hint">' + t('Firma en el recuadro.') + '</p>';
         html += '<div class="plairsoft-booking-signature"><canvas id="pb-sig" width="400" height="150"></canvas>';
         html += '<button type="button" class="plairsoft-booking-btn--link" onclick="plairsoftClearSig()">' + t('Borrar firma') + '</button></div>';
         el('pb-body').innerHTML = html;
@@ -449,7 +479,8 @@
     function initSigPad(canvas) {
         if (!canvas) return;
         var ctx = canvas.getContext('2d'), drawing = false;
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        // La tinta, del color del texto de la web (el de la marca por defecto)
+        ctx.strokeStyle = getComputedStyle(canvas).color || '#15130F'; ctx.lineWidth = 2; ctx.lineCap = 'round';
         function pos(e) { var r = canvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
         canvas.addEventListener('mousedown', function (e) { drawing = true; ctx.beginPath(); var p = pos(e); ctx.moveTo(p.x, p.y); });
         canvas.addEventListener('mousemove', function (e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
@@ -480,8 +511,7 @@
         var teams = bookingData.teams || [];
         var roles = bookingData.roles || [];
         // 0 efectivo en el campo · 1 pago online (Stripe) · 2 tarjeta en el campo (datáfono); textos de plairsoft_payment_label()
-        var payLabels = plairsoftPublic.payLabels || { 0: 'Pago en efectivo en el campo', 1: 'Pago online con tarjeta', 2: 'Pago con tarjeta en el campo (datáfono)' };
-        var payIcons = { 0: '💵', 1: '💳', 2: '📟' };
+        var payLabels = plairsoftPublic.payLabels || { 0: 'Efectivo en el campo', 1: 'Pago online', 2: 'Tarjeta en el campo' };
         var html = '';
 
         // Auto-select if only one payment type
@@ -523,38 +553,38 @@
                 }
             }
 
-            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">📅</span><span>' + dateStr + '</span></div>';
-            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">🕐</span><span>' + timeStr + '</span></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('calendar') + '</span><span>' + dateStr + '</span></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('clock') + '</span><span>' + timeStr + '</span></div>';
         }
 
         // Field
         if (bookingData.fieldName) {
-            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">📍</span><div><strong>' + esc(bookingData.fieldName) + '</strong></div></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('map-pin') + '</span><div><strong>' + esc(bookingData.fieldName) + '</strong></div></div>';
         }
 
         // Entry price
         var p = calcTotal();
-        html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">🎟</span><div style="display:flex;justify-content:space-between;flex:1"><span>' + t('Entrada') + '</span><span>' + money(p.base) + '</span></div></div>';
+        html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('ticket') + '</span><div class="pb-line"><span>' + t('Entrada') + '</span><span>' + money(p.base) + '</span></div></div>';
 
         // Extras
         if (p.extras > 0) {
-            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">🛒</span><div style="display:flex;justify-content:space-between;flex:1"><span>' + t('Extras') + '</span><span>+' + money(p.extras) + '</span></div></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('shopping-bag') + '</span><div class="pb-line"><span>' + t('Extras') + '</span><span>+' + money(p.extras) + '</span></div></div>';
         }
 
         // Discounts (oferta anticipada, socio), tal y como los aplica el backend con esta forma de pago
         p.discounts.forEach(function (d) {
-            html += '<div class="plairsoft-booking-ticket__row plairsoft-booking-ticket__row--discount"><span class="plairsoft-booking-ticket__icon">' + (d.reason === 'partner' ? '⭐' : '🏷') + '</span><div style="display:flex;justify-content:space-between;flex:1"><span>' + esc(discountLabel(d.reason)) + '</span><span>-' + money(d.amount) + '</span></div></div>';
+            html += '<div class="plairsoft-booking-ticket__row plairsoft-booking-ticket__row--discount"><span class="plairsoft-booking-ticket__icon">' + icon(d.reason === 'partner' ? 'star' : 'tag') + '</span><div class="pb-line"><span>' + esc(discountLabel(d.reason)) + '</span><span>-' + money(d.amount) + '</span></div></div>';
         });
 
         // Payment method selected
         if (selectedPaymentType) {
-            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + (payIcons[selectedPaymentType.type] || '💰') + '</span><span>' + esc(payLabels[selectedPaymentType.type] || tr('Otro')) + '</span></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + payIcon(selectedPaymentType.type) + '</span><span>' + esc(payLabels[selectedPaymentType.type] || tr('Otro')) + '</span></div>';
         }
 
         // Total (en la lista de espera ahora no se paga nada: lo que pagaría si consigue plaza)
         if (lista) {
             html += '<div class="plairsoft-booking-ticket__total"><span>' + t('Ahora pagas') + '</span><span>' + money(0) + '</span></div>';
-            html += '<div class="plairsoft-booking-ticket__row" style="justify-content:space-between"><span>' + t('Si consigues plaza') + '</span><span>' + money(p.total) + '</span></div>';
+            html += '<div class="plairsoft-booking-ticket__row"><div class="pb-line pb-line--muted"><span>' + t('Si consigues plaza') + '</span><span>' + money(p.total) + '</span></div></div>';
         } else {
             html += '<div class="plairsoft-booking-ticket__total"><span>' + t('Total') + '</span><span>' + money(p.total) + '</span></div>';
         }
@@ -569,35 +599,36 @@
             2: tr('Entras directo. Pagas con tarjeta en el campo.')
         };
         if (pts.length > 1 || (lista && pts.length === 1)) {
-            html += '<h4 style="margin:16px 0 8px">' + t(lista ? 'Si te toca, pagas con' : 'Método de pago') + '</h4>';
+            html += '<h4 class="pb-h">' + t(lista ? 'Si te toca, pagas con' : 'Método de pago') + '</h4>';
             pts.forEach(function (pt) {
                 var sel = selectedPaymentType && selectedPaymentType.id === pt.id;
                 html += '<label class="plairsoft-booking-option ' + (sel ? 'plairsoft-booking-option--selected' : '') + '">';
                 html += '<input type="radio" name="pb-pay" value="' + esc(pt.id) + '" data-type="' + esc(pt.type) + '" ' + (sel ? 'checked' : '') + ' onchange="plairsoftSelectPay(this)" />';
-                html += '<span>' + (payIcons[pt.type] || '') + ' ' + esc(payLabels[pt.type] || tr('Otro'));
+                html += '<span><span class="plairsoft-booking-option__label">' + payIcon(pt.type) + esc(payLabels[pt.type] || tr('Otro')) + '</span>';
                 if (lista && listaNotes[pt.type]) html += '<small class="plairsoft-booking-option__note">' + esc(listaNotes[pt.type]) + '</small>';
                 html += '</span></label>';
             });
         } else if (pts.length === 0) {
-            html += '<p style="color:#888;font-size:13px">' + t('No hay métodos de pago disponibles.') + '</p>';
+            html += '<p class="pb-hint">' + t('No hay métodos de pago disponibles.') + '</p>';
         }
 
         // ── Team selection ──
         if (bookingData.isTeamSelectable && teams.length >= 2) {
-            html += '<h4 style="margin:16px 0 8px">' + t('Equipo') + '</h4>';
+            html += '<h4 class="pb-h">' + t('Equipo') + '</h4>';
             teams.forEach(function (t) {
                 var sel = selectedTeam === t.id;
                 html += '<label class="plairsoft-booking-option ' + (sel ? 'plairsoft-booking-option--selected' : '') + '">';
                 html += '<input type="radio" name="pb-team" value="' + t.id + '" ' + (sel ? 'checked' : '') + ' onchange="plairsoftSelectTeam(this)" />';
                 html += '<span>' + esc(t.name) + '</span>';
-                if (safeColor(t.color)) html += '<span style="width:12px;height:12px;border-radius:50%;background:' + safeColor(t.color) + ';display:inline-block;margin-left:6px"></span>';
+                // El color del equipo es un dato del campo: el único estilo en línea que queda
+                if (safeColor(t.color)) html += '<span class="plairsoft-booking-option__swatch" style="background:' + safeColor(t.color) + '"></span>';
                 html += '</label>';
             });
         }
 
         // ── Role selection ──
         if (roles.length > 0) {
-            html += '<h4 style="margin:16px 0 8px">' + t('Rol') + ' <span style="font-weight:400;color:#888;font-size:12px">' + t('(opcional)') + '</span></h4>';
+            html += '<h4 class="pb-h">' + t('Rol') + ' <small>' + t('(opcional)') + '</small></h4>';
             roles.forEach(function (r) {
                 var sel = selectedRole === r.id;
                 // Sin hueco no se puede elegir (el backend lo rechazaría con 410 al inscribir)
@@ -613,9 +644,9 @@
 
         // ── Cancellation & refund policy ──
         html += '<div class="plairsoft-booking-policy">';
-        html += '<h4 style="margin:0 0 6px;font-size:13px">' + t('Política de cancelación y reembolsos') + '</h4>';
-        html += '<p style="font-size:12px;color:#888;margin:0 0 10px">' + t('Los reembolsos y cancelaciones en Plairsoft dependen de las políticas de cada campo y de la comisión de servicio de Plairsoft.') + '</p>';
-        html += '<p style="font-size:12px;color:#888;margin:0 0 10px">' + t('Antes de reservar, revisa las condiciones establecidas por el campo.') + '</p>';
+        html += '<h4>' + t('Política de cancelación y reembolsos') + '</h4>';
+        html += '<p>' + t('Los reembolsos y cancelaciones en Plairsoft dependen de las políticas de cada campo y de la comisión de servicio de Plairsoft.') + '</p>';
+        html += '<p>' + t('Antes de reservar, revisa las condiciones establecidas por el campo.') + '</p>';
 
         html += '<div class="plairsoft-booking-policy__item"><span>' + t('Reservas con pago online') + '</span><button type="button" onclick="plairsoftShowPolicy(\'card\')">' + t('Leer') + '</button></div>';
         html += '<div class="plairsoft-booking-policy__item"><span>' + t('Reservas con pago en el campo') + '</span><button type="button" onclick="plairsoftShowPolicy(\'cash\')">' + t('Leer') + '</button></div>';
@@ -690,9 +721,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'plairsoft-booking-overlay';
         overlay.style.zIndex = '9999999';
-        overlay.innerHTML = '<div class="plairsoft-booking-modal" style="max-width:400px">' +
-            '<div class="plairsoft-booking-modal__header"><h3>' + t('Información') + '</h3><button type="button" class="plairsoft-booking-modal__close" onclick="this.closest(\'.plairsoft-booking-overlay\').remove()">&times;</button></div>' +
-            '<div class="plairsoft-booking-modal__body" style="font-size:13px;line-height:1.6;color:#555">' + (texts[type] || '') + '</div></div>';
+        overlay.innerHTML = '<div class="plairsoft-booking-modal plairsoft-booking-modal--info" role="dialog" aria-modal="true">' +
+            '<div class="plairsoft-booking-modal__header"><h3>' + t('Información') + '</h3><button type="button" class="plairsoft-booking-modal__close" aria-label="' + t('Cerrar') + '" onclick="this.closest(\'.plairsoft-booking-overlay\').remove()">' + icon('x', 20) + '</button></div>' +
+            '<div class="plairsoft-booking-modal__body plairsoft-booking-info">' + (texts[type] || '') + '</div></div>';
         overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
         document.body.appendChild(overlay);
     };
@@ -826,14 +857,11 @@
         var pos = parseInt(mine.posicion, 10) || 0;
         var total = (parseInt(wl.waiting, 10) || 0) + (parseInt(wl.held, 10) || 0);
         el('pb-progress').innerHTML = '';
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:20px">' +
-            '<div style="font-size:40px;margin-bottom:12px">⏳</div>' +
-            '<h3 style="margin:0 0 8px">' + t('Estás en la lista de espera') + '</h3>' +
-            (pos ? '<p style="color:#444;font-size:15px;margin:0 0 6px">' + (pos === 1 ? t('Vas en cabeza: la próxima plaza que se libere es tuya.') : t('Tu puesto: %1$s de %2$s.', pos + '.º', total || pos)) + '</p>' : '') +
-            '<p style="color:#666;font-size:14px;margin:0 0 6px">' + t('No te hemos cobrado nada.') + '</p>' +
-            '<p style="color:#888;font-size:13px;margin:0">' + t('Te avisamos en la app de Plairsoft y lo verás aquí, en esta partida.') + '</p>' +
-            '</div>';
-        el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Cerrar') + '</button>';
+        el('pb-body').innerHTML = stateHtml('waiting', 'hourglass', t('Estás en la lista de espera'),
+            (pos ? '<p class="pb-state__text">' + (pos === 1 ? t('Vas en cabeza: la próxima plaza que se libere es tuya.') : t('Tu puesto: %1$s de %2$s.', pos + '.º', total || pos)) + '</p>' : '') +
+            '<p class="pb-state__text">' + t('No te hemos cobrado nada.') + '</p>' +
+            '<p class="pb-state__note">' + t('Te avisamos en la app de Plairsoft y lo verás aquí, en esta partida.') + '</p>');
+        el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking();location.reload()');
     }
 
     // ── Tarjeta: cobrar antes de inscribir ─────────
@@ -875,10 +903,9 @@
 
     // No se ha llegado a Stripe: ni cobro ni inscripción. Se puede volver (p. ej. para elegir efectivo).
     function showPayFailed(d) {
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:24px">' +
-            '<h3 style="margin:0 0 8px">' + t('No se ha completado la reserva') + '</h3>' +
-            '<p style="color:#dc2626;font-size:14px;margin:0 0 10px">' + esc(d.message || tr('No se ha podido abrir el pago online.')) + '</p>' +
-            '<p style="color:#666;font-size:13px;margin:0">' + t('No se te ha cobrado nada y no te has inscrito.') + '</p></div>';
+        el('pb-body').innerHTML = stateHtml('error', 'circle-x', t('No se ha completado la reserva'),
+            '<p class="pb-state__error">' + esc(d.message || tr('No se ha podido abrir el pago online.')) + '</p>' +
+            '<p class="pb-state__note">' + t('No se te ha cobrado nada y no te has inscrito.') + '</p>');
         renderFooter(null, t('Volver al pago'), 'plairsoftBookingRetry()');
     }
     window.plairsoftBookingRetry = function () { renderCurrentStep(); };
@@ -887,7 +914,7 @@
     function joinAfterPayment(pending) {
         gameId = pending.gameId;
         setTitle(pending.spot ? tr('Lista de espera') : tr('Reservar plaza'));
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:40px;color:#888">' + t('Completando tu inscripción…') + '</div>';
+        el('pb-body').innerHTML = '<div class="pb-state pb-state--loading" role="status"><div class="pb-spinner"></div>' + t('Completando tu inscripción…') + '</div>';
         el('pb-footer').innerHTML = '';
         var fd = new FormData();
         fd.append('action', 'plairsoft_join_game');
@@ -920,14 +947,11 @@
     function renderPaidDone(pending) {
         spawnConfetti();
         el('pb-progress').innerHTML = '';
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:20px">' +
-            '<div style="font-size:48px;margin-bottom:12px">🎉</div>' +
-            '<h3 style="margin:0 0 8px">' + (pending.spot ? t('¡Estás dentro!') : t('¡Reserva confirmada!')) + '</h3>' +
-            '<p style="color:#666;font-size:14px">' + (pending.spot ? t('Se liberó una plaza y era tuya. Tu pago está hecho.') : t('Has pagado y te has inscrito correctamente.')) + '</p>' +
-            '<p style="color:#888;font-size:13px;margin-top:8px">' + t('Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!') + '</p>' +
-            (pending.total ? '<div style="margin-top:16px;padding:12px;background:#f9fafb;border-radius:8px;font-size:14px;font-weight:700">' + t('Pagado: %s', money(pending.total, pending.currency)) + '</div>' : '') +
-            '</div>';
-        el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Cerrar') + '</button>';
+        el('pb-body').innerHTML = stateHtml('success', 'circle-check', pending.spot ? t('¡Estás dentro!') : t('¡Reserva confirmada!'),
+            '<p class="pb-state__text">' + (pending.spot ? t('Se liberó una plaza y era tuya. Tu pago está hecho.') : t('Has pagado y te has inscrito correctamente.')) + '</p>' +
+            '<p class="pb-state__note">' + t('Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!') + '</p>' +
+            (pending.total ? '<div class="pb-state__total"><span>' + t('Pagado') + '</span><span>' + money(pending.total, pending.currency) + '</span></div>' : ''));
+        el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking();location.reload()');
     }
 
     // El peor caso: ha pagado y no entra (se llenó, un veto mientras pagaba…). Se dice el motivo
@@ -940,22 +964,19 @@
         if (pending.spot && !notPaid) {
             clearPending(pending.gameId);
             el('pb-progress').innerHTML = '';
-            el('pb-body').innerHTML = '<div style="text-align:center;padding:24px">' +
-                '<h3 style="margin:0 0 8px">' + t('Tu pago está hecho') + '</h3>' +
-                '<p style="color:#666;font-size:14px;margin:0">' + t('En unos minutos tendrás tu plaza: te avisaremos.') + '</p></div>';
-            el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Cerrar') + '</button>';
+            el('pb-body').innerHTML = stateHtml('success', 'circle-check', t('Tu pago está hecho'),
+                '<p class="pb-state__text">' + t('En unos minutos tendrás tu plaza: te avisaremos.') + '</p>');
+            el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking();location.reload()');
             return;
         }
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:24px">' +
-            '<h3 style="margin:0 0 8px">' + (notPaid ? t('No te hemos inscrito') : t('Has pagado, pero falta la inscripción')) + '</h3>' +
-            '<p style="color:#dc2626;font-size:14px;margin:0 0 10px">' + esc(d.message || tr('No se ha podido completar la inscripción.')) + '</p>' +
-            (notPaid ? '' : '<p style="color:#666;font-size:13px;margin:0">' + t('El cobro está hecho. Puedes reintentar sin que se te vuelva a cobrar; si no se puede, escribe al campo.') + '</p>') +
-            '</div>';
+        el('pb-body').innerHTML = stateHtml('error', 'alert', notPaid ? t('No te hemos inscrito') : t('Has pagado, pero falta la inscripción'),
+            '<p class="pb-state__error">' + esc(d.message || tr('No se ha podido completar la inscripción.')) + '</p>' +
+            (notPaid ? '' : '<p class="pb-state__note">' + t('El cobro está hecho. Puedes reintentar sin que se te vuelva a cobrar; si no se puede, escribe al campo.') + '</p>'));
         if (notPaid) {
             clearPending(pending.gameId);
-            el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Cerrar') + '</button>';
+            el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking();location.reload()');
         } else {
-            el('pb-footer').innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px">' +
+            el('pb-footer').innerHTML = '<div class="pb-actions">' +
                 '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--secondary" onclick="plairsoftCloseBooking()">' + t('Cerrar') + '</button>' +
                 '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" onclick="plairsoftRetryPaidJoin()">' + t('Reintentar inscripción') + '</button></div>';
         }
@@ -980,20 +1001,20 @@
         showModal();
         if (result === 'cancel') {
             clearPending(gid);
-            el('pb-body').innerHTML = '<div style="text-align:center;padding:24px"><h3 style="margin:0 0 8px">' + t('Pago cancelado') + '</h3>' +
-                '<p style="color:#666;font-size:14px;margin:0">' + t('No se te ha cobrado nada y no se ha hecho la reserva.') + '</p></div>';
-            el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking()">' + t('Cerrar') + '</button>';
+            el('pb-body').innerHTML = stateHtml('', 'circle-x', t('Pago cancelado'),
+                '<p class="pb-state__text">' + t('No se te ha cobrado nada y no se ha hecho la reserva.') + '</p>');
+            el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking()');
             return;
         }
         if (!plairsoftPublic.isLoggedIn) {
-            el('pb-body').innerHTML = '<div style="text-align:center;padding:24px"><h3 style="margin:0 0 8px">' + t('Tu pago está hecho') + '</h3>' +
-                '<p style="color:#666;font-size:14px;margin:0">' + t('Inicia sesión y pulsa «Inscribirme» para completar la reserva. No se te volverá a cobrar.') + '</p></div>';
+            el('pb-body').innerHTML = stateHtml('success', 'circle-check', t('Tu pago está hecho'),
+                '<p class="pb-state__text">' + t('Inicia sesión y pulsa «Inscribirme» para completar la reserva. No se te volverá a cobrar.') + '</p>');
             return;
         }
         if (!pending) {
-            el('pb-body').innerHTML = '<div style="text-align:center;padding:24px"><h3 style="margin:0 0 8px">' + t('Tu pago está hecho') + '</h3>' +
-                '<p style="color:#666;font-size:14px;margin:0">' + t('Pulsa «Inscribirme» y vuelve a elegir tus opciones para completar la reserva. No se te volverá a cobrar.') + '</p></div>';
-            el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking()">' + t('Cerrar') + '</button>';
+            el('pb-body').innerHTML = stateHtml('success', 'circle-check', t('Tu pago está hecho'),
+                '<p class="pb-state__text">' + t('Pulsa «Inscribirme» y vuelve a elegir tus opciones para completar la reserva. No se te volverá a cobrar.') + '</p>');
+            el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking()');
             return;
         }
         joinAfterPayment(pending);
@@ -1009,26 +1030,27 @@
         var p = calcTotal();
         // Confetti burst
         spawnConfetti();
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:20px">' +
-            '<div style="font-size:48px;margin-bottom:12px">🎉</div>' +
-            '<h3 style="margin:0 0 8px">' + t('¡Reserva confirmada!') + '</h3>' +
-            '<p style="color:#666;font-size:14px">' + t('Te has inscrito correctamente.') + '</p>' +
-            '<p style="color:#888;font-size:13px;margin-top:8px">' + t('Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!') + '</p>' +
-            '<div style="margin-top:16px;padding:12px;background:#f9fafb;border-radius:8px;font-size:14px;font-weight:700">' + t('Total: %s', money(p.total)) + '</div>' +
-            '</div>';
-        el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Cerrar') + '</button>';
+        el('pb-body').innerHTML = stateHtml('success', 'circle-check', t('¡Reserva confirmada!'),
+            '<p class="pb-state__text">' + t('Te has inscrito correctamente.') + '</p>' +
+            '<p class="pb-state__note">' + t('Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!') + '</p>' +
+            '<div class="pb-state__total"><span>' + t('Total') + '</span><span>' + money(p.total) + '</span></div>');
+        el('pb-footer').innerHTML = blockButton(t('Cerrar'), 'plairsoftCloseBooking();location.reload()');
         el('pb-progress').innerHTML = '';
     }
 
     // ── Leave game ───────────────────────────────
     // ── Confetti ──────────────────────────────────
     function spawnConfetti() {
-        var colors = ['#9A8866', '#16a34a', '#2563eb', '#dc2626', '#eab308', '#8b5cf6'];
         var container = document.querySelector('.plairsoft-booking-modal');
         if (!container) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Los colores de la web: el principal, el texto y el de «hecho»
+        var cs = getComputedStyle(container);
+        var colors = ['--plairsoft-primary', '--plairsoft-text', '--ps-exito'].map(function (v) { return cs.getPropertyValue(v).trim(); }).filter(Boolean);
+        if (!colors.length) colors = ['currentColor'];
         for (var i = 0; i < 50; i++) {
             var dot = document.createElement('div');
-            dot.style.cssText = 'position:absolute;width:8px;height:8px;border-radius:50%;top:-10px;z-index:10;pointer-events:none;' +
+            dot.style.cssText = 'position:absolute;width:6px;height:10px;border-radius:1px;top:-10px;z-index:10;pointer-events:none;' +
                 'left:' + (Math.random() * 100) + '%;' +
                 'background:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
                 'animation:pbConfetti ' + (0.8 + Math.random() * 1.2) + 's ease-out forwards;' +
@@ -1194,13 +1216,10 @@
         setTitle(tr('Lista de espera'));
         spawnConfetti();
         el('pb-progress').innerHTML = '';
-        el('pb-body').innerHTML = '<div style="text-align:center;padding:20px">' +
-            '<div style="font-size:48px;margin-bottom:12px">🎉</div>' +
-            '<h3 style="margin:0 0 8px">' + t('¡Estás dentro!') + '</h3>' +
-            '<p style="color:#666;font-size:14px">' + t('Se liberó una plaza y era tuya.') + '</p>' +
-            (s.total > 0 ? '<p style="color:#888;font-size:13px;margin-top:8px">' + t('Pagas %s en el campo el día de la partida.', money(s.total, s.currency)) + '</p>' : '') +
-            '</div>';
-        el('pb-footer').innerHTML = '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" style="width:100%" onclick="plairsoftCloseBooking();location.reload()">' + t('Ver la partida') + '</button>';
+        el('pb-body').innerHTML = stateHtml('success', 'circle-check', t('¡Estás dentro!'),
+            '<p class="pb-state__text">' + t('Se liberó una plaza y era tuya.') + '</p>' +
+            (s.total > 0 ? '<p class="pb-state__note">' + t('Pagas %s en el campo el día de la partida.', money(s.total, s.currency)) + '</p>' : ''));
+        el('pb-footer').innerHTML = blockButton(t('Ver la partida'), 'plairsoftCloseBooking();location.reload()');
     }
 
     /** Salir de la lista de espera, o renunciar a la plaza guardada. */

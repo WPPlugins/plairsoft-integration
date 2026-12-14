@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Plairsoft Integration
  * Description: Integra el calendario de partidas de tu campo de airsoft en tu web WordPress.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Author: Plairsoft
  * Author URI: https://plairsoft.com
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PLAIRSOFT_VERSION', '1.6.0');
+define('PLAIRSOFT_VERSION', '1.7.0');
 define('PLAIRSOFT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PLAIRSOFT_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Production API by default. To work against staging, in wp-config.php:
@@ -37,6 +37,7 @@ require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-shortcodes.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-oauth.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-booking.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-skins.php';
+require_once PLAIRSOFT_PLUGIN_DIR . 'includes/plairsoft-ui.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-leads.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-health.php';
 require_once PLAIRSOFT_PLUGIN_DIR . 'includes/class-plairsoft-site-info.php';
@@ -471,6 +472,28 @@ function plairsoft_is_full(array $game): bool {
     return (int) ($game['playersCount'] ?? 0) >= $max;
 }
 
+/**
+ * La imagen con la que se pinta una partida: `[url, es_cartel]`.
+ *
+ * El cartel de la partida (`frontPage`, backend games.md §18.1) se sube vertical (4:5, 1080 × 1350): recortado a lo
+ * ancho de una tarjeta o de la cabecera perdía la cabeza y los pies. Las plantillas lo pintan entero sobre la misma
+ * imagen desenfocada (`plairsoft-cartel` y `plairsoft-cartel-fondo`, en plairsoft-public.css), sin cambiar el alto de
+ * nada. Sin cartel, la de `$fallback` (la portada del campo), que se sigue pintando a todo el hueco, como siempre.
+ *
+ * Del cartel basta la variante de 600 (cabe en 600 × 600); si la API no la manda, el original.
+ *
+ * @return array{0: string, 1: bool}
+ */
+function plairsoft_game_cover(array $game, string $fallback = ''): array {
+    $fp = $game['frontPage'] ?? null;
+    if (is_array($fp)) {
+        $url = (string) ($fp['content600'] ?? '');
+        if ($url === '') $url = (string) ($fp['contentUrl'] ?? '');
+        if ($url !== '') return [$url, true];
+    }
+    return [$fallback, false];
+}
+
 /** Plazas libres para el público (0 si está llena, también con gente en la lista), o null sin máximo. */
 function plairsoft_free_spots(array $game): ?int {
     $max = (int) ($game['maxPlayers'] ?? 0);
@@ -572,7 +595,7 @@ function plairsoft_card_status(array $game, bool $inscribed, ?DateTimeInterface 
     $end    = !empty($game['endAt']) ? plairsoft_datetime((string) $game['endAt'], $game) : null;
     if ($status === 2) return ['cancelled', __('Cancelada', 'plairsoft-integration')];
     if ($status === 1 || ($end && $end < $now)) return ['finished', __('Finalizada', 'plairsoft-integration')];
-    if ($inscribed) return ['inscribed', '✓ ' . __('Inscrito', 'plairsoft-integration')];
+    if ($inscribed) return ['inscribed', __('Inscrito', 'plairsoft-integration')];
     if ($start && $start <= $now) return ['in-progress', __('En curso', 'plairsoft-integration')];
     if (plairsoft_is_full($game)) {
         $wl = plairsoft_waitlist($game);
@@ -639,6 +662,14 @@ final class Plairsoft_Integration {
             $detail_id = (int) get_option('plairsoft_game_detail_page_id');
             if ($detail_id) $exclude[] = $detail_id;
             return $exclude;
+        });
+        // Y de la «Lista de páginas» de los temas de bloques (Twenty Twenty-Five…), que no pasa por
+        // wp_list_pages(): sin esto, la navegación enseñaba «Partida», una página vacía sin partida
+        add_filter('get_pages', static function ($pages) {
+            if (is_admin() || !is_array($pages)) return $pages;
+            $detail_id = (int) get_option('plairsoft_game_detail_page_id');
+            if (!$detail_id) return $pages;
+            return array_values(array_filter($pages, static fn($p) => !is_object($p) || (int) $p->ID !== $detail_id));
         });
     }
 
@@ -710,35 +741,13 @@ final class Plairsoft_Integration {
         if ($done) return;
         $done = true;
 
+        self::enqueue_tokens();
         wp_enqueue_style(
             'plairsoft-public',
             PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-public.css',
-            [],
+            ['plairsoft-tokens'],
             plairsoft_asset_ver('public/css/plairsoft-public.css')
         );
-
-        // Inject CSS variables from settings + skin
-        $settings = get_option('plairsoft_style_settings', []);
-        $skin_id  = $settings['skin'] ?? 'minimal';
-        $skin_vars = Plairsoft_Skins::get_skin_vars($skin_id);
-
-        // Skin vars as defaults, user settings override
-        if ($skin_vars) {
-            $settings = array_merge([
-                'primary_color'   => $skin_vars['primary'] ?? null,
-                'secondary_color' => $skin_vars['secondary'] ?? null,
-                'bg_color'        => $skin_vars['bg'] ?? null,
-                'text_color'      => $skin_vars['text'] ?? null,
-                'border_radius'   => $skin_vars['radius'] ?? null,
-                'font_heading'    => $skin_vars['font_heading'] ?? null,
-                'font_body'       => $skin_vars['font_body'] ?? null,
-            ], array_filter($settings));
-        }
-
-        $css = $this->generate_css_variables($settings);
-        $skin_css = Plairsoft_Skins::get_skin_css($skin_id);
-        if ($skin_css) $css .= "\n/* Skin: {$skin_id} */\n" . $skin_css;
-        wp_add_inline_style('plairsoft-public', $css);
 
         wp_enqueue_script(
             'plairsoft-public',
@@ -751,7 +760,7 @@ final class Plairsoft_Integration {
         wp_enqueue_style(
             'plairsoft-booking',
             PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-booking.css',
-            [],
+            ['plairsoft-tokens'],
             plairsoft_asset_ver('public/css/plairsoft-booking.css')
         );
 
@@ -774,35 +783,58 @@ final class Plairsoft_Integration {
     }
 
     /**
-     * Variables CSS de la apariencia. Cada valor se vuelve a validar aquí, al pintarlo, según su
-     * tipo (color, número o familia tipográfica): lo guardado o un filtro no pueden meter CSS.
+     * Hoja de variables (los valores por defecto de la marca y sus derivados) y, detrás, las de la apariencia
+     * de esta web. Va en todas las páginas porque el menú del jugador y «Mis partidas» están en todas; el
+     * calendario, la ficha, la reserva y la vista previa del admin dependen de ella. Se encola una vez.
      */
-    private function generate_css_variables(array $settings): string {
-        $color = static fn($key, string $default): string => sanitize_hex_color((string) ($settings[$key] ?? '')) ?: $default;
+    public static function enqueue_tokens(): void {
+        if (wp_style_is('plairsoft-tokens', 'enqueued')) return;
+        wp_enqueue_style('plairsoft-tokens', PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-tokens.css', [], plairsoft_asset_ver('public/css/plairsoft-tokens.css'));
+        $settings = plairsoft_style_settings();
+        $css = self::css_variables($settings);
+        $skin_css = Plairsoft_Skins::get_skin_css((string) $settings['skin']);
+        if ($skin_css) $css .= "\n" . $skin_css;
+        wp_add_inline_style('plairsoft-tokens', $css);
+    }
 
-        $primary = $color('primary_color', '#9A8866');
-        $secondary = $color('secondary_color', '#080A09');
-        $bg = $color('bg_color', '#ffffff');
-        $text = $color('text_color', '#1a1a1a');
-        $radius = absint($settings['border_radius'] ?? 8);
+    /**
+     * Variables CSS de la apariencia. Cada valor se vuelve a validar aquí, al pintarlo, según su tipo (color,
+     * número o familia tipográfica): lo guardado o un filtro no pueden meter CSS. Lo que no está guardado toma
+     * el valor de la marca (PLAIRSOFT_STYLE_DEFAULTS).
+     */
+    public static function css_variables(array $settings): string {
+        $skin_vars = Plairsoft_Skins::get_skin_vars((string) ($settings['skin'] ?? 'default'));
+        $color = static function ($key, string $default) use ($settings): string {
+            return sanitize_hex_color((string) ($settings[$key] ?? '')) ?: $default;
+        };
+        $d = PLAIRSOFT_STYLE_DEFAULTS;
+
+        $primary   = $color('primary_color', $skin_vars['primary'] ?? $d['primary_color']);
+        $secondary = $color('secondary_color', $skin_vars['secondary'] ?? $d['secondary_color']);
+        $bg        = $color('bg_color', $skin_vars['bg'] ?? $d['bg_color']);
+        $text      = $color('text_color', $skin_vars['text'] ?? $d['text_color']);
+        $radius    = min(50, absint($settings['border_radius'] ?? ($skin_vars['radius'] ?? $d['border_radius'])));
         $font_heading = plairsoft_css_font_family((string) ($settings['font_heading'] ?? '')) ?: 'inherit';
         $font_body = plairsoft_css_font_family((string) ($settings['font_body'] ?? '')) ?: 'inherit';
-        $content_width = absint($settings['content_width'] ?? 1200);
+        $content_width = absint($settings['content_width'] ?? 1200) ?: 1200;
 
-        // Design-specific colors
-        $status_open    = $color('color_status_open', '#16a34a');
-        $status_closed  = $color('color_status_closed', '#dc2626');
-        $overlay_color  = $color('overlay_color', '#000000');
-        $overlay_price  = $color('overlay_price_color', '#ffffff');
-        $overlay_opacity = min(100, absint($settings['overlay_opacity'] ?? 80)) / 100;
-        $event_weekday  = $color('event_weekday_color', $primary);
-        $event_tag      = $color('event_tag_color', $primary);
-        $event_price    = $color('event_price_color', '#dc2626');
-        $event_cover_h  = absint($settings['event_cover_height'] ?? 200);
+        // Colores de cada diseño de tarjeta; los que no se han tocado siguen al principal
+        $status_open    = $color('color_status_open', $d['color_status_open']);
+        $status_closed  = $color('color_status_closed', $d['color_status_closed']);
+        $overlay_color  = $color('overlay_color', '#0A0B0B');
+        $overlay_price  = $color('overlay_price_color', '#FFFFFF');
+        $overlay_opacity = min(100, absint($settings['overlay_opacity'] ?? 80));
+        $event_weekday  = $color('event_weekday_color', 'var(--ps-caqui-texto)');
+        $event_tag      = $color('event_tag_color', 'var(--ps-sup-2)');
+        $event_tag_text = sanitize_hex_color((string) ($settings['event_tag_color'] ?? '')) ? plairsoft_on_color($event_tag) : 'var(--ps-texto)';
+        $event_price    = $color('event_price_color', $primary);
+        $event_cover_h  = absint($settings['event_cover_height'] ?? 200) ?: 200;
 
         return ":root {
             --plairsoft-primary: {$primary};
+            --plairsoft-on-primary: " . plairsoft_on_color($primary) . ";
             --plairsoft-secondary: {$secondary};
+            --plairsoft-on-secondary: " . plairsoft_on_color($secondary) . ";
             --plairsoft-bg: {$bg};
             --plairsoft-text: {$text};
             --plairsoft-radius: {$radius}px;
@@ -813,10 +845,12 @@ final class Plairsoft_Integration {
             --plairsoft-status-closed: {$status_closed};
             --plairsoft-overlay-color: {$overlay_color};
             --plairsoft-overlay-price: {$overlay_price};
-            --plairsoft-overlay-opacity: {$overlay_opacity};
+            --plairsoft-overlay-opacity: {$overlay_opacity}%;
             --plairsoft-event-weekday: {$event_weekday};
             --plairsoft-event-tag: {$event_tag};
+            --plairsoft-event-tag-text: {$event_tag_text};
             --plairsoft-event-price: {$event_price};
+            --plairsoft-on-event-price: " . plairsoft_on_color(str_starts_with($event_price, '#') ? $event_price : $primary) . ";
             --plairsoft-event-cover-h: {$event_cover_h}px;
         }";
     }

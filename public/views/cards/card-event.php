@@ -8,7 +8,8 @@ $field_location = $game['field']['address'] ?? '';
 ?>
 <a href="<?php echo esc_url($game_url); ?>" class="plairsoft-card-event">
     <div class="plairsoft-card-event__img">
-        <?php if ($cover): ?><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" /><?php endif; ?>
+        <?php if ($cover && !empty($cover_is_poster)): ?><img src="<?php echo esc_url($cover); ?>" alt="" aria-hidden="true" loading="lazy" class="plairsoft-cartel-fondo" /><?php endif; ?>
+        <?php if ($cover): ?><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy"<?php echo !empty($cover_is_poster) ? ' class="plairsoft-cartel"' : ''; ?> /><?php endif; ?>
         <div class="plairsoft-card-event__gradient"></div>
         <div class="plairsoft-card-event__date-badge">
             <span class="plairsoft-card-event__date-month"><?php echo esc_html($month); ?></span>

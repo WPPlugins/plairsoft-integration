@@ -107,8 +107,8 @@ class Plairsoft_Admin {
         }
 
         // Enums
-        if (isset($input['skin']) && in_array($input['skin'], ['minimal', 'dark', 'tactical', 'earth'], true)) {
-            $clean['skin'] = $input['skin'];
+        if (isset($input['skin']) && array_key_exists((string) $input['skin'], Plairsoft_Skins::get_skins())) {
+            $clean['skin'] = (string) $input['skin'];
         }
         if (isset($input['calendar_layout']) && in_array($input['calendar_layout'], ['grid', 'list', 'calendar'], true)) {
             $clean['calendar_layout'] = $input['calendar_layout'];
@@ -153,7 +153,8 @@ class Plairsoft_Admin {
         if (!str_contains($hook, 'plairsoft')) return;
 
         // Hoja pública para la vista previa de Apariencia (antes iba con un <link> en el HTML)
-        wp_enqueue_style('plairsoft-public-preview', PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-public.css', [], plairsoft_asset_ver('public/css/plairsoft-public.css'));
+        Plairsoft_Integration::enqueue_tokens();
+        wp_enqueue_style('plairsoft-public-preview', PLAIRSOFT_PLUGIN_URL . 'public/css/plairsoft-public.css', ['plairsoft-tokens'], plairsoft_asset_ver('public/css/plairsoft-public.css'));
 
         wp_enqueue_style(
             'plairsoft-admin',
@@ -185,10 +186,10 @@ class Plairsoft_Admin {
             'nonce'   => wp_create_nonce('plairsoft_admin'),
             'i18n'    => [
                 'validating'  => __('Validando...', 'plairsoft-integration'),
-                'valid'       => __('API Key válida ✓', 'plairsoft-integration'),
+                'valid'       => __('API Key válida', 'plairsoft-integration'),
                 'invalid'     => __('API Key inválida', 'plairsoft-integration'),
                 'creating'    => __('Creando páginas...', 'plairsoft-integration'),
-                'created'     => __('Páginas creadas ✓', 'plairsoft-integration'),
+                'created'     => __('Páginas creadas', 'plairsoft-integration'),
                 'checking'    => __('Comprobando…', 'plairsoft-integration'),
                 'show'        => __('Mostrar', 'plairsoft-integration'),
                 'hide'        => __('Ocultar', 'plairsoft-integration'),

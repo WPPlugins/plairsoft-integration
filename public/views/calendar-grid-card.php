@@ -12,7 +12,7 @@ $slots_left  = plairsoft_free_spots($game);
 $status_code = (int) ($game['status'] ?? 0);
 $is_full     = plairsoft_is_full($game);
 $hide_count  = plairsoft_hides_player_count($game);
-$cover       = $game['frontPage']['contentUrl'] ?? ($field_cover ?? '');
+[$cover, $cover_is_poster] = plairsoft_game_cover($game, (string) ($field_cover ?? ''));
 
 $is_user_inscribed = !empty($my_game_ids) && in_array((int) $game['id'], $my_game_ids, true);
 
@@ -30,10 +30,10 @@ $date_full = $start ? /* translators: fecha larga de PHP (10 de octubre de 2026)
 $time      = $start ? $start->format('H:i') : '';
 $show_excerpt  = !isset($s['show_excerpt']) || $s['show_excerpt'];
 $show_price    = !isset($s['show_price']) || $s['show_price'];
-$date_style    = $s['date_badge_style'] ?? 'circle';
-$price_style_v = $s['price_style'] ?? 'filled';
-$status_style  = $s['status_style'] ?? 'text';
-$card_style    = $s['card_style'] ?? 'shadow';
+$date_style    = plairsoft_style($s, 'date_badge_style');
+$price_style_v = plairsoft_style($s, 'price_style');
+$status_style  = plairsoft_style($s, 'status_style');
+$card_style    = plairsoft_style($s, 'card_style');
 $cover_h       = $s['cover_height'] ?? '180';
 
 $card_classes = 'plairsoft-gc plairsoft-gc--' . esc_attr($status_class);
@@ -45,7 +45,8 @@ $card_classes .= ' plairsoft-gc--card-' . esc_attr($card_style);
 <a href="<?php echo esc_url($game_url); ?>" class="<?php echo esc_attr($card_classes); ?>" style="--gc-cover-h:<?php echo esc_attr($cover_h); ?>px">
     <div class="plairsoft-gc__cover">
         <?php if ($cover): ?>
-            <img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" class="plairsoft-gc__cover-img" />
+            <?php if ($cover_is_poster): ?><img src="<?php echo esc_url($cover); ?>" alt="" aria-hidden="true" loading="lazy" class="plairsoft-cartel-fondo" /><?php endif; ?>
+            <img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" class="plairsoft-gc__cover-img<?php echo $cover_is_poster ? ' plairsoft-cartel' : ''; ?>" />
         <?php endif; ?>
         <div class="plairsoft-gc__cover-overlay"></div>
         <div class="plairsoft-gc__date-badge">

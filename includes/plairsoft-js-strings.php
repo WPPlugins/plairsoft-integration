@@ -97,8 +97,7 @@ function plairsoft_js_strings_public(): array {
         '¡Reserva confirmada!' => __('¡Reserva confirmada!', 'plairsoft-integration'),
         'Has pagado y te has inscrito correctamente.' => __('Has pagado y te has inscrito correctamente.', 'plairsoft-integration'),
         'Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!' => __('Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!', 'plairsoft-integration'),
-        /* translators: %s: importe con su divisa */
-        'Pagado: %s' => __('Pagado: %s', 'plairsoft-integration'),
+        'Pagado' => __('Pagado', 'plairsoft-integration'),
         'Cerrar' => __('Cerrar', 'plairsoft-integration'),
         'No te hemos inscrito' => __('No te hemos inscrito', 'plairsoft-integration'),
         'Has pagado, pero falta la inscripción' => __('Has pagado, pero falta la inscripción', 'plairsoft-integration'),
@@ -111,8 +110,6 @@ function plairsoft_js_strings_public(): array {
         'Inicia sesión y pulsa «Inscribirme» para completar la reserva. No se te volverá a cobrar.' => __('Inicia sesión y pulsa «Inscribirme» para completar la reserva. No se te volverá a cobrar.', 'plairsoft-integration'),
         'Pulsa «Inscribirme» y vuelve a elegir tus opciones para completar la reserva. No se te volverá a cobrar.' => __('Pulsa «Inscribirme» y vuelve a elegir tus opciones para completar la reserva. No se te volverá a cobrar.', 'plairsoft-integration'),
         'Te has inscrito correctamente.' => __('Te has inscrito correctamente.', 'plairsoft-integration'),
-        /* translators: %s: importe con su divisa */
-        'Total: %s' => __('Total: %s', 'plairsoft-integration'),
         /* translators: 1: porcentaje que se devuelve, 2: horas de antelación */
         'Política de reembolso: %1$d%% si cancelas con más de %2$dh de antelación.' => __('Política de reembolso: %1$d%% si cancelas con más de %2$dh de antelación.', 'plairsoft-integration'),
         '¿Seguro que quieres abandonar esta partida?' => __('¿Seguro que quieres abandonar esta partida?', 'plairsoft-integration'),

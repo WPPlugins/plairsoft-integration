@@ -30,7 +30,10 @@
             <span class="plairsoft-card-minimal__price plairsoft-card-minimal__price--free"><?php esc_html_e('Gratis', 'plairsoft-integration'); ?></span>
         <?php endif; ?>
         <?php if ($cover): ?>
-            <div class="plairsoft-card-minimal__thumb"><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" /></div>
+            <div class="plairsoft-card-minimal__thumb">
+                <?php if (!empty($cover_is_poster)): ?><img src="<?php echo esc_url($cover); ?>" alt="" aria-hidden="true" loading="lazy" class="plairsoft-cartel-fondo" /><?php endif; ?>
+                <img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy"<?php echo !empty($cover_is_poster) ? ' class="plairsoft-cartel"' : ''; ?> />
+            </div>
         <?php endif; ?>
     </div>
 </a>

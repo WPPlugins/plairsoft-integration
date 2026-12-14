@@ -1,168 +1,438 @@
-/* ── Booking Modal ────────────────────────────── */
+/* ─────────────────────────────────────────────────────────
+   Plairsoft Integration — ventana de reserva y de la lista de espera
+   Variables en plairsoft-tokens.css. Es lo único (con los menús) que flota: lleva sombra.
+   ───────────────────────────────────────────────────────── */
+
 .plairsoft-booking-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 999999;
-    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgb(10 11 11 / .55);
+    font-family: var(--plairsoft-font-body);
+    animation: pb-velo var(--ps-normal) var(--ps-curva);
 }
+.plairsoft-booking-overlay *,
+.plairsoft-booking-overlay *::before,
+.plairsoft-booking-overlay *::after { box-sizing: border-box; }
 .plairsoft-booking-modal {
-    background: #fff; border-radius: var(--plairsoft-radius, 8px); width: 90%; max-width: 480px; max-height: 85vh;
-    display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.2);
-    animation: pb-in .2s ease-out;
+    background: var(--ps-sup);
+    color: var(--ps-texto);
+    border-radius: var(--ps-r-lg);
+    width: 100%;
+    max-width: 520px;
+    max-height: min(88vh, 860px);
+    max-height: min(88dvh, 860px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ps-sombra-flotante);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow: hidden;
+    animation: pb-in var(--ps-normal) var(--ps-curva);
 }
-@keyframes pb-in { from { opacity:0; transform:scale(.95) translateY(10px); } to { opacity:1; transform:none; } }
+.plairsoft-booking-modal--info { max-width: 440px; }
+@keyframes pb-velo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pb-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+.plairsoft-booking-modal :where(h3, h4, p, ol, ul) { margin: 0; }
+.plairsoft-booking-modal :where(h3, h4) {
+    font-family: var(--plairsoft-font-heading);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ps-texto);
+}
+.plairsoft-booking-modal :is(button, a, input, label, summary):focus-visible { outline: 2px solid var(--ps-foco); outline-offset: 2px; }
 
 .plairsoft-booking-modal__header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 24px; border-bottom: 1px solid rgba(0,0,0,.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 14px 24px;
+    border-bottom: 1px solid var(--ps-linea);
 }
-.plairsoft-booking-modal__header h3 { font-size: 16px; font-weight: 700; margin: 0; }
-.plairsoft-booking-modal__close {
-    width: 32px !important; height: 32px !important; border: none !important; background: #f3f4f6;
-    border-radius: var(--plairsoft-radius, 8px); font-size: 18px; line-height: 32px !important;
-    cursor: pointer; text-align: center !important; color: #666;
-    padding: 0 !important; margin: 0 !important; min-width: 0 !important; min-height: 0 !important;
-    display: block !important; box-sizing: border-box !important;
+.plairsoft-booking-modal .plairsoft-booking-modal__header h3 { font-size: 19px; }
+.plairsoft-booking-modal .plairsoft-booking-modal__close {
+    width: var(--ps-control-m) !important;
+    height: var(--ps-control-m) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none !important;
+    border-radius: var(--ps-r-md);
+    background: transparent;
+    color: var(--ps-texto-2);
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color var(--ps-rapido) var(--ps-curva);
 }
-.plairsoft-booking-modal__close:hover { background: #e5e7eb; }
+.plairsoft-booking-modal .plairsoft-booking-modal__close:hover { background: var(--ps-sup-2); color: var(--ps-texto); }
 
-.plairsoft-booking-modal__body { flex: 1; overflow-y: auto; padding: 20px 24px; }
-.plairsoft-booking-modal__footer { padding: 16px 24px; border-top: 1px solid rgba(0,0,0,.06); }
+.plairsoft-booking-modal__body { flex: 1; overflow-y: auto; padding: 20px 24px 24px; overscroll-behavior: contain; }
+.plairsoft-booking-modal__footer { padding: 14px 24px; border-top: 1px solid var(--ps-linea); background: var(--ps-sup); }
+.plairsoft-booking-modal__footer:empty { display: none; }
 
-/* Steps indicator */
+/* Pasos */
 .plairsoft-booking-steps {
-    display: flex; padding: 12px 24px; gap: 4px; background: #f9fafb; border-bottom: 1px solid rgba(0,0,0,.04);
+    display: flex;
+    gap: 6px;
+    padding: 12px 24px;
+    background: var(--ps-fondo);
+    border-bottom: 1px solid var(--ps-linea);
+    counter-reset: none;
 }
 .plairsoft-booking-step {
-    flex: 1; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #aaa;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--ps-texto-3);
 }
-.plairsoft-booking-step--active { color: #1a1a1a; font-weight: 600; }
-.plairsoft-booking-step--completed { color: #16a34a; }
+.plairsoft-booking-step + .plairsoft-booking-step::before {
+    content: "";
+    width: 12px;
+    height: 1px;
+    background: var(--ps-linea-fuerte);
+    flex-shrink: 0;
+    margin-right: 2px;
+}
+.plairsoft-booking-step__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plairsoft-booking-step--active { color: var(--ps-texto); font-weight: 500; }
+.plairsoft-booking-step--completed { color: var(--ps-texto-2); }
 .plairsoft-booking-step__num {
-    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; background: #e5e7eb; color: #888;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid var(--ps-linea-fuerte);
+    color: var(--ps-texto-2);
+    background: var(--ps-sup);
 }
-.plairsoft-booking-step--active .plairsoft-booking-step__num { background: #0a0b0a; color: #fff; }
-.plairsoft-booking-step--completed .plairsoft-booking-step__num { background: #16a34a; color: #fff; }
+.plairsoft-booking-step--active .plairsoft-booking-step__num { background: var(--plairsoft-primary); border-color: var(--plairsoft-primary); color: var(--plairsoft-on-primary); }
+.plairsoft-booking-step--completed .plairsoft-booking-step__num { background: var(--ps-sup-2); border-color: var(--ps-sup-2); color: var(--ps-exito); }
 
-/* Buttons */
-.plairsoft-booking-btn {
-    padding: 10px 20px; border-radius: var(--plairsoft-radius, 8px); font-size: 14px; font-weight: 600; cursor: pointer; border: none;
-    transition: opacity .15s;
+/* Títulos y textos de cada paso */
+.plairsoft-booking-modal .pb-h { font-size: 17px; margin: 20px 0 8px; }
+.plairsoft-booking-modal .pb-h:first-child { margin-top: 0; }
+.pb-h small { font-family: var(--plairsoft-font-body); font-size: 13px; font-weight: 400; color: var(--ps-texto-2); }
+.pb-hint { font-size: 14px; color: var(--ps-texto-2); margin: 0 0 12px !important; }
+.pb-hint--sm { font-size: 13px; margin: 8px 0 0 !important; }
+.pb-error-text { color: var(--ps-error); font-size: 14px; font-weight: 500; }
+.pb-status { margin-top: 8px; font-size: 14px; }
+
+/* Estados de la ventana: cargando, error, resultado */
+.pb-state { text-align: center; padding: 28px 8px 12px; }
+.pb-state--loading { padding: 48px 8px; color: var(--ps-texto-2); }
+.pb-state__icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ps-sup-2);
+    color: var(--ps-caqui-texto);
 }
-.plairsoft-booking-btn:disabled { opacity: .4; cursor: not-allowed; }
-.plairsoft-booking-btn--primary { background: #0a0b0a; color: #fff; }
-.plairsoft-booking-btn--primary:hover:not(:disabled) { opacity: .85; }
-.plairsoft-booking-btn--secondary { background: #f3f4f6; color: #333; }
-.plairsoft-booking-btn--secondary:hover { background: #e5e7eb; }
-.plairsoft-booking-btn--link { background: none; border: none; color: #888; font-size: 12px; cursor: pointer; padding: 4px; }
-.plairsoft-booking-btn--link:hover { color: #dc2626; }
-
-/* Product items */
-.plairsoft-booking-product {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(0,0,0,.08);
-    border-radius: var(--plairsoft-radius, 8px); margin-bottom: 8px; cursor: pointer; transition: border-color .15s;
+.pb-state--success .pb-state__icon { background: var(--ps-exito-tinte); color: var(--ps-exito); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-exito) 30%, transparent); }
+.pb-state--error .pb-state__icon { background: var(--ps-error-tinte); color: var(--ps-error); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-error) 30%, transparent); }
+.pb-state--waiting .pb-state__icon { background: var(--ps-aviso-tinte); color: var(--ps-aviso); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ps-aviso) 30%, transparent); }
+.plairsoft-booking-modal .pb-state__title { font-size: 22px; margin: 0 0 8px; }
+.pb-state__text { font-size: 15px; color: var(--ps-texto); margin: 0 0 6px !important; }
+.pb-state__note { font-size: 14px; color: var(--ps-texto-2); margin: 8px 0 0 !important; }
+.pb-state__error { font-size: 15px; color: var(--ps-error); font-weight: 500; margin: 0 0 10px !important; }
+.pb-state__total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-fondo);
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
 }
-.plairsoft-booking-product:hover { border-color: #9A8866; }
-.plairsoft-booking-product--selected { border-color: #9A8866; background: #faf8f5; }
-.plairsoft-booking-product input { accent-color: #9A8866; }
-.plairsoft-booking-product__price { margin-left: auto; font-weight: 700; color: #9A8866; white-space: nowrap; }
-/* Extra sin unidades: se ve, pero no se puede elegir */
-.plairsoft-booking-product--soldout { cursor: not-allowed; border-style: dashed; background: #f9fafb; color: #6b7280; }
-.plairsoft-booking-product--soldout:hover { border-color: rgba(0,0,0,.08); }
-.plairsoft-booking-product__soldout { margin-left: auto; padding: 2px 8px; border: 1px solid #fca5a5; border-radius: 999px; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.plairsoft-booking-product__soldout-detail { display: block; font-size: 12px; color: #6b7280; }
-.plairsoft-booking-alert { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--plairsoft-radius, 8px); background: #fef2f2; color: #b91c1c; font-size: 13px; }
+.pb-spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 3px solid var(--ps-sup-2);
+    border-top-color: var(--plairsoft-primary);
+    animation: pb-gira 800ms linear infinite;
+}
+@keyframes pb-gira { to { transform: rotate(360deg); } }
 
-/* Option items (payment, team, role) */
+/* Botones */
+.pb-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.plairsoft-booking-modal .plairsoft-booking-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--ps-control-m);
+    padding: 0 20px;
+    border-radius: var(--ps-r-md);
+    border: 1px solid transparent;
+    font-family: var(--plairsoft-font-body);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: none;
+    letter-spacing: .01em;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--ps-rapido) var(--ps-curva), border-color var(--ps-rapido) var(--ps-curva), transform var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-booking-modal .plairsoft-booking-btn:disabled { opacity: .45; cursor: not-allowed; }
+.plairsoft-booking-modal .plairsoft-booking-btn--primary { background: var(--plairsoft-primary); color: var(--plairsoft-on-primary); }
+.plairsoft-booking-modal .plairsoft-booking-btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--plairsoft-primary) 84%, var(--plairsoft-bg)); }
+.plairsoft-booking-modal .plairsoft-booking-btn--primary:active:not(:disabled) { transform: translateY(1px); }
+.plairsoft-booking-modal .plairsoft-booking-btn--secondary { background: transparent; border-color: var(--ps-linea-fuerte); color: var(--ps-texto); }
+.plairsoft-booking-modal .plairsoft-booking-btn--secondary:hover { background: var(--ps-fondo); }
+.plairsoft-booking-modal .plairsoft-booking-btn--block { width: 100%; }
+.plairsoft-booking-modal .plairsoft-booking-btn--link {
+    background: none;
+    border: none;
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--ps-texto-2);
+    font-size: 14px;
+    font-family: var(--plairsoft-font-body);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+.plairsoft-booking-modal .plairsoft-booking-btn--link:hover { color: var(--ps-texto); }
+
+/* Opciones elegibles: extras, forma de pago, equipo y rol */
+.plairsoft-booking-product,
 .plairsoft-booking-option {
-    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid rgba(0,0,0,.08);
-    border-radius: var(--plairsoft-radius, 8px); margin-bottom: 6px; cursor: pointer; transition: border-color .15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-sup);
+    cursor: pointer;
+    transition: border-color var(--ps-rapido) var(--ps-curva), background-color var(--ps-rapido) var(--ps-curva), box-shadow var(--ps-rapido) var(--ps-curva);
 }
-.plairsoft-booking-option:hover { border-color: #9A8866; }
-.plairsoft-booking-option--selected { border-color: #9A8866; background: #faf8f5; }
-.plairsoft-booking-option input { accent-color: #9A8866; }
-
-/* Form fields */
-.plairsoft-booking-form { display: flex; flex-direction: column; gap: 10px; }
-.plairsoft-booking-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: #555; }
-.plairsoft-booking-form input[type="text"],
-.plairsoft-booking-form input[type="date"],
-.plairsoft-booking-form input[type="password"] {
-    padding: 8px 12px; border: 1px solid rgba(0,0,0,.15); border-radius: var(--plairsoft-radius, 8px); font-size: 14px;
+.plairsoft-booking-product:hover,
+.plairsoft-booking-option:hover { border-color: var(--plairsoft-primary); }
+.plairsoft-booking-product--selected,
+.plairsoft-booking-option--selected {
+    border-color: var(--plairsoft-primary);
+    background: var(--ps-tinte);
+    box-shadow: inset 0 0 0 1px var(--plairsoft-primary);
 }
-.plairsoft-booking-form input:focus { border-color: #9A8866; outline: none; }
-.plairsoft-booking-checkbox { flex-direction: row !important; align-items: center; gap: 8px; }
+.plairsoft-booking-product input,
+.plairsoft-booking-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--ps-caqui-texto);
+}
+.plairsoft-booking-product > div { min-width: 0; }
+.plairsoft-booking-product strong { font-weight: 500; }
+.plairsoft-booking-product__left { font-size: 13px; color: var(--ps-texto-2); }
+.plairsoft-booking-product__price { margin-left: auto; font-weight: 600; color: var(--ps-texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Extra sin unidades: se ve, pero no se puede elegir */
+.plairsoft-booking-product--soldout { cursor: not-allowed; border-style: dashed; background: var(--ps-fondo); color: var(--ps-texto-2); }
+.plairsoft-booking-product--soldout:hover { border-color: var(--ps-linea); }
+.plairsoft-booking-product__soldout {
+    margin-left: auto;
+    padding: 2px 8px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-error);
+    border-radius: var(--ps-r-sm);
+    background: var(--ps-sup);
+    color: var(--ps-texto);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.plairsoft-booking-product__soldout-detail { display: block; font-size: 13px; color: var(--ps-texto-2); }
+.plairsoft-booking-alert {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--ps-linea);
+    border-left: 3px solid var(--ps-error);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-error-tinte);
+    color: var(--ps-texto);
+    font-size: 14px;
+}
+.plairsoft-booking-option > span { display: flex; flex-direction: column; font-size: 15px; line-height: 1.4; min-width: 0; }
+.plairsoft-booking-option__label { display: inline-flex; align-items: center; gap: 8px; }
+.plairsoft-booking-option__label .plairsoft-icon { color: var(--ps-caqui-texto); }
+.plairsoft-booking-option__note { display: block; font-size: 13px; color: var(--ps-texto-2); margin-top: 2px; }
+.plairsoft-booking-option__swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-left: auto; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.plairsoft-booking-option--disabled { opacity: .55; cursor: not-allowed; }
+.plairsoft-booking-option--disabled:hover { border-color: var(--ps-linea); }
 
-/* Signature */
-.plairsoft-booking-signature { border: 1px solid rgba(0,0,0,.1); border-radius: var(--plairsoft-radius, 8px); overflow: hidden; }
-.plairsoft-booking-signature canvas { display: block; width: 100%; height: 150px; cursor: crosshair; background: #fafafa; }
+/* Formulario del seguro */
+.plairsoft-booking-form { display: flex; flex-direction: column; gap: 12px; }
+.plairsoft-booking-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--ps-texto); }
+.plairsoft-booking-form :is(input[type="text"], input[type="date"], input[type="password"]) {
+    min-height: var(--ps-control-m);
+    padding: 0 12px;
+    border: 1px solid var(--ps-linea-fuerte);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-sup);
+    color: var(--ps-texto);
+    font-family: var(--plairsoft-font-body);
+    font-size: 16px; /* 16 siempre: con menos, iOS amplía la página */
+    font-weight: 400;
+}
+.plairsoft-booking-form input:focus { border-color: var(--plairsoft-primary); outline: none; box-shadow: inset 0 0 0 1px var(--plairsoft-primary); }
+.plairsoft-booking-form .plairsoft-booking-checkbox { flex-direction: row; align-items: center; gap: 10px; font-weight: 400; min-height: 44px; }
+.plairsoft-booking-checkbox input { width: 18px; height: 18px; accent-color: var(--ps-caqui-texto); }
 
-/* Ticket summary */
+/* Firma */
+.plairsoft-booking-signature { border: 1px solid var(--ps-linea-fuerte); border-radius: var(--ps-r-md); overflow: hidden; background: var(--ps-sup); }
+.plairsoft-booking-signature canvas { display: block; width: 100%; height: 150px; cursor: crosshair; background: var(--ps-fondo); touch-action: none; }
+.plairsoft-booking-signature .plairsoft-booking-btn--link { margin: 2px 0; }
+
+/* Resumen (tique) de la reserva */
 .plairsoft-booking-ticket {
-    border: 1px solid rgba(0,0,0,.08); border-radius: var(--plairsoft-radius, 8px);
-    padding: 14px; margin-bottom: 16px;
+    border: 1px solid var(--ps-linea);
+    border-radius: var(--ps-r-md);
+    padding: 6px 16px 14px;
+    margin-bottom: 20px;
+    background: var(--ps-fondo);
 }
+.plairsoft-booking-ticket__head { padding-top: 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ps-aviso); }
 .plairsoft-booking-ticket__row {
-    display: flex; align-items: flex-start; gap: 10px; padding: 6px 0;
-    font-size: 13px; border-bottom: 1px solid rgba(0,0,0,.04);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 8px 0;
+    font-size: 15px;
+    border-bottom: 1px solid var(--ps-linea);
 }
 .plairsoft-booking-ticket__row:last-of-type { border-bottom: none; }
-.plairsoft-booking-ticket__row--discount { color: #16a34a; }
-.plairsoft-booking-ticket__icon { flex-shrink: 0; width: 20px; text-align: center; font-size: 14px; }
+.plairsoft-booking-ticket__row--discount .pb-line > span:last-child { color: var(--ps-exito); }
+.plairsoft-booking-ticket__icon { flex-shrink: 0; width: 20px; display: inline-flex; justify-content: center; color: var(--ps-caqui-texto); }
+.pb-line { display: flex; justify-content: space-between; gap: 12px; flex: 1; min-width: 0; }
+.pb-line > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pb-line--muted { color: var(--ps-texto-2); }
 .plairsoft-booking-ticket__total {
-    display: flex; justify-content: space-between; padding: 10px 0 0;
-    margin-top: 6px; border-top: 2px solid rgba(0,0,0,.1);
-    font-size: 16px; font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0 0;
+    margin-top: 4px;
+    border-top: 2px solid var(--ps-texto);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Cancellation policy */
+/* Política de cancelación */
 .plairsoft-booking-policy {
-    margin-top: 16px; padding: 14px; background: #f9fafb;
-    border-radius: var(--plairsoft-radius, 8px); border: 1px solid rgba(0,0,0,.06);
+    margin-top: 20px;
+    padding: 14px 16px 6px;
+    background: var(--ps-fondo);
+    border-radius: var(--ps-r-md);
+    border: 1px solid var(--ps-linea);
 }
+.plairsoft-booking-modal .plairsoft-booking-policy h4 { font-size: 15px; margin: 0 0 6px; }
+.plairsoft-booking-policy p { font-size: 13px; color: var(--ps-texto-2); margin: 0 0 8px !important; }
 .plairsoft-booking-policy__item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.06); font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    border-top: 1px solid var(--ps-linea);
+    font-size: 14px;
 }
-.plairsoft-booking-policy__item:last-child { border-bottom: none; }
-.plairsoft-booking-policy__item button {
-    background: none; border: none; color: var(--plairsoft-primary, #9A8866);
-    font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 8px;
-    font-family: inherit;
+.plairsoft-booking-modal .plairsoft-booking-policy__item button {
+    min-height: 36px;
+    padding: 0 8px;
+    border: none;
+    background: none;
+    color: var(--ps-caqui-texto);
+    font-family: var(--plairsoft-font-body);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
 }
-.plairsoft-booking-policy__item button:hover { text-decoration: underline; }
+.plairsoft-booking-info { font-size: 15px; line-height: 1.6; color: var(--ps-texto); }
+.plairsoft-booking-info h4 { font-size: 17px; margin: 0 0 10px !important; }
+.plairsoft-booking-info p + p { margin-top: 8px; }
 
-/* Price summary */
+/* Precio de los extras */
 .plairsoft-booking-price {
-    padding: 12px; background: #f9fafb; border-radius: var(--plairsoft-radius, 8px);
-    border: 1px solid rgba(0,0,0,.06); font-size: 13px;
+    margin-top: 16px;
+    padding: 10px 16px;
+    background: var(--ps-fondo);
+    border-radius: var(--ps-r-md);
+    border: 1px solid var(--ps-linea);
+    font-size: 15px;
 }
-.plairsoft-booking-price__row {
-    display: flex; justify-content: space-between; padding: 3px 0; color: #555;
-}
-.plairsoft-booking-price__row--discount { color: #16a34a; }
+.plairsoft-booking-price__row { display: flex; justify-content: space-between; padding: 4px 0; color: var(--ps-texto-2); font-variant-numeric: tabular-nums; }
+.plairsoft-booking-price__row--discount > span:last-child { color: var(--ps-exito); }
 .plairsoft-booking-price__total {
-    display: flex; justify-content: space-between; padding: 8px 0 0;
-    margin-top: 6px; border-top: 1px solid rgba(0,0,0,.1);
-    font-size: 16px; font-weight: 700; color: var(--plairsoft-text, #1a1a1a);
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0 2px;
+    margin-top: 6px;
+    border-top: 1px solid var(--ps-linea);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ps-texto);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Mobile */
+/* Lista de espera: cómo funciona */
+.plairsoft-booking-howto { margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.55; color: var(--ps-texto); }
+.plairsoft-booking-howto li { margin-bottom: 10px; padding-left: 4px; }
+.plairsoft-booking-howto li::marker { color: var(--ps-caqui-texto); font-weight: 700; }
+.plairsoft-booking-howto ul { margin: 6px 0 0; padding-left: 18px; color: var(--ps-texto-2); }
+
+/* Móvil: hoja a pantalla completa */
 @media (max-width: 640px) {
-    .plairsoft-booking-modal { width: 100%; max-width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; }
+    .plairsoft-booking-overlay { padding: 0; align-items: stretch; }
+    .plairsoft-booking-modal { max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+    .plairsoft-booking-modal__header { padding: 8px 8px 8px 16px; }
     .plairsoft-booking-modal__body { padding: 16px; }
-    .plairsoft-booking-modal__footer { padding: 12px 16px; }
-    .plairsoft-booking-steps { padding: 10px 16px; flex-wrap: wrap; }
-    .plairsoft-booking-step__label { display: none; }
-    .plairsoft-booking-product { padding: 10px; }
-    .plairsoft-booking-form input { font-size: 16px; /* prevents zoom on iOS */ }
+    .plairsoft-booking-modal__footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .plairsoft-booking-steps { padding: 10px 16px; }
+    .plairsoft-booking-step:not(.plairsoft-booking-step--active) .plairsoft-booking-step__label { display: none; }
+    .plairsoft-booking-step { flex: 0 0 auto; }
+    .plairsoft-booking-step--active { flex: 1; }
+    .pb-actions .plairsoft-booking-btn--primary { flex: 1; }
 }
 
-/* 1.6.0 — lista de espera en la ventana de reserva */
-.plairsoft-booking-howto { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #444; }
-.plairsoft-booking-howto li { margin-bottom: 8px; }
-.plairsoft-booking-howto ul { margin: 4px 0 0; padding-left: 18px; }
-.plairsoft-booking-ticket__head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #92400e; margin-bottom: 8px; }
-.plairsoft-booking-option__note { display: block; font-size: 12px; color: #6b7280; margin-top: 2px; }
-.plairsoft-booking-option--disabled { opacity: .5; cursor: not-allowed; }
-.plairsoft-booking-option--disabled:hover { border-color: rgba(0,0,0,.08); }
-.plairsoft-booking-option > span { font-size: 14px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) {
+    .plairsoft-booking-overlay, .plairsoft-booking-modal, .plairsoft-booking-overlay * { animation: none !important; transition: none !important; }
+}

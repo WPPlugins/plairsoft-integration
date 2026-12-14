@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Plairsoft Integration 1.6.0\n"
+"Project-Id-Version: Plairsoft Integration 1.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plairsoft-integration\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-20T22:26:17+02:00\n"
+"POT-Creation-Date: 2026-10-29T12:32:02+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: plairsoft-integration\n"
@@ -37,389 +37,389 @@ msgid "https://plairsoft.com"
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:46
-#: admin/views/appearance.php:21
+#: admin/views/appearance.php:22
 #: admin/views/dashboard.php:15
 msgid "Configuración"
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:47
-#: admin/views/appearance.php:22
+#: admin/views/appearance.php:23
 #: admin/views/dashboard.php:18
 msgid "Apariencia"
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:187
+#: admin/class-plairsoft-admin.php:188
 msgid "Validando..."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:188
-msgid "API Key válida ✓"
-msgstr ""
-
 #: admin/class-plairsoft-admin.php:189
-msgid "API Key inválida"
+msgid "API Key válida"
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:190
-msgid "Creando páginas..."
+msgid "API Key inválida"
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:191
-msgid "Páginas creadas ✓"
+msgid "Creando páginas..."
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:192
-msgid "Comprobando…"
+msgid "Páginas creadas"
 msgstr ""
 
 #: admin/class-plairsoft-admin.php:193
-#: admin/views/appearance.php:106
+msgid "Comprobando…"
+msgstr ""
+
+#: admin/class-plairsoft-admin.php:194
 #: admin/views/appearance.php:107
 #: admin/views/appearance.php:108
 #: admin/views/appearance.php:109
 #: admin/views/appearance.php:110
 #: admin/views/appearance.php:111
-#: admin/views/appearance.php:133
+#: admin/views/appearance.php:112
 #: admin/views/appearance.php:134
 #: admin/views/appearance.php:135
 #: admin/views/appearance.php:136
 #: admin/views/appearance.php:137
 #: admin/views/appearance.php:138
+#: admin/views/appearance.php:139
 #: admin/views/dashboard.php:108
 msgid "Mostrar"
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:194
-#: admin/views/appearance.php:87
-#: admin/views/appearance.php:89
-#: admin/views/appearance.php:91
+#: admin/class-plairsoft-admin.php:195
+#: admin/views/appearance.php:88
+#: admin/views/appearance.php:90
+#: admin/views/appearance.php:92
 msgid "Ocultar"
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:195
+#: admin/class-plairsoft-admin.php:196
 msgid "Introduce la API Key."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:196
+#: admin/class-plairsoft-admin.php:197
 #: includes/plairsoft-js-strings.php:21
-#: includes/plairsoft-js-strings.php:210
+#: includes/plairsoft-js-strings.php:207
 msgid "Error de conexión."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:197
+#: admin/class-plairsoft-admin.php:198
 msgid "Error al crear páginas."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:224
+#: admin/class-plairsoft-admin.php:225
 msgid "Introduce el Field ID primero."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:234
+#: admin/class-plairsoft-admin.php:235
 msgid "API Key válida. Configuración guardada."
 msgstr ""
 
-#: admin/class-plairsoft-admin.php:257
+#: admin/class-plairsoft-admin.php:258
 msgid "Páginas creadas correctamente."
 msgstr ""
 
-#: admin/views/appearance.php:25
+#: admin/views/appearance.php:26
 msgid "General"
 msgstr ""
 
-#: admin/views/appearance.php:25
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:26
+#: admin/views/appearance.php:64
 msgid "Calendario"
 msgstr ""
 
-#: admin/views/appearance.php:25
+#: admin/views/appearance.php:26
 msgid "Detalle de partida"
 msgstr ""
 
-#: admin/views/appearance.php:30
+#: admin/views/appearance.php:31
 msgid "Apariencia guardada."
 msgstr ""
 
-#: admin/views/appearance.php:42
+#: admin/views/appearance.php:43
 msgid "Colores"
 msgstr ""
 
-#: admin/views/appearance.php:44
+#: admin/views/appearance.php:45
 msgid "Color principal"
 msgstr ""
 
-#: admin/views/appearance.php:45
+#: admin/views/appearance.php:46
 msgid "Color secundario"
 msgstr ""
 
-#: admin/views/appearance.php:46
+#: admin/views/appearance.php:47
 msgid "Fondo"
 msgstr ""
 
-#: admin/views/appearance.php:47
-#: admin/views/appearance.php:91
+#: admin/views/appearance.php:48
+#: admin/views/appearance.php:92
 msgid "Texto"
 msgstr ""
 
-#: admin/views/appearance.php:50
+#: admin/views/appearance.php:51
 msgid "Forma y tipografía"
 msgstr ""
 
-#: admin/views/appearance.php:52
+#: admin/views/appearance.php:53
 msgid "Radio de borde"
 msgstr ""
 
-#: admin/views/appearance.php:53
+#: admin/views/appearance.php:54
 msgid "Fuente títulos"
 msgstr ""
 
-#: admin/views/appearance.php:54
+#: admin/views/appearance.php:55
 msgid "Fuente cuerpo"
 msgstr ""
 
-#: admin/views/appearance.php:55
+#: admin/views/appearance.php:56
 msgid "Ancho contenido"
 msgstr ""
 
-#: admin/views/appearance.php:60
+#: admin/views/appearance.php:61
 msgid "Diseño del listado"
 msgstr ""
 
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:64
 msgid "Grid"
 msgstr ""
 
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:64
 msgid "Tarjetas con imagen"
 msgstr ""
 
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:64
 msgid "Lista"
 msgstr ""
 
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:64
 msgid "Filas compactas"
 msgstr ""
 
-#: admin/views/appearance.php:63
+#: admin/views/appearance.php:64
 msgid "Vista de mes"
 msgstr ""
 
-#: admin/views/appearance.php:72
+#: admin/views/appearance.php:73
 msgid "Opciones"
 msgstr ""
 
-#: admin/views/appearance.php:74
+#: admin/views/appearance.php:75
 msgid "Partidas por página"
 msgstr ""
 
-#: admin/views/appearance.php:75
+#: admin/views/appearance.php:76
 msgid "Título"
 msgstr ""
 
-#: admin/views/appearance.php:75
+#: admin/views/appearance.php:76
 msgid "Mostrar \"Calendario de partidas\""
 msgstr ""
 
-#: admin/views/appearance.php:76
-#: admin/views/appearance.php:106
+#: admin/views/appearance.php:77
+#: admin/views/appearance.php:107
 msgid "Descripción"
 msgstr ""
 
-#: admin/views/appearance.php:76
+#: admin/views/appearance.php:77
 msgid "Mostrar extracto"
 msgstr ""
 
-#: admin/views/appearance.php:77
-#: admin/views/appearance.php:89
+#: admin/views/appearance.php:78
+#: admin/views/appearance.php:90
 msgid "Precio"
 msgstr ""
 
-#: admin/views/appearance.php:77
+#: admin/views/appearance.php:78
 msgid "Mostrar precio"
 msgstr ""
 
-#: admin/views/appearance.php:84
+#: admin/views/appearance.php:85
 msgid "Personalización de tarjetas"
 msgstr ""
 
-#: admin/views/appearance.php:87
+#: admin/views/appearance.php:88
 msgid "Badge fecha"
 msgstr ""
 
-#: admin/views/appearance.php:87
+#: admin/views/appearance.php:88
 msgid "Círculo"
 msgstr ""
 
-#: admin/views/appearance.php:87
+#: admin/views/appearance.php:88
 msgid "Cuadrado"
 msgstr ""
 
-#: admin/views/appearance.php:87
+#: admin/views/appearance.php:88
 msgid "Redondeado"
 msgstr ""
 
-#: admin/views/appearance.php:89
+#: admin/views/appearance.php:90
 msgid "Relleno"
 msgstr ""
 
-#: admin/views/appearance.php:89
-#: admin/views/appearance.php:93
+#: admin/views/appearance.php:90
+#: admin/views/appearance.php:94
 msgid "Borde"
 msgstr ""
 
-#: admin/views/appearance.php:89
+#: admin/views/appearance.php:90
 msgid "Solo texto"
 msgstr ""
 
-#: admin/views/appearance.php:91
+#: admin/views/appearance.php:92
 #: admin/views/dashboard.php:156
 msgid "Estado"
 msgstr ""
 
-#: admin/views/appearance.php:91
+#: admin/views/appearance.php:92
 msgid "Badge"
 msgstr ""
 
-#: admin/views/appearance.php:91
+#: admin/views/appearance.php:92
 msgid "Con punto"
 msgstr ""
 
-#: admin/views/appearance.php:93
+#: admin/views/appearance.php:94
 msgid "Card"
 msgstr ""
 
-#: admin/views/appearance.php:93
+#: admin/views/appearance.php:94
 msgid "Sombra"
 msgstr ""
 
-#: admin/views/appearance.php:93
+#: admin/views/appearance.php:94
 msgid "Plana"
 msgstr ""
 
-#: admin/views/appearance.php:94
+#: admin/views/appearance.php:95
 msgid "Color estado abierta"
 msgstr ""
 
-#: admin/views/appearance.php:95
+#: admin/views/appearance.php:96
 msgid "Color estado cerrada"
 msgstr ""
 
-#: admin/views/appearance.php:103
+#: admin/views/appearance.php:104
 msgid "Secciones visibles"
 msgstr ""
 
-#: admin/views/appearance.php:104
+#: admin/views/appearance.php:105
 msgid "Elige qué secciones se muestran en la ficha."
 msgstr ""
 
-#: admin/views/appearance.php:107
+#: admin/views/appearance.php:108
 #: admin/views/preview-content.php:56
-#: public/views/game-detail.php:414
+#: public/views/game-detail.php:408
 msgid "Normas"
 msgstr ""
 
-#: admin/views/appearance.php:108
+#: admin/views/appearance.php:109
 msgid "Potencia"
 msgstr ""
 
-#: admin/views/appearance.php:109
+#: admin/views/appearance.php:110
 #: admin/views/preview-content.php:69
-#: public/views/game-detail.php:503
+#: public/views/game-detail.php:497
 msgid "Árbitros"
 msgstr ""
 
-#: admin/views/appearance.php:110
+#: admin/views/appearance.php:111
 msgid "Jugadores"
 msgstr ""
 
-#: admin/views/appearance.php:111
+#: admin/views/appearance.php:112
 #: admin/views/preview-content.php:81
-#: public/views/game-detail.php:570
+#: public/views/game-detail.php:564
 msgid "Equipos"
 msgstr ""
 
-#: admin/views/appearance.php:129
+#: admin/views/appearance.php:130
 msgid "Sidebar y organizador"
 msgstr ""
 
-#: admin/views/appearance.php:130
+#: admin/views/appearance.php:131
 msgid "Muestra información del campo junto al listado."
 msgstr ""
 
-#: admin/views/appearance.php:132
+#: admin/views/appearance.php:133
 msgid "Sidebar"
 msgstr ""
 
-#: admin/views/appearance.php:132
+#: admin/views/appearance.php:133
 msgid "Mostrar sidebar"
 msgstr ""
 
-#: admin/views/appearance.php:133
+#: admin/views/appearance.php:134
 #: includes/plairsoft-js-strings.php:49
 msgid "Dirección"
 msgstr ""
 
-#: admin/views/appearance.php:134
-#: admin/views/appearance.php:144
+#: admin/views/appearance.php:135
+#: admin/views/appearance.php:145
 #: includes/class-plairsoft-leads.php:402
 #: includes/class-plairsoft-leads.php:472
 msgid "Teléfono"
 msgstr ""
 
 #. translators: ejemplo de teléfono con el prefijo del país
-#: admin/views/appearance.php:135
-#: admin/views/appearance.php:145
+#: admin/views/appearance.php:136
+#: admin/views/appearance.php:146
 #: includes/class-plairsoft-leads.php:401
 msgid "Email"
 msgstr ""
 
 #. translators: ejemplo de email de un campo de airsoft
-#: admin/views/appearance.php:136
+#: admin/views/appearance.php:137
 #: admin/views/preview-content.php:227
-#: public/views/calendar-sidebar.php:96
-#: public/views/game-detail.php:633
+#: public/views/calendar-sidebar.php:97
+#: public/views/game-detail.php:627
 msgid "Cómo llegar"
 msgstr ""
 
-#: admin/views/appearance.php:137
+#: admin/views/appearance.php:138
 #: admin/views/preview-content.php:230
-#: public/views/calendar-sidebar.php:105
+#: public/views/calendar-sidebar.php:106
 msgid "Organizador"
 msgstr ""
 
-#: admin/views/appearance.php:138
+#: admin/views/appearance.php:139
 #: admin/views/preview-content.php:234
-#: public/views/calendar-sidebar.php:127
+#: public/views/calendar-sidebar.php:128
 msgid "Compartir"
 msgstr ""
 
-#: admin/views/appearance.php:140
+#: admin/views/appearance.php:141
 msgid "Datos del organizador"
 msgstr ""
 
-#: admin/views/appearance.php:141
+#: admin/views/appearance.php:142
 msgid "Si vacío, usa datos del campo."
 msgstr ""
 
-#: admin/views/appearance.php:143
+#: admin/views/appearance.php:144
 #: includes/class-plairsoft-leads.php:400
 #: includes/class-plairsoft-leads.php:472
 msgid "Nombre"
 msgstr ""
 
 #. translators: ejemplo de teléfono con el prefijo del país
-#: admin/views/appearance.php:144
+#: admin/views/appearance.php:145
 msgid "+34 600 000 000"
 msgstr ""
 
 #. translators: ejemplo de email de un campo de airsoft
-#: admin/views/appearance.php:145
+#: admin/views/appearance.php:146
 #: admin/views/preview-content.php:226
 #: admin/views/preview-content.php:231
 msgid "info@campo.com"
 msgstr ""
 
-#: admin/views/appearance.php:150
+#: admin/views/appearance.php:151
 msgid "Guardar apariencia"
 msgstr ""
 
@@ -436,9 +436,9 @@ msgid "Registrar campo gratis"
 msgstr ""
 
 #: admin/views/dashboard.php:32
-#: includes/class-plairsoft-oauth.php:648
-#: includes/class-plairsoft-shortcodes.php:64
-#: public/views/game-detail.php:320
+#: includes/class-plairsoft-oauth.php:652
+#: includes/class-plairsoft-shortcodes.php:68
+#: public/views/game-detail.php:318
 msgid "Iniciar sesión"
 msgstr ""
 
@@ -577,8 +577,8 @@ msgstr ""
 
 #: admin/views/dashboard.php:206
 #: admin/views/preview-content.php:122
-#: includes/class-plairsoft-pages.php:43
-#: includes/class-plairsoft-shortcodes.php:163
+#: includes/class-plairsoft-pages.php:69
+#: includes/class-plairsoft-shortcodes.php:167
 msgid "Calendario de partidas"
 msgstr ""
 
@@ -625,7 +625,7 @@ msgstr ""
 #: admin/views/preview-content.php:39
 #: admin/views/preview-content.php:149
 #: admin/views/preview-content.php:173
-#: plairsoft-integration.php:584
+#: plairsoft-integration.php:607
 #: public/views/game-detail.php:59
 msgid "Inscripción abierta"
 msgstr ""
@@ -638,7 +638,7 @@ msgstr ""
 
 #. translators: %1$d: jugadores inscritos, %2$d: plazas totales
 #: admin/views/preview-content.php:45
-#: includes/plairsoft-js-strings.php:214
+#: includes/plairsoft-js-strings.php:211
 #, php-format
 msgid "%1$d/%2$d jugador"
 msgid_plural "%1$d/%2$d jugadores"
@@ -646,7 +646,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/views/preview-content.php:52
-#: public/views/game-detail.php:396
+#: public/views/game-detail.php:390
 msgid "Descripción de la partida"
 msgstr ""
 
@@ -659,7 +659,7 @@ msgid "Bola bio obligatorio. Distancia mínima de seguridad 5 metros."
 msgstr ""
 
 #: admin/views/preview-content.php:60
-#: public/views/game-detail.php:434
+#: public/views/game-detail.php:428
 msgid "Potencia de réplicas"
 msgstr ""
 
@@ -678,19 +678,19 @@ msgid "DMR"
 msgstr ""
 
 #: admin/views/preview-content.php:70
-#: public/views/game-detail.php:484
-#: public/views/game-detail.php:519
+#: public/views/game-detail.php:478
+#: public/views/game-detail.php:513
 msgid "Árbitro"
 msgstr ""
 
 #: admin/views/preview-content.php:73
-#: public/views/game-detail.php:529
-#: public/views/game-detail.php:537
+#: public/views/game-detail.php:523
+#: public/views/game-detail.php:531
 msgid "Jugadores inscritos"
 msgstr ""
 
 #: admin/views/preview-content.php:93
-#: public/views/game-detail.php:649
+#: public/views/game-detail.php:643
 msgid "por persona"
 msgstr ""
 
@@ -698,24 +698,24 @@ msgstr ""
 #: includes/class-plairsoft-leads.php:316
 #: includes/class-plairsoft-leads.php:397
 #: includes/class-plairsoft-leads.php:472
-#: public/views/game-detail.php:664
+#: public/views/game-detail.php:658
 msgid "Fecha"
 msgstr ""
 
 #. translators: formato de fecha de PHP de la ficha (domingo, 15 nov 2026)
 #. translators: formato de fecha de PHP del resumen de la reserva (sábado, 13 sep 2026)
 #: admin/views/preview-content.php:98
-#: plairsoft-integration.php:326
+#: plairsoft-integration.php:327
 msgid "l, j M Y"
 msgstr ""
 
 #: admin/views/preview-content.php:101
-#: public/views/game-detail.php:668
+#: public/views/game-detail.php:662
 msgid "Horario"
 msgstr ""
 
 #: admin/views/preview-content.php:105
-#: public/views/game-detail.php:715
+#: public/views/game-detail.php:709
 msgid "Plazas"
 msgstr ""
 
@@ -728,7 +728,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/views/preview-content.php:113
-#: public/views/game-detail.php:976
+#: public/views/game-detail.php:972
 msgid "Iniciar sesión para inscribirme"
 msgstr ""
 
@@ -848,7 +848,7 @@ msgid "Esta partida se ha cancelado."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:69
-#: public/views/game-detail.php:389
+#: public/views/game-detail.php:383
 msgid "Esta partida ya ha terminado."
 msgstr ""
 
@@ -861,7 +861,7 @@ msgid "Esta partida ya no existe."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:72
-#: includes/plairsoft-js-strings.php:137
+#: includes/plairsoft-js-strings.php:134
 msgid "Las inscripciones de esta partida ya están cerradas."
 msgstr ""
 
@@ -874,7 +874,7 @@ msgid "No puedes inscribirte en las partidas de este campo."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:75
-#: includes/plairsoft-js-strings.php:131
+#: includes/plairsoft-js-strings.php:128
 msgid "Ya estás inscrito en esta partida."
 msgstr ""
 
@@ -963,32 +963,32 @@ msgid "La firma no es válida. Vuelve a firmar e inténtalo de nuevo."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:497
-#: includes/plairsoft-js-strings.php:134
+#: includes/plairsoft-js-strings.php:131
 msgid "Ya hay sitio en la partida: inscríbete directamente."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:498
-#: includes/plairsoft-js-strings.php:133
+#: includes/plairsoft-js-strings.php:130
 msgid "Ya estás en la lista de espera de esta partida."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:499
-#: includes/plairsoft-js-strings.php:132
+#: includes/plairsoft-js-strings.php:129
 msgid "Esta partida no tiene lista de espera."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:500
-#: includes/plairsoft-js-strings.php:136
+#: includes/plairsoft-js-strings.php:133
 msgid "El campo ha cerrado la lista de espera: no admite a más gente."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:503
-#: includes/plairsoft-js-strings.php:176
+#: includes/plairsoft-js-strings.php:173
 msgid "No te hemos podido apuntar a la lista de espera. Inténtalo de nuevo."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:517
-#: includes/plairsoft-js-strings.php:195
+#: includes/plairsoft-js-strings.php:192
 msgid "No se ha podido salir de la lista de espera. Inténtalo de nuevo."
 msgstr ""
 
@@ -997,7 +997,7 @@ msgid "Has salido de la lista de espera."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:554
-#: includes/plairsoft-js-strings.php:183
+#: includes/plairsoft-js-strings.php:180
 msgid "¡Estás dentro!"
 msgstr ""
 
@@ -1024,7 +1024,7 @@ msgid "Esta plaza hay que pagarla con tarjeta."
 msgstr ""
 
 #: includes/class-plairsoft-booking.php:582
-#: includes/plairsoft-js-strings.php:188
+#: includes/plairsoft-js-strings.php:185
 msgid "No se ha podido confirmar la plaza. Inténtalo de nuevo."
 msgstr ""
 
@@ -1188,8 +1188,8 @@ msgstr ""
 
 #: includes/class-plairsoft-leads.php:289
 #: includes/plairsoft-js-strings.php:20
-#: public/views/game-detail.php:307
-#: public/views/game-detail.php:865
+#: public/views/game-detail.php:305
+#: public/views/game-detail.php:861
 msgid "Total"
 msgstr ""
 
@@ -1388,101 +1388,107 @@ msgid "Sesión cerrada."
 msgstr ""
 
 #: includes/class-plairsoft-oauth.php:556
-#: includes/plairsoft-js-strings.php:209
+#: includes/plairsoft-js-strings.php:206
 msgid "No se pudieron cargar las partidas."
 msgstr ""
 
-#: includes/class-plairsoft-oauth.php:617
-#: includes/class-plairsoft-oauth.php:618
+#: includes/class-plairsoft-oauth.php:621
+#: includes/class-plairsoft-oauth.php:622
 #: includes/class-plairsoft-shortcodes.php:29
-#: public/views/game-detail.php:271
-#: public/views/game-detail.php:489
-#: public/views/game-detail.php:594
+#: public/views/game-detail.php:269
+#: public/views/game-detail.php:483
+#: public/views/game-detail.php:588
 msgid "Jugador"
 msgstr ""
 
-#: includes/class-plairsoft-oauth.php:638
-#: includes/class-plairsoft-oauth.php:661
+#: includes/class-plairsoft-oauth.php:642
+#: includes/class-plairsoft-oauth.php:665
+#: includes/class-plairsoft-shortcodes.php:54
 msgid "Mis partidas"
 msgstr ""
 
-#: includes/class-plairsoft-oauth.php:642
-#: includes/class-plairsoft-shortcodes.php:57
-#: public/views/game-detail.php:286
+#: includes/class-plairsoft-oauth.php:646
+#: includes/class-plairsoft-shortcodes.php:61
+#: public/views/game-detail.php:284
 msgid "Cerrar sesión"
 msgstr ""
 
-#: includes/class-plairsoft-oauth.php:665
-#: includes/plairsoft-js-strings.php:208
+#: includes/class-plairsoft-oauth.php:666
+#: includes/plairsoft-js-strings.php:101
+msgid "Cerrar"
+msgstr ""
+
+#: includes/class-plairsoft-oauth.php:669
+#: includes/plairsoft-js-strings.php:205
 msgid "Cargando partidas..."
 msgstr ""
 
 #. translators: slug de la URL de la página del calendario: minúsculas, sin tildes y con guiones
-#: includes/class-plairsoft-pages.php:27
+#: includes/class-plairsoft-pages.php:30
 msgctxt "slug"
 msgid "calendario-partidas"
 msgstr ""
 
 #. translators: slug de la URL de la ficha de una partida (/partida/{nombre}-{id}/): minúsculas, sin tildes
-#: includes/class-plairsoft-pages.php:33
+#: includes/class-plairsoft-pages.php:36
 msgctxt "slug"
 msgid "partida"
 msgstr ""
 
-#: includes/class-plairsoft-pages.php:65
-#: includes/class-plairsoft-seo.php:164
-#: includes/class-plairsoft-seo.php:193
-#: includes/plairsoft-js-strings.php:212
-#: public/views/calendar-grid-card.php:60
-#: public/views/calendar-list.php:47
+#: includes/class-plairsoft-pages.php:95
+#: includes/class-plairsoft-seo.php:236
+#: includes/class-plairsoft-seo.php:265
+#: includes/plairsoft-js-strings.php:209
+#: public/views/calendar-grid-card.php:61
+#: public/views/calendar-list.php:48
 #: public/views/calendar-month.php:88
-#: public/views/cards/card-event.php:24
+#: public/views/cards/card-event.php:25
 #: public/views/cards/card-minimal.php:15
-#: public/views/cards/card-overlay.php:32
-#: public/views/game-detail.php:349
+#: public/views/cards/card-overlay.php:33
+#: public/views/game-detail.php:348
 msgid "Partida"
 msgstr ""
 
-#: includes/class-plairsoft-pages.php:153
+#: includes/class-plairsoft-pages.php:183
 msgid "Este archivo ya no está disponible."
 msgstr ""
 
 #. translators: fecha de la descripción SEO en formato de PHP (sábado 10 de octubre)
-#: includes/class-plairsoft-seo.php:112
+#: includes/class-plairsoft-seo.php:184
 msgid "l j \\d\\e F"
 msgstr ""
 
 #. translators: fecha corta del título SEO en formato de PHP (10 oct); se pasa a minúsculas
-#: includes/class-plairsoft-seo.php:114
+#: includes/class-plairsoft-seo.php:186
 msgid "j M"
 msgstr ""
 
 #. translators: título SEO de una partida. 1: nombre de la partida, 2: fecha corta (10 oct), 3: ciudad, 4: nombre del campo
-#: includes/class-plairsoft-seo.php:172
+#: includes/class-plairsoft-seo.php:244
 #, php-format
 msgid "%1$s · %2$s | Airsoft en %3$s · %4$s"
 msgstr ""
 
 #. translators: título SEO corto de una partida. 1: nombre de la partida, 2: fecha corta (10 oct), 3: ciudad
-#: includes/class-plairsoft-seo.php:174
+#: includes/class-plairsoft-seo.php:246
 #, php-format
 msgid "%1$s · %2$s | Airsoft %3$s"
 msgstr ""
 
 #. translators: cuándo es la partida. 1: fecha (sábado 10 de octubre), 2: hora de inicio, 3: hora de fin
-#: includes/class-plairsoft-seo.php:201
+#: includes/class-plairsoft-seo.php:273
 #, php-format
 msgid "%1$s de %2$s a %3$s"
 msgstr ""
 
 #. translators: cuándo es la partida (sin hora de fin). 1: fecha (sábado 10 de octubre), 2: hora de inicio
-#: includes/class-plairsoft-seo.php:204
+#: includes/class-plairsoft-seo.php:276
 #, php-format
 msgid "%1$s de %2$s"
 msgstr ""
 
 #. translators: %s: plazas libres de la partida
-#: includes/class-plairsoft-seo.php:213
+#: includes/class-plairsoft-seo.php:285
 #, php-format
 msgid "Queda %s plaza"
 msgid_plural "Quedan %s plazas"
@@ -1490,169 +1496,169 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: plazas libres de la partida
-#: includes/class-plairsoft-seo.php:213
-#: public/views/game-detail.php:727
-#: public/views/game-detail.php:1007
+#: includes/class-plairsoft-seo.php:285
+#: public/views/game-detail.php:721
+#: public/views/game-detail.php:1003
 msgid "Aforo completo"
 msgstr ""
 
 #. translators: descripción SEO de una partida gratis y sin límite de plazas. 1: nombre de la partida, 2: cuándo (sábado 10 de octubre de 10:00 a 14:00), 3: campo y lugar
-#: includes/class-plairsoft-seo.php:221
+#: includes/class-plairsoft-seo.php:293
 #, php-format
 msgid "Partida de airsoft «%1$s» el %2$s en %3$s. Inscríbete online."
 msgstr ""
 
 #. translators: descripción SEO corta de una partida gratis y sin límite de plazas. 1: nombre de la partida, 2: cuándo (sábado 10 de octubre de 10:00 a 14:00), 3: campo (y lugar)
-#: includes/class-plairsoft-seo.php:223
+#: includes/class-plairsoft-seo.php:295
 #, php-format
 msgid "Airsoft «%1$s» el %2$s en %3$s."
 msgstr ""
 
 #. translators: descripción SEO mínima de una partida. 1: nombre de la partida, 2: campo y lugar
-#: includes/class-plairsoft-seo.php:225
-#: includes/class-plairsoft-seo.php:237
+#: includes/class-plairsoft-seo.php:297
+#: includes/class-plairsoft-seo.php:309
 #, php-format
 msgid "Partida de airsoft «%1$s» en %2$s."
 msgstr ""
 
 #. translators: descripción SEO de una partida. 1: nombre de la partida, 2: cuándo (sábado 10 de octubre de 10:00 a 14:00), 3: campo y lugar, 4: precio y plazas («25 € · Quedan 4 plazas»)
-#: includes/class-plairsoft-seo.php:231
+#: includes/class-plairsoft-seo.php:303
 #, php-format
 msgid "Partida de airsoft «%1$s» el %2$s en %3$s. %4$s. Inscríbete online."
 msgstr ""
 
 #. translators: descripción SEO corta de una partida. 1: nombre de la partida, 2: cuándo (sábado 10 de octubre de 10:00 a 14:00), 3: campo (y lugar), 4: precio y plazas («25 € · Quedan 4 plazas»)
-#: includes/class-plairsoft-seo.php:233
-#: includes/class-plairsoft-seo.php:235
+#: includes/class-plairsoft-seo.php:305
+#: includes/class-plairsoft-seo.php:307
 #, php-format
 msgid "Airsoft «%1$s» el %2$s en %3$s. %4$s."
 msgstr ""
 
-#: includes/class-plairsoft-seo.php:295
+#: includes/class-plairsoft-seo.php:518
 msgid "Partida de airsoft"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:53
+#: includes/class-plairsoft-shortcodes.php:57
 msgid "Partidas"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:78
-#: includes/class-plairsoft-shortcodes.php:274
+#: includes/class-plairsoft-shortcodes.php:82
+#: includes/class-plairsoft-shortcodes.php:276
 msgid "Plairsoft: configura la API Key desde el panel de administración."
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:181
+#: includes/class-plairsoft-shortcodes.php:183
 msgid "No hay partidas programadas próximamente."
 msgstr ""
 
 #. translators: fecha larga de PHP (10 de octubre de 2026)
-#: includes/class-plairsoft-shortcodes.php:219
+#: includes/class-plairsoft-shortcodes.php:221
 #: public/views/calendar-grid-card.php:29
 msgid "j \\d\\e F \\d\\e Y"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:243
+#: includes/class-plairsoft-shortcodes.php:245
 msgid "Anterior"
 msgstr ""
 
 #. translators: 1: página actual, 2: número total de páginas
-#: includes/class-plairsoft-shortcodes.php:245
+#: includes/class-plairsoft-shortcodes.php:247
 #, php-format
 msgid "Página %1$s de %2$s"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:247
+#: includes/class-plairsoft-shortcodes.php:249
 msgid "Siguiente"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:279
+#: includes/class-plairsoft-shortcodes.php:281
 msgid "No se ha indicado ninguna partida."
 msgstr ""
 
 #. translators: fecha de un cierre en formato de PHP (3 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:325
+#: includes/class-plairsoft-shortcodes.php:327
 msgid "j \\d\\e F"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:330
+#: includes/class-plairsoft-shortcodes.php:332
 msgid "Cerrado permanentemente"
 msgstr ""
 
 #. translators: %s: mes y año del cierre (septiembre de 2026)
-#: includes/class-plairsoft-shortcodes.php:332
+#: includes/class-plairsoft-shortcodes.php:334
 #, php-format
 msgid "Desde %s."
 msgstr ""
 
 #. translators: %s: mes y año del cierre (septiembre de 2026)
-#: includes/class-plairsoft-shortcodes.php:332
-#: includes/class-plairsoft-shortcodes.php:368
+#: includes/class-plairsoft-shortcodes.php:334
+#: includes/class-plairsoft-shortcodes.php:370
 msgid "F \\d\\e Y"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:334
+#: includes/class-plairsoft-shortcodes.php:336
 msgid "Cerrado temporalmente"
 msgstr ""
 
 #. translators: %s: primer día que vuelve a abrir (18 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:336
+#: includes/class-plairsoft-shortcodes.php:338
 #, php-format
 msgid "Vuelve a abrir el %s."
 msgstr ""
 
 #. translators: %s: primer día que vuelve a abrir (18 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:336
+#: includes/class-plairsoft-shortcodes.php:338
 msgid "Hasta nuevo aviso."
 msgstr ""
 
 #. translators: %s: primer día cerrado (3 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:340
+#: includes/class-plairsoft-shortcodes.php:342
 #, php-format
 msgid "Cierra definitivamente el %s"
 msgstr ""
 
 #. translators: %s: día del cierre (3 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:345
+#: includes/class-plairsoft-shortcodes.php:347
 #, php-format
 msgid "Cierra el %s"
 msgstr ""
 
 #. translators: 1: primer día cerrado, 2: último día cerrado (3 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:347
+#: includes/class-plairsoft-shortcodes.php:349
 #, php-format
 msgid "Cierra del %1$s al %2$s"
 msgstr ""
 
 #. translators: %s: primer día cerrado (3 de noviembre)
-#: includes/class-plairsoft-shortcodes.php:350
+#: includes/class-plairsoft-shortcodes.php:352
 #, php-format
 msgid "Cierra a partir del %s"
 msgstr ""
 
-#: includes/class-plairsoft-shortcodes.php:352
+#: includes/class-plairsoft-shortcodes.php:354
 msgid "Hasta entonces abre con normalidad."
 msgstr ""
 
 #. translators: %s: nombre del campo al que se ha trasladado
-#: includes/class-plairsoft-shortcodes.php:363
+#: includes/class-plairsoft-shortcodes.php:365
 #, php-format
 msgid "Ahora juega en %s"
 msgstr ""
 
 #. translators: 1: mes de la primera partida, 2: mes de la última (febrero de 2025)
-#: includes/class-plairsoft-shortcodes.php:377
+#: includes/class-plairsoft-shortcodes.php:379
 #, php-format
 msgid "Abierto en %s"
 msgstr ""
 
 #. translators: 1: mes de la primera partida, 2: mes de la última (febrero de 2025)
-#: includes/class-plairsoft-shortcodes.php:377
+#: includes/class-plairsoft-shortcodes.php:379
 #, php-format
 msgid "Abierto de %1$s a %2$s"
 msgstr ""
 
 #. translators: %s: partidas que se jugaron en el campo
-#: includes/class-plairsoft-shortcodes.php:379
+#: includes/class-plairsoft-shortcodes.php:381
 #, php-format
 msgid "%s partida"
 msgid_plural "%s partidas"
@@ -1660,14 +1666,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: jugadores distintos que jugaron en el campo
-#: includes/class-plairsoft-shortcodes.php:383
+#: includes/class-plairsoft-shortcodes.php:385
 #, php-format
 msgid "%s jugador"
 msgid_plural "%s jugadores"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-plairsoft-shortcodes.php:388
+#: includes/class-plairsoft-shortcodes.php:390
 msgid "Las próximas partidas que ves abajo son de después de la vuelta."
 msgstr ""
 
@@ -1688,7 +1694,7 @@ msgid "Estilo por defecto de Plairsoft"
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:18
-#: public/views/game-detail.php:855
+#: public/views/game-detail.php:851
 msgid "Entrada"
 msgstr ""
 
@@ -1801,7 +1807,7 @@ msgid "Este campo requiere un seguro para participar."
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:48
-#: plairsoft-integration.php:425
+#: plairsoft-integration.php:426
 msgid "DNI / NIE"
 msgstr ""
 
@@ -1834,7 +1840,7 @@ msgid "Rellena todos los campos del seguro."
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:57
-#: plairsoft-integration.php:399
+#: plairsoft-integration.php:400
 msgid "Otro"
 msgstr ""
 
@@ -1847,13 +1853,13 @@ msgid "No hay métodos de pago disponibles."
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:60
-#: public/views/game-detail.php:583
-#: public/views/game-detail.php:919
+#: public/views/game-detail.php:577
+#: public/views/game-detail.php:915
 msgid "Equipo"
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:61
-#: public/views/game-detail.php:920
+#: public/views/game-detail.php:916
 msgid "Rol"
 msgstr ""
 
@@ -1999,95 +2005,83 @@ msgstr ""
 msgid "Recibirás un email de confirmación con los detalles de tu inscripción. ¡Nos vemos en el campo!"
 msgstr ""
 
-#. translators: %s: importe con su divisa
-#: includes/plairsoft-js-strings.php:101
-#, php-format
-msgid "Pagado: %s"
+#: includes/plairsoft-js-strings.php:100
+msgid "Pagado"
 msgstr ""
 
 #: includes/plairsoft-js-strings.php:102
-msgid "Cerrar"
-msgstr ""
-
-#: includes/plairsoft-js-strings.php:103
 msgid "No te hemos inscrito"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:104
+#: includes/plairsoft-js-strings.php:103
 msgid "Has pagado, pero falta la inscripción"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:105
+#: includes/plairsoft-js-strings.php:104
 msgid "No se ha podido completar la inscripción."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:106
+#: includes/plairsoft-js-strings.php:105
 msgid "El cobro está hecho. Puedes reintentar sin que se te vuelva a cobrar; si no se puede, escribe al campo."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:107
+#: includes/plairsoft-js-strings.php:106
 msgid "Reintentar inscripción"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:108
+#: includes/plairsoft-js-strings.php:107
 msgid "Pago cancelado"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:109
+#: includes/plairsoft-js-strings.php:108
 msgid "No se te ha cobrado nada y no se ha hecho la reserva."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:110
+#: includes/plairsoft-js-strings.php:109
 msgid "Tu pago está hecho"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:111
+#: includes/plairsoft-js-strings.php:110
 msgid "Inicia sesión y pulsa «Inscribirme» para completar la reserva. No se te volverá a cobrar."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:112
+#: includes/plairsoft-js-strings.php:111
 msgid "Pulsa «Inscribirme» y vuelve a elegir tus opciones para completar la reserva. No se te volverá a cobrar."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:113
+#: includes/plairsoft-js-strings.php:112
 msgid "Te has inscrito correctamente."
 msgstr ""
 
-#. translators: %s: importe con su divisa
-#: includes/plairsoft-js-strings.php:115
-#, php-format
-msgid "Total: %s"
-msgstr ""
-
 #. translators: 1: porcentaje que se devuelve, 2: horas de antelación
-#: includes/plairsoft-js-strings.php:117
-#: public/views/game-detail.php:214
+#: includes/plairsoft-js-strings.php:114
+#: public/views/game-detail.php:212
 #, php-format
 msgid "Política de reembolso: %1$d%% si cancelas con más de %2$dh de antelación."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:118
+#: includes/plairsoft-js-strings.php:115
 msgid "¿Seguro que quieres abandonar esta partida?"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:119
+#: includes/plairsoft-js-strings.php:116
 msgid "Error al abandonar."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:120
+#: includes/plairsoft-js-strings.php:117
 msgid "Las inscripciones online no están disponibles en esta web. Inscríbete desde la app de Plairsoft."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:121
+#: includes/plairsoft-js-strings.php:118
 msgid "No se ha podido iniciar sesión. Inténtalo de nuevo."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:122
+#: includes/plairsoft-js-strings.php:119
 msgid "No se pudo abandonar la partida."
 msgstr ""
 
 #. translators: %d: unidades del extra
-#: includes/plairsoft-js-strings.php:124
+#: includes/plairsoft-js-strings.php:121
 #, php-format
 msgid "Queda %d"
 msgid_plural "Quedan %d"
@@ -2095,419 +2089,427 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: unidades del extra
-#: includes/plairsoft-js-strings.php:126
+#: includes/plairsoft-js-strings.php:123
 #, php-format
 msgid "%d disponible"
 msgid_plural "%d disponibles"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/plairsoft-js-strings.php:128
-#: public/views/game-detail.php:858
+#: includes/plairsoft-js-strings.php:125
+#: public/views/game-detail.php:854
 msgid "Socio del campo"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:129
-#: public/views/game-detail.php:858
+#: includes/plairsoft-js-strings.php:126
+#: public/views/game-detail.php:854
 msgid "Pago anticipado"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:130
-#: plairsoft-integration.php:580
-#: public/views/game-detail.php:303
-#: public/views/game-detail.php:940
+#: includes/plairsoft-js-strings.php:127
+#: plairsoft-integration.php:603
+#: public/views/game-detail.php:301
+#: public/views/game-detail.php:936
 msgid "Lista de espera"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:135
+#: includes/plairsoft-js-strings.php:132
 msgid "Inscribirme"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:138
+#: includes/plairsoft-js-strings.php:135
 msgid "La partida se ha llenado. Si alguien se borra, la plaza pasa al primero de la lista de espera. Apuntarse es gratis."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:139
-#: public/views/game-detail.php:322
-#: public/views/game-detail.php:962
+#: includes/plairsoft-js-strings.php:136
+#: public/views/game-detail.php:320
+#: public/views/game-detail.php:958
 msgid "Apuntarme a la lista"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:140
-#: public/views/game-detail.php:947
+#: includes/plairsoft-js-strings.php:137
+#: public/views/game-detail.php:943
 msgid "Cómo funciona"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:141
+#: includes/plairsoft-js-strings.php:138
 msgid "Resumen"
 msgstr ""
 
 #. translators: %d: horas
-#: includes/plairsoft-js-strings.php:143
-#: public/views/game-detail.php:264
+#: includes/plairsoft-js-strings.php:140
+#: public/views/game-detail.php:262
 #, php-format
 msgid "%d h"
 msgstr ""
 
 #. translators: %d: minutos
-#: includes/plairsoft-js-strings.php:145
-#: public/views/game-detail.php:266
+#: includes/plairsoft-js-strings.php:142
+#: public/views/game-detail.php:264
 #, php-format
 msgid "%d min"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:146
+#: includes/plairsoft-js-strings.php:143
 msgid "Si alguien se borra, entras"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:147
+#: includes/plairsoft-js-strings.php:144
 msgid "Por turno de la lista. No hace falta estar pendiente del móvil."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:148
-#: public/views/game-detail.php:949
+#: includes/plairsoft-js-strings.php:145
+#: public/views/game-detail.php:945
 msgid "Te apuntas gratis."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:149
-#: public/views/game-detail.php:949
+#: includes/plairsoft-js-strings.php:146
+#: public/views/game-detail.php:945
 msgid "Eliges extras y forma de pago. Ahora no pagas nada."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:150
-#: public/views/game-detail.php:950
+#: includes/plairsoft-js-strings.php:147
+#: public/views/game-detail.php:946
 msgid "Esperas tu turno."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:151
+#: includes/plairsoft-js-strings.php:148
 msgid "Ves tu puesto en la ficha de la partida. Puedes salir cuando quieras."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:152
-#: public/views/game-detail.php:951
+#: includes/plairsoft-js-strings.php:149
+#: public/views/game-detail.php:947
 msgid "Se libera una plaza."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:153
+#: includes/plairsoft-js-strings.php:150
 msgid "Pasa al primero de la lista. Según cómo pagues:"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:154
+#: includes/plairsoft-js-strings.php:151
 msgid "<strong>En el campo:</strong> entras directo y pagas en el campo."
 msgstr ""
 
 #. translators: 1: plazo para pagar (2 h), 2: plazo cerca del inicio (30 min)
-#: includes/plairsoft-js-strings.php:156
+#: includes/plairsoft-js-strings.php:153
 #, php-format
 msgid "<strong>Online:</strong> tienes %1$s para pagar (%2$s si falta poco)."
 msgstr ""
 
 #. translators: %s: hora a la que empieza a contar el plazo por la mañana (8:00)
-#: includes/plairsoft-js-strings.php:158
-#: public/views/game-detail.php:956
+#: includes/plairsoft-js-strings.php:155
+#: public/views/game-detail.php:952
 #, php-format
 msgid "Si te toca de noche, tu plazo empieza a contar a las %s (si la partida no es antes)."
 msgstr ""
 
 #. translators: %d: personas en la lista de espera
-#: includes/plairsoft-js-strings.php:160
+#: includes/plairsoft-js-strings.php:157
 #, php-format
 msgid "%d persona esperando"
 msgid_plural "%d personas esperando"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/plairsoft-js-strings.php:161
+#: includes/plairsoft-js-strings.php:158
 msgid "Ahora no"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:162
+#: includes/plairsoft-js-strings.php:159
 msgid "Tu plaza en espera"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:163
+#: includes/plairsoft-js-strings.php:160
 msgid "Ahora pagas"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:164
+#: includes/plairsoft-js-strings.php:161
 msgid "Si consigues plaza"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:165
+#: includes/plairsoft-js-strings.php:162
 msgid "Si te toca, pagas con"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:166
+#: includes/plairsoft-js-strings.php:163
 msgid "Entras directo. Pagas en el campo."
 msgstr ""
 
 #. translators: %s: plazo para pagar (2 h)
-#: includes/plairsoft-js-strings.php:168
+#: includes/plairsoft-js-strings.php:165
 #, php-format
 msgid "%s para pagar tras el aviso."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:169
+#: includes/plairsoft-js-strings.php:166
 msgid "Entras directo. Pagas con tarjeta en el campo."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:170
+#: includes/plairsoft-js-strings.php:167
 msgid "(completo)"
 msgstr ""
 
 #. translators: %d: huecos que quedan en el rol
-#: includes/plairsoft-js-strings.php:172
+#: includes/plairsoft-js-strings.php:169
 #, php-format
 msgid "(queda %d)"
 msgid_plural "(quedan %d)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/plairsoft-js-strings.php:173
+#: includes/plairsoft-js-strings.php:170
 msgid "Fotos en el campo"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:174
+#: includes/plairsoft-js-strings.php:171
 msgid "Aceptas que el campo pueda tomar y utilizar fotografías durante la partida. Para más información, pregunta directamente al campo."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:175
+#: includes/plairsoft-js-strings.php:172
 msgid "Apuntándote..."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:177
-#: public/views/game-detail.php:896
+#: includes/plairsoft-js-strings.php:174
+#: public/views/game-detail.php:892
 msgid "Estás en la lista de espera"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:178
+#: includes/plairsoft-js-strings.php:175
 msgid "Vas en cabeza: la próxima plaza que se libere es tuya."
 msgstr ""
 
 #. translators: 1: puesto en la lista (3.º), 2: personas en la lista
-#: includes/plairsoft-js-strings.php:180
+#: includes/plairsoft-js-strings.php:177
 #, php-format
 msgid "Tu puesto: %1$s de %2$s."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:181
+#: includes/plairsoft-js-strings.php:178
 msgid "No te hemos cobrado nada."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:182
+#: includes/plairsoft-js-strings.php:179
 msgid "Te avisamos en la app de Plairsoft y lo verás aquí, en esta partida."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:184
+#: includes/plairsoft-js-strings.php:181
 msgid "Se liberó una plaza y era tuya. Tu pago está hecho."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:185
+#: includes/plairsoft-js-strings.php:182
 msgid "En unos minutos tendrás tu plaza: te avisaremos."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:186
+#: includes/plairsoft-js-strings.php:183
 msgid "Abriendo el pago…"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:187
+#: includes/plairsoft-js-strings.php:184
 msgid "Confirmando…"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:189
+#: includes/plairsoft-js-strings.php:186
 msgid "Se liberó una plaza y era tuya."
 msgstr ""
 
 #. translators: %s: importe con su divisa
-#: includes/plairsoft-js-strings.php:191
+#: includes/plairsoft-js-strings.php:188
 #, php-format
 msgid "Pagas %s en el campo el día de la partida."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:192
+#: includes/plairsoft-js-strings.php:189
 msgid "Ver la partida"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:193
+#: includes/plairsoft-js-strings.php:190
 msgid "¿Salir de la lista de espera?"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:194
+#: includes/plairsoft-js-strings.php:191
 msgid "Saliendo…"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:196
+#: includes/plairsoft-js-strings.php:193
 msgid "Se acabó el plazo"
 msgstr ""
 
 #. translators: 1: horas, 2: minutos que quedan
-#: includes/plairsoft-js-strings.php:198
+#: includes/plairsoft-js-strings.php:195
 #, php-format
 msgid "Quedan %1$d h %2$d min"
 msgstr ""
 
 #. translators: %d: minutos que quedan
-#: includes/plairsoft-js-strings.php:200
+#: includes/plairsoft-js-strings.php:197
 #, php-format
 msgid "Quedan %d min"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:201
+#: includes/plairsoft-js-strings.php:198
 msgid "Queda menos de un minuto"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:211
+#: includes/plairsoft-js-strings.php:208
 msgid "No estás inscrito en ninguna partida próxima."
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:216
+#: includes/plairsoft-js-strings.php:213
 msgid "En lista de espera"
 msgstr ""
 
-#: includes/plairsoft-js-strings.php:217
-#: public/views/game-detail.php:297
-#: public/views/game-detail.php:843
+#: includes/plairsoft-js-strings.php:214
+#: public/views/game-detail.php:295
+#: public/views/game-detail.php:839
 msgid "¡Tienes plaza!"
 msgstr ""
 
 #. translators: %s: fecha y hora límite de la plaza guardada (sáb 10 oct, 18:30)
-#: includes/plairsoft-js-strings.php:219
+#: includes/plairsoft-js-strings.php:216
 #, php-format
 msgid "hasta el %s"
 msgstr ""
 
 #. translators: %s: puesto en la lista de espera (3)
-#: includes/plairsoft-js-strings.php:221
+#: includes/plairsoft-js-strings.php:218
 #, php-format
 msgid "%s.º en la lista"
 msgstr ""
 
-#: plairsoft-integration.php:274
+#. translators: %s: número de opiniones del campo
+#: includes/plairsoft-ui.php:193
+#, php-format
+msgid "(%s opinión)"
+msgid_plural "(%s opiniones)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: plairsoft-integration.php:275
 msgid "hora peninsular"
 msgstr ""
 
-#: plairsoft-integration.php:275
+#: plairsoft-integration.php:276
 msgid "hora de Canarias"
 msgstr ""
 
-#: plairsoft-integration.php:276
+#: plairsoft-integration.php:277
 msgid "hora de Portugal continental"
 msgstr ""
 
-#: plairsoft-integration.php:277
+#: plairsoft-integration.php:278
 msgid "hora de Madeira"
 msgstr ""
 
-#: plairsoft-integration.php:278
+#: plairsoft-integration.php:279
 msgid "hora de Azores"
 msgstr ""
 
-#: plairsoft-integration.php:279
+#: plairsoft-integration.php:280
 msgid "hora de Colombia"
 msgstr ""
 
 #. translators: %s: ciudad de la zona horaria (p. ej. «Ciudad de México» o «Buenos Aires»)
-#: plairsoft-integration.php:284
+#: plairsoft-integration.php:285
 #, php-format
 msgid "hora de %s"
 msgstr ""
 
-#: plairsoft-integration.php:397
+#: plairsoft-integration.php:398
 msgid "Efectivo en el campo"
 msgstr ""
 
-#: plairsoft-integration.php:397
+#: plairsoft-integration.php:398
 msgid "Pago online"
 msgstr ""
 
-#: plairsoft-integration.php:397
+#: plairsoft-integration.php:398
 msgid "Tarjeta en el campo"
 msgstr ""
 
-#: plairsoft-integration.php:398
+#: plairsoft-integration.php:399
 msgid "Pago en efectivo en el campo"
 msgstr ""
 
-#: plairsoft-integration.php:398
+#: plairsoft-integration.php:399
 msgid "Pago online con tarjeta"
 msgstr ""
 
-#: plairsoft-integration.php:398
+#: plairsoft-integration.php:399
 msgid "Pago con tarjeta en el campo (datáfono)"
 msgstr ""
 
 #. translators: documento de identidad de Portugal en el seguro de la partida
-#: plairsoft-integration.php:417
+#: plairsoft-integration.php:418
 msgid "Cartão de Cidadão o NIF"
 msgstr ""
 
 #. translators: documento de identidad de Colombia en el seguro de la partida
-#: plairsoft-integration.php:421
+#: plairsoft-integration.php:422
 msgid "Cédula de ciudadanía o de extranjería"
 msgstr ""
 
-#: plairsoft-integration.php:428
+#: plairsoft-integration.php:429
 msgid "Documento de identidad"
 msgstr ""
 
 #. translators: fecha y hora cortas de un plazo, en formato de PHP (sáb 10 oct, 09:00)
-#: plairsoft-integration.php:495
+#: plairsoft-integration.php:518
 msgid "D j M, H:i"
 msgstr ""
 
 #. translators: día corto en formato de PHP (sáb 10 oct)
-#: plairsoft-integration.php:501
+#: plairsoft-integration.php:524
 msgid "D j M"
 msgstr ""
 
 #. translators: %s: puesto en la lista de espera (3 → «3.º»)
-#: plairsoft-integration.php:507
+#: plairsoft-integration.php:530
 #, php-format
 msgid "%s.º"
 msgstr ""
 
-#: plairsoft-integration.php:573
+#: plairsoft-integration.php:596
 #: public/views/game-detail.php:50
 msgid "Cancelada"
 msgstr ""
 
-#: plairsoft-integration.php:574
+#: plairsoft-integration.php:597
 #: public/views/game-detail.php:53
 msgid "Finalizada"
 msgstr ""
 
-#: plairsoft-integration.php:575
-#: public/views/game-detail.php:312
+#: plairsoft-integration.php:598
+#: public/views/game-detail.php:310
 msgid "Inscrito"
 msgstr ""
 
-#: plairsoft-integration.php:576
+#: plairsoft-integration.php:599
 #: public/views/game-detail.php:56
 msgid "En curso"
 msgstr ""
 
-#: plairsoft-integration.php:581
-#: public/views/game-detail.php:467
+#: plairsoft-integration.php:604
+#: public/views/game-detail.php:461
 msgid "Completo"
 msgstr ""
 
-#: plairsoft-integration.php:583
-#: public/views/game-detail.php:999
+#: plairsoft-integration.php:606
+#: public/views/game-detail.php:995
 msgid "Inscripciones cerradas"
 msgstr ""
 
 #. translators: %s: número de jugadores inscritos
-#: public/views/calendar-grid-card.php:56
-#: public/views/cards/card-event.php:18
+#: public/views/calendar-grid-card.php:57
+#: public/views/cards/card-event.php:19
 #, php-format
 msgid "Asistentes: %s"
 msgstr ""
 
 #. translators: %s: plazas totales de la partida
-#: public/views/calendar-grid-card.php:76
-#: public/views/calendar-list.php:55
-#: public/views/cards/card-event.php:43
-#: public/views/game-detail.php:367
+#: public/views/calendar-grid-card.php:77
+#: public/views/calendar-list.php:56
+#: public/views/cards/card-event.php:44
+#: public/views/game-detail.php:361
 #, php-format
 msgid "Aforo de %s jugador"
 msgid_plural "Aforo de %s jugadores"
@@ -2515,51 +2517,59 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: jugadores inscritos, 2: plazas totales
-#: public/views/calendar-grid-card.php:78
+#: public/views/calendar-grid-card.php:79
 #, php-format
 msgid "%1$s / %2$s jugador"
 msgid_plural "%1$s / %2$s jugadores"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/calendar-grid-card.php:87
-#: public/views/calendar-list.php:67
+#: public/views/calendar-grid-card.php:88
+#: public/views/calendar-list.php:68
 #: public/views/cards/card-minimal.php:30
-#: public/views/game-detail.php:308
-#: public/views/game-detail.php:646
-#: public/views/game-detail.php:865
+#: public/views/game-detail.php:306
+#: public/views/game-detail.php:640
+#: public/views/game-detail.php:861
 msgid "Gratis"
 msgstr ""
 
 #. translators: %s: porcentaje de la oferta por pagar online con antelación
-#: public/views/calendar-grid-card.php:91
-#: public/views/cards/card-event.php:38
+#: public/views/calendar-grid-card.php:92
+#: public/views/cards/card-event.php:39
 #, php-format
 msgid "-%s %% online"
 msgstr ""
 
 #. translators: 1: jugadores inscritos, 2: plazas totales
-#: public/views/calendar-list.php:57
+#: public/views/calendar-list.php:58
 #, php-format
 msgid "%1$s/%2$s jugador"
 msgid_plural "%1$s/%2$s jugadores"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/calendar-sidebar.php:128
+#: public/views/calendar-month.php:56
+msgid "Mes anterior"
+msgstr ""
+
+#: public/views/calendar-month.php:58
+msgid "Mes siguiente"
+msgstr ""
+
+#: public/views/calendar-sidebar.php:129
 msgid "Comparte las partidas de tu campo con la comunidad."
 msgstr ""
 
-#: public/views/calendar-sidebar.php:139
+#: public/views/calendar-sidebar.php:140
 msgid "Copiar enlace"
 msgstr ""
 
-#: public/views/calendar-sidebar.php:139
+#: public/views/calendar-sidebar.php:140
 msgid "¡Copiado!"
 msgstr ""
 
 #. translators: 1: jugadores inscritos, 2: plazas totales
-#: public/views/cards/card-event.php:45
+#: public/views/cards/card-event.php:46
 #, php-format
 msgid "%1$s/%2$s plaza"
 msgid_plural "%1$s/%2$s plazas"
@@ -2607,182 +2617,182 @@ msgstr ""
 msgid "Archivo"
 msgstr ""
 
-#: public/views/game-detail.php:210
+#: public/views/game-detail.php:208
 msgid "El campo elige a quién de la lista de espera da tu plaza."
 msgstr ""
 
-#: public/views/game-detail.php:211
+#: public/views/game-detail.php:209
 msgid "Tu plaza pasa al primero de la lista de espera."
 msgstr ""
 
-#: public/views/game-detail.php:216
+#: public/views/game-detail.php:214
 msgid "Si pagaste online y tu plaza la ocupa alguien de la lista de espera, te devolvemos el 100 %."
 msgstr ""
 
 #. translators: %s: hora (18:30)
-#: public/views/game-detail.php:227
+#: public/views/game-detail.php:225
 #, php-format
 msgid "hasta las %s"
 msgstr ""
 
 #. translators: %s: hora (10:00)
-#: public/views/game-detail.php:229
+#: public/views/game-detail.php:227
 #, php-format
 msgid "hasta mañana a las %s"
 msgstr ""
 
 #. translators: 1: día (sáb 10 oct), 2: hora (10:00)
-#: public/views/game-detail.php:231
+#: public/views/game-detail.php:229
 #, php-format
 msgid "hasta el %1$s a las %2$s"
 msgstr ""
 
-#: public/views/game-detail.php:300
+#: public/views/game-detail.php:298
 msgid "En la lista de espera"
 msgstr ""
 
 #. translators: %s: importe (0,00 €)
-#: public/views/game-detail.php:305
+#: public/views/game-detail.php:303
 #, php-format
 msgid "Ahora %s"
 msgstr ""
 
-#: public/views/game-detail.php:314
-#: public/views/game-detail.php:879
+#: public/views/game-detail.php:312
+#: public/views/game-detail.php:875
 msgid "Pagar mi plaza"
 msgstr ""
 
-#: public/views/game-detail.php:316
-#: public/views/game-detail.php:879
+#: public/views/game-detail.php:314
+#: public/views/game-detail.php:875
 msgid "Confirmar mi plaza"
 msgstr ""
 
-#: public/views/game-detail.php:318
+#: public/views/game-detail.php:316
 msgid "Mi puesto"
 msgstr ""
 
-#: public/views/game-detail.php:324
+#: public/views/game-detail.php:322
 msgid "Reservar"
 msgstr ""
 
-#: public/views/game-detail.php:332
+#: public/views/game-detail.php:330
 msgid "Volver al calendario"
 msgstr ""
 
-#: public/views/game-detail.php:346
+#: public/views/game-detail.php:345
 msgid "Partida privada"
 msgstr ""
 
 #. translators: 1: jugadores inscritos, 2: plazas totales
-#: public/views/game-detail.php:369
+#: public/views/game-detail.php:363
 #, php-format
 msgid "%1$s/%2$s jugador inscrito"
 msgid_plural "%1$s/%2$s jugadores inscritos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/game-detail.php:383
+#: public/views/game-detail.php:377
 msgid "Esta partida se ha cancelado"
 msgstr ""
 
-#: public/views/game-detail.php:384
+#: public/views/game-detail.php:378
 msgid "Quien la organizaba la ha cancelado y ya no admite inscripciones."
 msgstr ""
 
-#: public/views/game-detail.php:385
+#: public/views/game-detail.php:379
 msgid "Ver otras partidas"
 msgstr ""
 
-#: public/views/game-detail.php:390
+#: public/views/game-detail.php:384
 msgid "Ver las próximas"
 msgstr ""
 
-#: public/views/game-detail.php:405
+#: public/views/game-detail.php:399
 msgid "Itinerario"
 msgstr ""
 
-#: public/views/game-detail.php:423
+#: public/views/game-detail.php:417
 msgid "Galería de fotos"
 msgstr ""
 
-#: public/views/game-detail.php:459
+#: public/views/game-detail.php:453
 msgid "Roles disponibles"
 msgstr ""
 
 #. translators: 1: huecos libres del rol, 2: huecos totales
-#: public/views/game-detail.php:469
+#: public/views/game-detail.php:463
 #, php-format
 msgid "%1$s libre de %2$s"
 msgid_plural "%1$s libres de %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/game-detail.php:530
+#: public/views/game-detail.php:524
 msgid "El campo ha decidido no mostrar los jugadores inscritos."
 msgstr ""
 
-#: public/views/game-detail.php:573
+#: public/views/game-detail.php:567
 msgid "Eliges equipo al inscribirte. El campo puede cambiarte para equilibrar."
 msgstr ""
 
-#: public/views/game-detail.php:574
+#: public/views/game-detail.php:568
 msgid "El campo reparte los equipos."
 msgstr ""
 
-#: public/views/game-detail.php:608
+#: public/views/game-detail.php:602
 msgid "Archivos adjuntos"
 msgstr ""
 
-#: public/views/game-detail.php:619
+#: public/views/game-detail.php:613
 msgid "Vídeo"
 msgstr ""
 
-#: public/views/game-detail.php:628
+#: public/views/game-detail.php:622
 msgid "Ubicación"
 msgstr ""
 
 #. translators: 1: porcentaje de descuento, 2: fecha y hora límite (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:654
+#: public/views/game-detail.php:648
 #, php-format
 msgid "-%1$s %% pagando online antes del %2$s"
 msgstr ""
 
 #. translators: %s: hora de la partida en la zona del visitante
-#: public/views/game-detail.php:674
+#: public/views/game-detail.php:668
 #, php-format
 msgid "(%s en tu hora)"
 msgstr ""
 
-#: public/views/game-detail.php:690
+#: public/views/game-detail.php:684
 msgid "Duración"
 msgstr ""
 
 #. translators: duración de una partida de varios días. 1: días, 2: horas (1 d 5 h)
-#: public/views/game-detail.php:697
+#: public/views/game-detail.php:691
 #, php-format
 msgid "%1$s d %2$s h"
 msgstr ""
 
 #. translators: duración de una partida en días justos (2 d)
-#: public/views/game-detail.php:699
+#: public/views/game-detail.php:693
 #, php-format
 msgid "%s d"
 msgstr ""
 
 #. translators: duración de la partida. 1: horas, 2: minutos (4h 30min)
-#: public/views/game-detail.php:703
+#: public/views/game-detail.php:697
 #, php-format
 msgid "%1$sh %2$smin"
 msgstr ""
 
 #. translators: duración de la partida en horas justas (4h)
-#: public/views/game-detail.php:705
+#: public/views/game-detail.php:699
 #, php-format
 msgid "%sh"
 msgstr ""
 
 #. translators: %s: plazas libres de la partida
-#: public/views/game-detail.php:729
+#: public/views/game-detail.php:723
 #, php-format
 msgid "Queda %s plaza libre"
 msgid_plural "Quedan %s plazas libres"
@@ -2790,148 +2800,148 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:740
+#: public/views/game-detail.php:734
 #, php-format
 msgid "Inscripción cerrada el %s"
 msgstr ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:740
+#: public/views/game-detail.php:734
 msgid "Inscripción cerrada"
 msgstr ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:743
+#: public/views/game-detail.php:737
 #, php-format
 msgid "Inscripción hasta el %s"
 msgstr ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:747
+#: public/views/game-detail.php:741
 #, php-format
 msgid "Bajas cerradas el %s"
 msgstr ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:747
+#: public/views/game-detail.php:741
 #, php-format
 msgid "Bajas hasta el %s"
 msgstr ""
 
-#: public/views/game-detail.php:756
+#: public/views/game-detail.php:750
 msgid "Partida con contraseña"
 msgstr ""
 
-#: public/views/game-detail.php:765
+#: public/views/game-detail.php:759
 msgid "Campo"
 msgstr ""
 
-#: public/views/game-detail.php:779
+#: public/views/game-detail.php:773
 msgid "Menores"
 msgstr ""
 
-#: public/views/game-detail.php:793
+#: public/views/game-detail.php:787
 msgid "Métodos de pago"
 msgstr ""
 
-#: public/views/game-detail.php:814
+#: public/views/game-detail.php:810
 msgid "Ya estás inscrito en esta partida"
 msgstr ""
 
 #. translators: %s: fecha y hora (sáb 10 oct, 09:00)
-#: public/views/game-detail.php:819
+#: public/views/game-detail.php:815
 #, php-format
 msgid "Las bajas se cerraron el %s: sigues apuntado."
 msgstr ""
 
-#: public/views/game-detail.php:820
+#: public/views/game-detail.php:816
 msgid "Las bajas de esta partida ya están cerradas."
 msgstr ""
 
-#: public/views/game-detail.php:825
+#: public/views/game-detail.php:821
 msgid "Abandonar partida"
 msgstr ""
 
-#: public/views/game-detail.php:842
+#: public/views/game-detail.php:838
 msgid "Desde la lista de espera"
 msgstr ""
 
 #. translators: %s: plazo («hasta las 18:30», «hasta mañana a las 10:00»)
-#: public/views/game-detail.php:846
+#: public/views/game-detail.php:842
 #, php-format
 msgid "Te la guardamos %s. Paga para quedártela."
 msgstr ""
 
 #. translators: %s: plazo («hasta las 18:30», «hasta mañana a las 10:00»)
-#: public/views/game-detail.php:848
+#: public/views/game-detail.php:844
 #, php-format
 msgid "Te la guardamos %s. Confírmala para entrar."
 msgstr ""
 
-#: public/views/game-detail.php:850
+#: public/views/game-detail.php:846
 msgid "Tiempo para pagar"
 msgstr ""
 
-#: public/views/game-detail.php:850
+#: public/views/game-detail.php:846
 msgid "Tiempo para confirmar"
 msgstr ""
 
-#: public/views/game-detail.php:852
+#: public/views/game-detail.php:848
 msgid "Se acabó el plazo: la plaza ha pasado al siguiente."
 msgstr ""
 
-#: public/views/game-detail.php:865
+#: public/views/game-detail.php:861
 msgid "Total en el campo"
 msgstr ""
 
 #. translators: %s: plazo («hasta las 18:30»)
-#: public/views/game-detail.php:869
+#: public/views/game-detail.php:865
 #, php-format
 msgid "Si no pagas %s, la plaza pasa al siguiente de la lista. Hasta que pagues, no te cobramos nada."
 msgstr ""
 
 #. translators: %s: plazo («hasta las 18:30»)
-#: public/views/game-detail.php:871
+#: public/views/game-detail.php:867
 #, php-format
 msgid "Si no la confirmas %s, la plaza pasa al siguiente de la lista."
 msgstr ""
 
-#: public/views/game-detail.php:874
+#: public/views/game-detail.php:870
 msgid "Te preguntamos antes de meterte porque ya no podrías darte de baja de la partida."
 msgstr ""
 
-#: public/views/game-detail.php:875
+#: public/views/game-detail.php:871
 msgid "Te preguntamos antes de meterte porque algo de lo que pediste ya no está disponible. Al confirmar te diremos qué."
 msgstr ""
 
-#: public/views/game-detail.php:882
+#: public/views/game-detail.php:878
 msgid "¿Renunciar a la plaza? Pasará al siguiente de la lista."
 msgstr ""
 
-#: public/views/game-detail.php:884
+#: public/views/game-detail.php:880
 msgid "Renunciar a la plaza"
 msgstr ""
 
-#: public/views/game-detail.php:896
+#: public/views/game-detail.php:892
 msgid "Vas en cabeza"
 msgstr ""
 
 #. translators: %s: personas en la lista de espera
-#: public/views/game-detail.php:900
+#: public/views/game-detail.php:896
 #, php-format
 msgid "de %s esperando"
 msgstr ""
 
-#: public/views/game-detail.php:904
+#: public/views/game-detail.php:900
 msgid "La próxima plaza que se libere es tuya."
 msgstr ""
 
-#: public/views/game-detail.php:905
+#: public/views/game-detail.php:901
 msgid "Una persona va delante de ti."
 msgstr ""
 
 #. translators: %s: personas por delante en la lista de espera
-#: public/views/game-detail.php:907
+#: public/views/game-detail.php:903
 #, php-format
 msgid "%s persona va delante de ti."
 msgid_plural "%s personas van delante de ti."
@@ -2939,82 +2949,82 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: plazo para pagar (2 h), 2: plazo cerca del inicio (30 min)
-#: public/views/game-detail.php:911
+#: public/views/game-detail.php:907
 #, php-format
 msgid "Cuando te toque tendrás %1$s para pagar online (%2$s si falta poco). Hasta entonces, no pagas nada."
 msgstr ""
 
-#: public/views/game-detail.php:912
+#: public/views/game-detail.php:908
 msgid "Cuando te toque entras directo y te avisamos. Pagas el día de la partida."
 msgstr ""
 
-#: public/views/game-detail.php:913
+#: public/views/game-detail.php:909
 msgid "Te avisamos en la app de Plairsoft y lo verás aquí, en esta partida. Si no queda plaza antes de que empiece, la lista se cierra y no pagas nada."
 msgstr ""
 
-#: public/views/game-detail.php:915
+#: public/views/game-detail.php:911
 msgid "Forma de pago"
 msgstr ""
 
-#: public/views/game-detail.php:923
+#: public/views/game-detail.php:919
 msgid "¿Salir de la lista de espera? Perderás tu puesto. Si vuelves a apuntarte, irás al final de la cola."
 msgstr ""
 
-#: public/views/game-detail.php:925
+#: public/views/game-detail.php:921
 msgid "Salir de la lista"
 msgstr ""
 
-#: public/views/game-detail.php:933
+#: public/views/game-detail.php:929
 msgid "Se acabó el plazo para tu plaza y ha pasado al siguiente de la lista."
 msgstr ""
 
-#: public/views/game-detail.php:941
+#: public/views/game-detail.php:937
 msgid "Si alguien se borra, la plaza pasa al primero de la lista. Apuntarse es gratis."
 msgstr ""
 
 #. translators: %s: personas en la lista de espera
-#: public/views/game-detail.php:944
+#: public/views/game-detail.php:940
 #, php-format
 msgid "%s persona esperando"
 msgid_plural "%s personas esperando"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/views/game-detail.php:950
+#: public/views/game-detail.php:946
 msgid "Ves tu puesto aquí. Puedes salir cuando quieras."
 msgstr ""
 
-#: public/views/game-detail.php:951
+#: public/views/game-detail.php:947
 msgid "Pasa al primero de la lista. Si pagas en el campo, entras directo; si pagas online, te la guardamos para que la pagues:"
 msgstr ""
 
 #. translators: 1: plazo para pagar (2 h), 2: plazo cerca del inicio (30 min)
-#: public/views/game-detail.php:953
+#: public/views/game-detail.php:949
 #, php-format
 msgid "tienes %1$s (%2$s si falta poco)."
 msgstr ""
 
-#: public/views/game-detail.php:957
+#: public/views/game-detail.php:953
 msgid "El campo puede dar una plaza fuera de turno, por ejemplo si sube el aforo."
 msgstr ""
 
-#: public/views/game-detail.php:966
+#: public/views/game-detail.php:962
 msgid "Iniciar sesión para apuntarme a la lista"
 msgstr ""
 
 #. translators: va seguido del logotipo de Plairsoft
-#: public/views/game-detail.php:979
+#: public/views/game-detail.php:975
 msgid "Inicia sesión con tu cuenta de"
 msgstr ""
 
-#: public/views/game-detail.php:990
+#: public/views/game-detail.php:986
 msgid "Inscribirme en esta partida"
 msgstr ""
 
-#: public/views/game-detail.php:1004
+#: public/views/game-detail.php:1000
 msgid "El campo ha cerrado la lista de espera de esta partida: no admite a más gente."
 msgstr ""
 
-#: public/views/game-detail.php:1012
+#: public/views/game-detail.php:1008
 msgid "La partida ya ha empezado"
 msgstr ""

@@ -16,7 +16,7 @@ $field_email   = $fd['email'] ?? '';
 $field_lat     = $fd['latitude'] ?? '';
 $field_lng     = $fd['longitude'] ?? '';
 $field_score   = $fd['score'] ?? null;
-$field_reviews = (int) ($fd['reviewCount'] ?? 0);
+$field_reviews = (int) ($fd['reviewsCount'] ?? ($fd['reviewCount'] ?? 0));
 
 $org_name  = $s['organizer_name'] ?? '';
 $org_phone = $s['organizer_phone'] ?? '';
@@ -49,8 +49,9 @@ $share_title  = get_the_title() . ' — ' . $field_name;
                     <?php if ($field_score !== null): ?>
                         <div class="plairsoft-sidebar__rating">
                             <span class="plairsoft-sidebar__stars"><?php
-                                $full = (int) floor((float) $field_score);
-                                for ($i = 0; $i < 5; $i++) echo $i < $full ? '★' : '☆';
+                                // Cinco estrellas en SVG (las llenas, del color principal); la nota va al lado en cifra
+                                $full = (int) round((float) $field_score);
+                                for ($i = 0; $i < 5; $i++) plairsoft_the_icon('star', 14, $i < $full ? '' : 'plairsoft-icon--empty');
                             ?></span>
                             <span><?php echo esc_html(number_format_i18n((float) $field_score, 1)); ?></span>
                             <?php if ($field_reviews > 0): ?>

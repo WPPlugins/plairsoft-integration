@@ -82,7 +82,7 @@ class Plairsoft_Shortcodes {
             return self::notice(__('Plairsoft: configura la API Key desde el panel de administración.', 'plairsoft-integration'), 'warning');
         }
 
-        $s        = get_option('plairsoft_style_settings', []);
+        $s        = plairsoft_style_settings();
         $layout   = $s['calendar_layout'] ?? 'grid';
         $per_page = (int) ($s['games_per_page'] ?? 10);
         $page     = min(1000, max(1, absint(wp_unslash($_GET['plairsoft_page'] ?? 1)))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- paginación pública
@@ -179,9 +179,7 @@ class Plairsoft_Shortcodes {
 
                 <?php if (empty($games) && $layout !== 'calendar'): ?>
                     <div class="plairsoft-calendar__empty">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;margin:0 auto 12px;display:block">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                        </svg>
+                        <?php plairsoft_the_icon('calendar', 40); ?>
                         <p><?php esc_html_e('No hay partidas programadas próximamente.', 'plairsoft-integration'); ?></p>
                     </div>
                 <?php else: ?>
@@ -210,7 +208,7 @@ class Plairsoft_Shortcodes {
                                 $count       = (int) ($game['playersCount'] ?? 0);
                                 $status_code = (int) ($game['status'] ?? 0);
                                 $is_full     = plairsoft_is_full($game);
-                                $cover       = $game['frontPage']['contentUrl'] ?? $field_cover;
+                                [$cover, $cover_is_poster] = plairsoft_game_cover($game, (string) $field_cover);
                                 $price       = (float) ($game['price'] ?? 0);
                                 $offer       = isset($game['offerPercentage']) ? (float) $game['offerPercentage'] : null;
                                 // El precio de la partida: la oferta anticipada solo cuenta pagando
@@ -358,7 +356,7 @@ class Plairsoft_Shortcodes {
         if ($c['note'] !== '') $lines[] = $c['note'];
 
         $html = '<div class="plairsoft-closure plairsoft-closure--' . esc_attr($c['now'] ? $c['type'] : 'programado') . '" role="status">'
-            . '<strong class="plairsoft-closure__title">' . esc_html($title) . '</strong>';
+            . '<strong class="plairsoft-closure__title">' . plairsoft_icon('calendar-x', 18) . esc_html($title) . '</strong>';
         foreach ($lines as $line) $html .= '<p>' . esc_html($line) . '</p>';
 
         if ($c['type'] === 'permanente' && $c['now']) {
@@ -395,9 +393,10 @@ class Plairsoft_Shortcodes {
     }
 
     private static function notice(string $message, string $type = 'info'): string {
-        $icon = $type === 'error' ? '⚠️' : 'ℹ️';
-        return '<div class="plairsoft-notice plairsoft-notice--' . esc_attr($type) . '">'
-             . $icon . ' ' . esc_html($message)
+        // Icono en SVG (nunca un emoji) y el texto, que es lo que dice qué pasa
+        return '<div class="plairsoft-notice plairsoft-notice--' . esc_attr($type) . '" role="' . ($type === 'error' ? 'alert' : 'status') . '">'
+             . plairsoft_icon($type === 'info' ? 'info' : 'alert', 18)
+             . '<div class="plairsoft-notice__body">' . esc_html($message) . '</div>'
              . '</div>';
     }
 }

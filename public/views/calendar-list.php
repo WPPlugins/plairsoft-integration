@@ -14,7 +14,7 @@
         $count       = (int) ($game['playersCount'] ?? 0);
         $status_code = (int) ($game['status'] ?? 0);
         $price       = (float) ($game['price'] ?? 0);
-        $cover       = $game['frontPage']['contentUrl'] ?? '';
+        [$cover, $cover_is_poster] = plairsoft_game_cover($game);
 
         $is_user_inscribed_list = !empty($my_game_ids) && in_array((int) $game['id'], $my_game_ids, true);
         $hide_count  = plairsoft_hides_player_count($game);
@@ -38,7 +38,8 @@
             <!-- Thumbnail -->
             <?php if ($cover): ?>
                 <div class="plairsoft-list__thumb">
-                    <img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" />
+                    <?php if ($cover_is_poster): ?><img src="<?php echo esc_url($cover); ?>" alt="" aria-hidden="true" loading="lazy" class="plairsoft-cartel-fondo" /><?php endif; ?>
+                    <img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy"<?php echo $cover_is_poster ? ' class="plairsoft-cartel"' : ''; ?> />
                 </div>
             <?php endif; ?>
 

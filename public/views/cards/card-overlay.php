@@ -12,7 +12,8 @@ $field_logo_card = $game['field']['logo']['contentUrl'] ?? '';
 ?>
 <a href="<?php echo esc_url($game_url); ?>" class="plairsoft-card-overlay">
     <div class="plairsoft-card-overlay__img">
-        <?php if ($cover): ?><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy" /><?php endif; ?>
+        <?php if ($cover && !empty($cover_is_poster)): ?><img src="<?php echo esc_url($cover); ?>" alt="" aria-hidden="true" loading="lazy" class="plairsoft-cartel-fondo" /><?php endif; ?>
+        <?php if ($cover): ?><img src="<?php echo esc_url($cover); ?>" alt="" loading="lazy"<?php echo !empty($cover_is_poster) ? ' class="plairsoft-cartel"' : ''; ?> /><?php endif; ?>
         <div class="plairsoft-card-overlay__gradient"></div>
     </div>
     <div class="plairsoft-card-overlay__content">
@@ -32,7 +33,7 @@ $field_logo_card = $game['field']['logo']['contentUrl'] ?? '';
             <h3 class="plairsoft-card-overlay__name"><?php echo esc_html($game['name'] ?? __('Partida', 'plairsoft-integration')); ?></h3>
             <div class="plairsoft-card-overlay__meta">
                 <?php if ($field_score_card !== null): ?>
-                    <span class="plairsoft-card-overlay__rating">★ <?php echo esc_html(number_format_i18n((float) $field_score_card, 1)); ?></span>
+                    <span class="plairsoft-card-overlay__rating"><?php plairsoft_the_icon('star', 13); ?><?php echo esc_html(number_format_i18n((float) $field_score_card, 1)); ?></span>
                 <?php endif; ?>
                 <?php if ($start): ?>
                     <span><?php echo esc_html($date_full); ?></span>

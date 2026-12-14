@@ -9,10 +9,11 @@ class Plairsoft_Skins {
                 'label'       => 'Plairsoft',
                 'description' => __('Estilo por defecto de Plairsoft', 'plairsoft-integration'),
                 'vars'        => [
-                    'primary'      => '#9A8866',
-                    'secondary'    => '#080A09',
-                    'bg'           => '#ffffff',
-                    'text'         => '#1a1a1a',
+                    // Los de la marca (plairsoft-diseno, juego claro): PLAIRSOFT_STYLE_DEFAULTS
+                    'primary'      => '#A08B65',
+                    'secondary'    => '#0A0B0B',
+                    'bg'           => '#FFFFFF',
+                    'text'         => '#15130F',
                     'radius'       => '8',
                     'font_heading' => 'inherit',
                     'font_body'    => 'inherit',
