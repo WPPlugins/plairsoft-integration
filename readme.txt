@@ -4,7 +4,7 @@ Tags: airsoft, calendar, events, booking, sports
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,9 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 
 == Changelog ==
 
+= 1.8.1 =
+* Maintenance release: the package no longer includes the internal development notes (CHANGELOG.md). The changes of each version are listed here. No functional changes.
+
 = 1.8.0 =
 * The insurance form asks for the ID document of the field's country in the twelve new Latin American countries: RUT in Chile, DNI in Argentina, Peru and Honduras, INE or CURP in Mexico, cédula in Ecuador, Uruguay, Paraguay, Dominican Republic and Costa Rica (or DIMEX), DUI in El Salvador, a driver's licence or ID card in Puerto Rico, and the CPF in Brazil. Without a country it asks for a generic ID document instead of the Spanish DNI/NIE.
 * Visitors in another time zone see the field's time with the name of its place for every zone of those countries ("hora de Ciudad de México", "hora de Paraguay", "hora de Galápagos"…), and in Brazil ("hora de Brasilia" for the UTC−3 zones, Cuiabá and Fernando de Noronha).
@@ -211,6 +214,9 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 * Settings, caching, Site Health checks and many security fixes.
 
 == Upgrade Notice ==
+
+= 1.8.1 =
+Maintenance release. No functional changes.
 
 = 1.8.0 =
 ID document and time zone names for fields in Latin America and Brazil.

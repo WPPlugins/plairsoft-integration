@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Plairsoft Integration
  * Description: Integra el calendario de partidas de tu campo de airsoft en tu web WordPress.
- * Version: 1.8.0
+ * Version: 1.8.1
  * Author: Plairsoft
  * Author URI: https://plairsoft.com
  * License: GPL v2 or later
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PLAIRSOFT_VERSION', '1.8.0');
+define('PLAIRSOFT_VERSION', '1.8.1');
 define('PLAIRSOFT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PLAIRSOFT_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Production API by default. To work against staging, in wp-config.php:
