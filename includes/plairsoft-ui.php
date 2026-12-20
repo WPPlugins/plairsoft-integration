@@ -97,6 +97,16 @@ function plairsoft_capacity_level(int $count, int $max): string {
     return 'baja';
 }
 
+/**
+ * El nombre de un descuento de `get_price` con `reason: "oferta"` (una oferta del campo que gana al precio de
+ * siempre: primera vez en el campo, Premium, premio de la tarjeta): su `motivo`, que el backend manda ya en el
+ * idioma de la cuenta, o «Oferta» si no viene.
+ */
+function plairsoft_offer_label($discount): string {
+    $motivo = is_array($discount) && is_string($discount['motivo'] ?? null) ? trim(sanitize_text_field($discount['motivo'])) : '';
+    return $motivo !== '' ? $motivo : __('Oferta', 'plairsoft-integration');
+}
+
 /** Trazados de los iconos (Lucide, licencia ISC), por nombre. La misma tabla la recibe el JS (plairsoftPublic.icons). */
 function plairsoft_icon_paths(): array {
     return [
@@ -122,6 +132,8 @@ function plairsoft_icon_paths(): array {
         'file-text'     => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
         'hourglass'     => '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
         'x'             => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'minus'         => '<path d="M5 12h14"/>',
+        'plus'          => '<path d="M5 12h14"/><path d="M12 5v14"/>',
         'arrow-left'    => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
         'arrow-right'   => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
         'chevron-left'  => '<path d="m15 18-6-6 6-6"/>',

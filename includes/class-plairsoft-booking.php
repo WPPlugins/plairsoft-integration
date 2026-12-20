@@ -38,6 +38,50 @@ class Plairsoft_Booking {
     }
 
     /**
+     * La frase que el backend manda ya traducida en `error`, para los códigos que el plugin no
+     * traduce. Los errores nuevos llegan como `{error, code, message}`: la frase en `error` y el
+     * código en `code` y en `message` (la edad mínima para jugar, nov-2026: «Esta partida es a
+     * partir de 16 años.»). Solo si trae su `code` y es una frase: los errores de antes llevan
+     * en `error` el código a secas (`{error: "full"}`), y eso no se enseña. `message` y `detail`
+     * no se enseñan nunca (en dev traen trazas con rutas del servidor).
+     */
+    private static function api_phrase($data): ?string {
+        if (!is_array($data) || !is_string($data['code'] ?? null) || !is_string($data['error'] ?? null)) return null;
+        if (!preg_match('/^[a-z][a-z0-9_]{2,60}$/', $data['code'])) return null;
+        $phrase = trim(sanitize_text_field($data['error']));
+        if ($phrase === '' || !preg_match('/\s/', $phrase) || strlen($phrase) > 600) return null;
+        return $phrase;
+    }
+
+    /** Los 403 de la edad mínima para jugar (backend nov-2026, con `REGLAS_DE_EDAD` encendido). */
+    private const AGE_CODES = ['edad_minima_de_la_partida', 'fecha_de_nacimiento_requerida'];
+
+    /**
+     * 403 `declaracion_requerida` al abrir el pago online (backend nov-2026): un menor de un país
+     * que lo pide (Colombia) marca en cada pago la casilla del permiso de sus padres. Corta con el
+     * texto de la casilla y su versión, para que la reserva la pinte sin marcar y repita el pago
+     * con ella (`permiso_version`). Si la respuesta no trae el texto, sigue como un error más.
+     */
+    private static function stop_if_permission_needed($data, string $code): void {
+        if ($code !== 'declaracion_requerida' || !in_array('permiso_para_pagar', (array) ($data['faltan'] ?? []), true)) return;
+        foreach ((array) ($data['declaraciones'] ?? []) as $d) {
+            if (!is_array($d) || ($d['tipo'] ?? '') !== 'permiso_para_pagar') continue;
+            $version = is_scalar($d['version'] ?? null) ? (string) $d['version'] : '';
+            $text    = is_string($d['texto'] ?? null) ? trim(sanitize_text_field($d['texto'])) : '';
+            if ($text === '' || !preg_match(self::PERMISSION_VERSION, $version)) continue;
+            wp_send_json_error([
+                // El mensaje es para una página con el JS de antes en caché, que no pinta la casilla
+                'message'    => __('Para pagar online tienes que marcar la casilla del permiso. Recarga la página y vuelve a intentarlo.', 'plairsoft-integration'),
+                'code'       => $code,
+                'permission' => ['version' => $version, 'text' => $text],
+            ]);
+        }
+    }
+
+    /** La versión del texto de una declaración es una fecha (`2026-11-13`): solo letras, cifras, punto y guiones. */
+    private const PERMISSION_VERSION = '/^[A-Za-z0-9._-]{1,40}$/';
+
+    /**
      * El backend ya no acepta el token de esta web (desde oct-2026 lo mira en cada petición):
      * - `client_revoked`: Plairsoft ha desactivado el cliente OAuth de esta web. La sesión no
      *   sirve y volver a iniciarla tampoco, así que no se ofrece el login.
@@ -59,6 +103,25 @@ class Plairsoft_Booking {
         }
     }
 
+    /** Largo máximo de la contraseña de una partida que se reenvía a la API (la del panel es mucho más corta). */
+    private const PASSWORD_MAX = 255;
+
+    /**
+     * La contraseña de una partida privada tal y como la escribió el jugador, o '' si no viene.
+     * El backend la compara exacta (`hash_equals`): cuentan mayúsculas, espacios y cualquier
+     * carácter, así que aquí no se recorta ni se sanea (`sanitize_text_field` quita espacios de
+     * los extremos, etiquetas y octetos como `%20`, y una contraseña buena se daba por mala). Solo
+     * se mira que sea texto de un largo razonable. La misma cadena va a `check_password`, a la
+     * inscripción, al pago y a la lista de espera. No se guarda en ningún sitio ni se registra.
+     */
+    private static function game_password(): string {
+        $raw = wp_unslash($_POST['password'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- se reenvía tal cual a la API, que la compara exacta; se valida tipo y largo
+        if (!is_string($raw) || strlen($raw) > self::PASSWORD_MAX) {
+            wp_send_json_error(['message' => self::common_message('game_password_invalid'), 'code' => 'game_password_invalid']);
+        }
+        return $raw;
+    }
+
     /** Mensaje de los códigos que pueden salir de varias llamadas (inscribirse, la lista de espera, pagar). */
     private static function common_message(string $code): ?string {
         $messages = [
@@ -76,8 +139,47 @@ class Plairsoft_Booking {
             'not_available_role'  => __('Ese rol ya no está disponible. Elige otro.', 'plairsoft-integration'),
             'invalid_team'        => __('Ese equipo ya no está en esta partida. Elige otro.', 'plairsoft-integration'),
             'invalid_payment_type' => __('Esa forma de pago ya no está en esta partida. Elige otra.', 'plairsoft-integration'),
+            // Partida privada (backend dic-2026, games.md §21): 403 con el código en `code` y
+            // `message` y la frase en `error`. La reserva vuelve al paso de la contraseña.
+            'game_password_invalid'  => __('La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.', 'plairsoft-integration'),
+            'game_password_required' => __('Esta partida es privada: escribe su contraseña para apuntarte.', 'plairsoft-integration'),
         ];
         return $messages[$code] ?? null;
+    }
+
+    /**
+     * Los extras de un 409 `product_sold_out` (`data.products`), saneados: `[{id, name}]`, con el id del
+     * producto del campo. Desde dic-2026 (games.md §11.33) cada uno trae `remaining`, las unidades que
+     * quedan: 0, agotado; más, hay, pero no las que se pedían (un extra que admite varias por jugador).
+     * Se pasa a la reserva solo si viene, para que baje la cantidad en vez de quitar el extra entero.
+     *
+     * @return array{0: list<array{id: int, name: string, remaining?: int}>, 1: string} la lista y, solo si
+     *         a alguno le quedan unidades, la frase con lo que queda de cada uno («Bocadillo (quedan 2),
+     *         Alquiler (agotado)»). Con todos agotados —o un backend anterior— la frase es '' y los
+     *         mensajes son los de siempre.
+     */
+    private static function sold_out_products($data): array {
+        $sold_out = [];
+        $labels   = [];
+        $some_left = false;
+        foreach ((array) (is_array($data) ? ($data['data']['products'] ?? []) : []) as $p) {
+            $id = absint(is_array($p) ? ($p['id'] ?? 0) : 0);
+            if (!$id) continue;
+            $item = ['id' => $id, 'name' => trim(sanitize_text_field((string) ($p['name'] ?? '')))];
+            $left = isset($p['remaining']) && is_numeric($p['remaining']) ? max(0, (int) $p['remaining']) : null;
+            if ($left !== null) $item['remaining'] = $left;
+            $sold_out[] = $item;
+            if ($item['name'] === '') continue;
+            if ($left) {
+                $some_left = true;
+                /* translators: 1: nombre del extra, 2: unidades que quedan */
+                $labels[] = sprintf(_n('%1$s (queda %2$d)', '%1$s (quedan %2$d)', $left, 'plairsoft-integration'), $item['name'], $left);
+            } else {
+                /* translators: %s: nombre del extra */
+                $labels[] = sprintf(__('%s (agotado)', 'plairsoft-integration'), $item['name']);
+            }
+        }
+        return [$sold_out, $some_left ? implode(', ', $labels) : ''];
     }
 
     /**
@@ -88,13 +190,12 @@ class Plairsoft_Booking {
      */
     private static function stop_if_sold_out($data, string $code): void {
         if ($code !== 'product_sold_out') return;
-        $sold_out = [];
-        foreach ((array) ($data['data']['products'] ?? []) as $p) {
-            $id = absint(is_array($p) ? ($p['id'] ?? 0) : 0);
-            if ($id) $sold_out[] = ['id' => $id, 'name' => trim(sanitize_text_field((string) ($p['name'] ?? '')))];
-        }
+        [$sold_out, $short] = self::sold_out_products($data);
         $names = array_values(array_filter(array_column($sold_out, 'name')));
-        if ($names) {
+        if ($short !== '') {
+            /* translators: %s: extras con lo que queda de cada uno, p. ej. «Bocadillo (quedan 2), Alquiler de réplica (agotado)» */
+            $msg = sprintf(__('No quedan todas las unidades que pedías: %s. Hemos ajustado tu reserva; revisa los extras y vuelve a confirmar.', 'plairsoft-integration'), $short);
+        } elseif ($names) {
             $msg = sprintf(
                 /* translators: %s: nombre del extra agotado, o lista de nombres separados por comas */
                 _n('Ya no quedan unidades de este extra: %s. Lo hemos quitado de tu reserva; revisa los extras y vuelve a confirmar.', 'Ya no quedan unidades de estos extras: %s. Los hemos quitado de tu reserva; revisa los extras y vuelve a confirmar.', count($names), 'plairsoft-integration'),
@@ -148,7 +249,7 @@ class Plairsoft_Booking {
         // La baja responde 200 también cuando NO se hace (`left: false`, con `status`
         // `leave_closed` o `refund_failed`): el cuerpo hay que leerlo.
         if ($code >= 200 && $code < 300) return ['success' => true] + (is_array($data) ? $data : []);
-        return ['error' => $data['message'] ?? $data['detail'] ?? 'Error ' . $code, 'code' => (string) ($data['code'] ?? '')];
+        return ['error' => $data['message'] ?? $data['detail'] ?? 'Error ' . $code, 'code' => (string) ($data['code'] ?? ''), 'phrase' => self::api_phrase($data)];
     }
 
     /**
@@ -240,6 +341,23 @@ class Plairsoft_Booking {
             $roles[] = $role;
         }
 
+        // Edad mínima para jugar (backend nov-2026): si la partida la tiene, se pregunta ya si este
+        // jugador puede apuntarse (`can_pay` mira la edad antes que nada), para decírselo al abrir
+        // la reserva y no después de rellenar el seguro y firmar. Solo cortan los dos códigos de
+        // la edad; lo demás se sigue mirando al confirmar, como siempre. Con una API que no manda
+        // `edadMinimaEfectiva`, o en una partida sin edad mínima, no se hace esta llamada.
+        $blocked = null;
+        if (is_numeric($game['edadMinimaEfectiva'] ?? null) && (int) $game['edadMinimaEfectiva'] > 0) {
+            $check      = $this->api_get("/api/games/{$game_id}/can_pay", $token);
+            $check_code = is_wp_error($check) ? '' : self::error_code($check);
+            if (in_array($check_code, self::AGE_CODES, true)) {
+                $blocked = [
+                    'code'    => $check_code,
+                    'message' => self::api_phrase($check) ?? __('Ahora mismo no puedes inscribirte en esta partida.', 'plairsoft-integration'),
+                ];
+            }
+        }
+
         wp_send_json_success([
             'products'         => $game['products'] ?? [],
             'teams'            => $game['teams'] ?? [],
@@ -277,6 +395,8 @@ class Plairsoft_Booking {
             // La lista de espera, con el puesto del jugador (la ficha con su token lo trae)
             'waitlist'         => plairsoft_waitlist($game),
             'isPhotoPermission' => !empty($field['isPhotoPermission']),
+            // No llega a la edad mínima, o le falta la fecha de nacimiento: `{code, message}` o null
+            'blocked'          => $blocked,
         ]);
     }
 
@@ -301,7 +421,11 @@ class Plairsoft_Booking {
         $discounts = [];
         foreach ((array) ($result['discounts'] ?? []) as $d) {
             if (!is_array($d) || (float) ($d['discount'] ?? 0) <= 0) continue;
-            $discounts[] = ['reason' => sanitize_key((string) ($d['reason'] ?? '')), 'amount' => (float) $d['discount']];
+            $discount = ['reason' => sanitize_key((string) ($d['reason'] ?? '')), 'amount' => (float) $d['discount']];
+            // Una oferta del campo (primera vez, Premium, premio de la tarjeta; backend games.md §19.1) trae
+            // su nombre ya traducido en `motivo`: sin él saldría como «Pago anticipado», que no lo es
+            if ($discount['reason'] === 'oferta') $discount['label'] = plairsoft_offer_label($d);
+            $discounts[] = $discount;
         }
         wp_send_json_success([
             'type'      => $type,
@@ -325,8 +449,9 @@ class Plairsoft_Booking {
 
         if (!empty($result['error'])) {
             $error = self::error_code($result);
-            // full, in_other_game, sign_up_closed y los vetos (banned_from_game / banned_from_field)
-            wp_send_json_error(['message' => self::common_message($error) ?? __('Ahora mismo no puedes inscribirte en esta partida.', 'plairsoft-integration'), 'code' => $error]);
+            // full, in_other_game, sign_up_closed y los vetos (banned_from_game / banned_from_field);
+            // la edad mínima (403 con su frase en `error`) sale con la frase del backend
+            wp_send_json_error(['message' => self::common_message($error) ?? self::api_phrase($result) ?? __('Ahora mismo no puedes inscribirte en esta partida.', 'plairsoft-integration'), 'code' => $error]);
         }
         wp_send_json_success();
     }
@@ -339,8 +464,9 @@ class Plairsoft_Booking {
 
         $game_id  = absint($_POST['game_id'] ?? 0);
         if (!$game_id) wp_send_json_error(['message' => __('ID de partida no válido.', 'plairsoft-integration')]);
-        $password = sanitize_text_field(wp_unslash($_POST['password'] ?? ''));
-        $result = $this->api_get("/api/games/{$game_id}/check_password?password=" . urlencode($password), $token);
+        $password = self::game_password();
+        if ($password === '') wp_send_json_error(['message' => __('Introduce la contraseña.', 'plairsoft-integration')]);
+        $result = $this->api_get("/api/games/{$game_id}/check_password?" . http_build_query(['password' => $password], '', '&', PHP_QUERY_RFC3986), $token);
         if (is_wp_error($result)) wp_send_json_error(['message' => __('No se ha podido conectar con Plairsoft. Inténtalo de nuevo.', 'plairsoft-integration')]);
         self::stop_if_token_rejected($result);
 
@@ -397,13 +523,14 @@ class Plairsoft_Booking {
             // La plaza guardada de la lista de espera se ha gastado entre medias (raro)
             'waitlist_spot_gone' => __('Ya no tienes esta plaza guardada: se acabó el plazo o ha pasado al siguiente de la lista.', 'plairsoft-integration'),
         ];
-        $msg = $error_messages[$error_key] ?? self::common_message($error_key) ?? __('No se pudo completar la reserva. Revisa tus datos e inténtalo de nuevo.', 'plairsoft-integration');
+        $msg = $error_messages[$error_key] ?? self::common_message($error_key) ?? self::api_phrase($data) ?? __('No se pudo completar la reserva. Revisa tus datos e inténtalo de nuevo.', 'plairsoft-integration');
         wp_send_json_error(['message' => $msg, 'code' => $error_key]);
     }
 
     /**
      * Los datos de la inscripción tal y como los manda la reserva (forma de pago, extras, equipo,
-     * rol y seguro), saneados, y la firma del seguro si viene. Los usan la inscripción y la lista
+     * rol, seguro y la contraseña de una partida privada), saneados, y la firma del seguro si viene.
+     * Es una lista fija: nada más de lo que llegue se reenvía. Los usan la inscripción y la lista
      * de espera, que pide lo mismo para que, cuando al jugador le toque, no haya que preguntarle nada.
      *
      * @return array{0: array<string, string>, 1: ?array} cuerpo y fichero de la firma
@@ -416,6 +543,10 @@ class Plairsoft_Booking {
 
         if (!empty($_POST['gameTeam'])) $body['gameTeam'] = sanitize_text_field(wp_unslash($_POST['gameTeam']));
         if (!empty($_POST['gameRole'])) $body['gameRole'] = sanitize_text_field(wp_unslash($_POST['gameRole']));
+
+        // Contraseña de la partida privada, tal cual: solo la manda la reserva de una partida que la tiene
+        $password = self::game_password();
+        if ($password !== '') $body['password'] = $password;
 
         // Insurance fields
         if (!empty($_POST['identifierDocument'])) $body['identifierDocument'] = sanitize_text_field(wp_unslash($_POST['identifierDocument']));
@@ -500,7 +631,7 @@ class Plairsoft_Booking {
             'waitlist_closed'   => __('El campo ha cerrado la lista de espera: no admite a más gente.', 'plairsoft-integration'),
         ];
         wp_send_json_error([
-            'message' => $messages[$error] ?? self::common_message($error) ?? __('No te hemos podido apuntar a la lista de espera. Inténtalo de nuevo.', 'plairsoft-integration'),
+            'message' => $messages[$error] ?? self::common_message($error) ?? self::api_phrase($data) ?? __('No te hemos podido apuntar a la lista de espera. Inténtalo de nuevo.', 'plairsoft-integration'),
             'code'    => $error,
         ]);
     }
@@ -514,7 +645,7 @@ class Plairsoft_Booking {
         $result = $this->api_delete("/api/games/{$game_id}/lista-de-espera", $token);
         self::stop_if_token_rejected($result);
         if (!empty($result['error'])) {
-            wp_send_json_error(['message' => __('No se ha podido salir de la lista de espera. Inténtalo de nuevo.', 'plairsoft-integration')]);
+            wp_send_json_error(['message' => ($result['phrase'] ?? null) ?? __('No se ha podido salir de la lista de espera. Inténtalo de nuevo.', 'plairsoft-integration')]);
         }
         $this->game_changed($game_id);
         wp_send_json_success(['message' => __('Has salido de la lista de espera.', 'plairsoft-integration')]);
@@ -557,12 +688,16 @@ class Plairsoft_Booking {
         self::stop_if_token_rejected($data);
         $error = self::error_code($data);
         if ($error === 'product_sold_out') {
-            $sold_out = [];
-            foreach ((array) ($data['data']['products'] ?? []) as $p) {
-                $id = absint(is_array($p) ? ($p['id'] ?? 0) : 0);
-                if ($id) $sold_out[] = ['id' => $id, 'name' => trim(sanitize_text_field((string) ($p['name'] ?? '')))];
-            }
+            [$sold_out, $short] = self::sold_out_products($data);
             $names = implode(', ', array_filter(array_column($sold_out, 'name')));
+            if ($short !== '') {
+                wp_send_json_error([
+                    'code'     => $error,
+                    'sold_out' => $sold_out,
+                    /* translators: %s: extras con lo que queda de cada uno, p. ej. «Bocadillo (quedan 2), Alquiler de réplica (agotado)» */
+                    'message'  => sprintf(__('No quedan todas las unidades que pedías: %s. ¿Confirmas tu plaza con lo que queda?', 'plairsoft-integration'), $short),
+                ]);
+            }
             wp_send_json_error([
                 'code'     => $error,
                 'sold_out' => $sold_out,
@@ -579,7 +714,7 @@ class Plairsoft_Booking {
             'game_full'          => __('Ya no tienes esta plaza guardada: se acabó el plazo o ha pasado al siguiente de la lista.', 'plairsoft-integration'),
         ];
         wp_send_json_error([
-            'message' => $messages[$error] ?? self::common_message($error) ?? __('No se ha podido confirmar la plaza. Inténtalo de nuevo.', 'plairsoft-integration'),
+            'message' => $messages[$error] ?? self::common_message($error) ?? self::api_phrase($data) ?? __('No se ha podido confirmar la plaza. Inténtalo de nuevo.', 'plairsoft-integration'),
             'code'    => $error,
         ]);
     }
@@ -596,6 +731,18 @@ class Plairsoft_Booking {
         $products = implode(',', array_filter(array_map('absint', explode(',', sanitize_text_field(wp_unslash((string) ($_POST['products'] ?? '')))))));
         $query = [];
         if ($products) $query['products'] = $products;
+        // Con tarjeta, el plugin cobra antes de inscribir: aquí es donde el backend mira la contraseña
+        $password = self::game_password();
+        if ($password !== '') $query['password'] = $password;
+
+        // La casilla del permiso para pagar que el jugador acaba de marcar (un menor de Colombia,
+        // ver stop_if_permission_needed()): viaja con la versión del texto que ha leído. El backend
+        // la lee de la URL (`declaraciones[0][tipo]=…&declaraciones[0][version]=…`); si el texto ha
+        // cambiado entre medias, vuelve a contestar 403 con el nuevo.
+        $permission = sanitize_text_field(wp_unslash((string) ($_POST['permiso_version'] ?? '')));
+        if (preg_match(self::PERMISSION_VERSION, $permission)) {
+            $query['declaraciones'] = [['tipo' => 'permiso_para_pagar', 'version' => $permission]];
+        }
 
         // Stripe vuelve a esta misma página (el backend acepta el dominio porque es el de la
         // callback del cliente OAuth). Solo una URL de esta web y sin query: la añade el backend.
@@ -617,6 +764,7 @@ class Plairsoft_Booking {
         if (!is_wp_error($result)) self::stop_if_token_rejected($result);
         $error = is_wp_error($result) ? '' : self::error_code($result);
         if (!is_wp_error($result)) self::stop_if_sold_out($result, $error);
+        if (!is_wp_error($result)) self::stop_if_permission_needed($result, $error);
         $messages = [
             'owner_not_onboarded'    => __('Este campo todavía no puede cobrar online. Elige otro método de pago o pregunta al campo.', 'plairsoft-integration'),
             'payment_session_failed' => __('No se ha podido abrir el pago online. Inténtalo de nuevo dentro de un rato.', 'plairsoft-integration'),
@@ -629,7 +777,8 @@ class Plairsoft_Booking {
         ];
         $msg = is_wp_error($result)
             ? __('No se ha podido conectar con Plairsoft para abrir el pago.', 'plairsoft-integration')
-            : ($messages[$error] ?? self::common_message($error) ?? __('No se ha podido abrir el pago online.', 'plairsoft-integration'));
+            // La edad mínima y `pago_de_menor_no_disponible` (403) salen con la frase del backend
+            : ($messages[$error] ?? self::common_message($error) ?? self::api_phrase($result) ?? __('No se ha podido abrir el pago online.', 'plairsoft-integration'));
         wp_send_json_error(['message' => $msg, 'code' => $error]);
     }
 
@@ -667,7 +816,7 @@ class Plairsoft_Booking {
                 'leave_closed'  => __('Ya no se puede abandonar esta partida.', 'plairsoft-integration'),
                 'refund_failed' => __('No se ha podido hacer el reembolso, así que sigues inscrito. Inténtalo más tarde o contacta con el campo.', 'plairsoft-integration'),
             ];
-            wp_send_json_error(['message' => $messages[$code] ?? __('No se pudo abandonar la partida. Inténtalo de nuevo o contacta con el campo.', 'plairsoft-integration'), 'code' => $code]);
+            wp_send_json_error(['message' => $messages[$code] ?? ($result['phrase'] ?? null) ?? __('No se pudo abandonar la partida. Inténtalo de nuevo o contacta con el campo.', 'plairsoft-integration'), 'code' => $code]);
         }
         $this->game_changed($game_id);
         wp_send_json_success(['message' => __('Has abandonado la partida.', 'plairsoft-integration')]);

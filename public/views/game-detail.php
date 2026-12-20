@@ -153,8 +153,38 @@ $maps_url = ($lat && $lng)
 
 // Menores: lo que dice el campo (como la app)
 $minors = [];
+$minors_label = __('Menores', 'plairsoft-integration');
 $minors_src = array_key_exists('allowMinors', $gf) ? $gf : $ff;
-if (array_key_exists('allowMinors', $minors_src) && $minors_src['allowMinors'] !== null) {
+
+// Edad mínima para jugar (backend nov-2026): `edadMinimaEfectiva` es la que vale para esta partida,
+// ya resuelta (la suya o la del campo; null = sin edad mínima). Con 18, «Solo mayores de edad»; por
+// debajo, «Desde 16 años» y los requisitos de los menores; y sin edad en una partida de un campo que
+// sí la tiene (una excepción del campo), «Todas las edades». Si la API no manda la clave (la de
+// antes), o no hay edad ni en la partida ni en el campo, se dice lo de siempre con `allowMinors`.
+$age_line = null;
+$min_age  = 0;
+if (array_key_exists('edadMinimaEfectiva', $game)) {
+    $min_age   = is_numeric($game['edadMinimaEfectiva']) ? max(0, (int) $game['edadMinimaEfectiva']) : 0;
+    $field_age = $gf['edadMinima'] ?? ($ff['edadMinima'] ?? null);
+    if ($min_age >= 18) {
+        $age_line = __('Solo mayores de edad', 'plairsoft-integration');
+    } elseif ($min_age > 0) {
+        /* translators: %d: edad mínima para jugar la partida (16) */
+        $age_line = sprintf(__('Desde %d años', 'plairsoft-integration'), $min_age);
+    } elseif (is_numeric($field_age) && (int) $field_age > 0) {
+        $age_line = __('Todas las edades', 'plairsoft-integration');
+    }
+}
+
+if ($age_line !== null) {
+    $minors_label = __('Edad', 'plairsoft-integration');
+    $minors[] = $age_line;
+    if ($min_age < 18) {
+        if (!empty($minors_src['minorRequiresAdult'])) $minors[] = __('Los menores tienen que ir acompañados de un adulto.', 'plairsoft-integration');
+        if (!empty($minors_src['minorRequiresWrittenAuth'])) $minors[] = __('Los menores necesitan autorización escrita de su tutor.', 'plairsoft-integration');
+        if (!empty($minors_src['manageMinorAuthorizations'])) $minors[] = __('El campo gestiona las autorizaciones de los menores.', 'plairsoft-integration');
+    }
+} elseif (array_key_exists('allowMinors', $minors_src) && $minors_src['allowMinors'] !== null) {
     if (!$minors_src['allowMinors']) {
         $minors[] = __('El campo no admite menores.', 'plairsoft-integration');
     } else {
@@ -239,9 +269,17 @@ foreach ((array) ($my_spot['productIds'] ?? []) as $pid) {
     foreach ((array) ($game['products'] ?? []) as $prod) {
         $fp = is_array($prod) ? ($prod['fieldProduct'] ?? $prod) : null;
         if (is_array($fp) && (int) ($fp['id'] ?? 0) === (int) $pid) {
-            $spot_extras[] = ['name' => (string) ($fp['name'] ?? ''), 'price' => (float) ($fp['price'] ?? 0)];
+            // Desde dic-2026 un extra puede ir varias veces (`productIds: [12, 12]` son dos unidades):
+            // una línea por extra, con «2 ×» y el precio de todas
+            if (isset($spot_extras[(int) $pid])) {
+                $spot_extras[(int) $pid]['units']++;
+                $spot_extras[(int) $pid]['price'] += (float) ($fp['price'] ?? 0);
+            } else {
+                $spot_extras[(int) $pid] = ['name' => (string) ($fp['name'] ?? ''), 'price' => (float) ($fp['price'] ?? 0), 'units' => 1];
+            }
             $spot_extra_prices[(int) $pid] = (float) ($fp['price'] ?? 0);
             $extras_total += (float) ($fp['price'] ?? 0);
+            break;
         }
     }
 }
@@ -770,7 +808,7 @@ $game_id_int = (int) $game['id'];
                 <!-- Menores -->
                 <?php if ($minors): ?>
                     <div class="plairsoft-game-detail__minors">
-                        <span class="plairsoft-game-detail__label"><?php esc_html_e('Menores', 'plairsoft-integration'); ?></span>
+                        <span class="plairsoft-game-detail__label"><?php echo esc_html($minors_label); ?></span>
                         <?php foreach ($minors as $line): ?>
                             <span class="plairsoft-game-detail__minors-line"><?php echo esc_html($line); ?></span>
                         <?php endforeach; ?>
@@ -852,11 +890,12 @@ $game_id_int = (int) $game['id'];
                                     <?php foreach ((array) ($spot_price['discounts'] ?? []) as $d):
                                         if (!is_array($d) || (float) ($d['discount'] ?? 0) <= 0) continue;
                                         $d_label = ($d['reason'] ?? '') === 'partner' ? __('Socio del campo', 'plairsoft-integration') : __('Pago anticipado', 'plairsoft-integration');
+                                        if (($d['reason'] ?? '') === 'oferta') $d_label = plairsoft_offer_label($d);
                                     ?>
                                         <li class="plairsoft-waitlist__discount"><span><?php echo esc_html($d_label); ?></span><span>-<?php echo esc_html(plairsoft_money((float) $d['discount'], $currency)); ?></span></li>
                                     <?php endforeach; ?>
                                     <?php foreach ($spot_extras as $extra): ?>
-                                        <li><span><?php echo esc_html($extra['name']); ?></span><span>+<?php echo esc_html(plairsoft_money($extra['price'], $currency)); ?></span></li>
+                                        <li><span><?php echo esc_html(($extra['units'] > 1 ? $extra['units'] . ' × ' : '') . $extra['name']); ?></span><span>+<?php echo esc_html(plairsoft_money($extra['price'], $currency)); ?></span></li>
                                     <?php endforeach; ?>
                                     <li class="plairsoft-waitlist__total"><span><?php echo esc_html($spot_to_pay ? __('Total', 'plairsoft-integration') : __('Total en el campo', 'plairsoft-integration')); ?></span><span><?php echo esc_html($spot_total > 0 ? plairsoft_money($spot_total, $currency) : __('Gratis', 'plairsoft-integration')); ?></span></li>
                                 </ul>
@@ -910,7 +949,7 @@ $game_id_int = (int) $game['id'];
                                 <ul class="plairsoft-waitlist__breakdown">
                                     <li><span><?php esc_html_e('Forma de pago', 'plairsoft-integration'); ?></span><span><?php echo esc_html(plairsoft_payment_label((int) ($my_spot['formaDePago']['type'] ?? -1))); ?></span></li>
                                     <?php foreach ($spot_extras as $extra): ?>
-                                        <li><span><?php echo esc_html($extra['name']); ?></span><span>+<?php echo esc_html(plairsoft_money($extra['price'], $currency)); ?></span></li>
+                                        <li><span><?php echo esc_html(($extra['units'] > 1 ? $extra['units'] . ' × ' : '') . $extra['name']); ?></span><span>+<?php echo esc_html(plairsoft_money($extra['price'], $currency)); ?></span></li>
                                     <?php endforeach; ?>
                                     <?php if ($spot_team): ?><li><span><?php esc_html_e('Equipo', 'plairsoft-integration'); ?></span><span><?php echo esc_html($spot_team); ?></span></li><?php endif; ?>
                                     <?php if ($spot_role): ?><li><span><?php esc_html_e('Rol', 'plairsoft-integration'); ?></span><span><?php echo esc_html($spot_role); ?></span></li><?php endif; ?>

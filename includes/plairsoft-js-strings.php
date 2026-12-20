@@ -36,10 +36,19 @@ function plairsoft_js_strings_public(): array {
         'Verificar y continuar' => __('Verificar y continuar', 'plairsoft-integration'),
         'Introduce la contraseña.' => __('Introduce la contraseña.', 'plairsoft-integration'),
         'Verificando...' => __('Verificando...', 'plairsoft-integration'),
+        'La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.' => __('La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.', 'plairsoft-integration'),
         'Extras opcionales' => __('Extras opcionales', 'plairsoft-integration'),
         'Añade extras a tu reserva.' => __('Añade extras a tu reserva.', 'plairsoft-integration'),
         'No quedan unidades para esta partida' => __('No quedan unidades para esta partida', 'plairsoft-integration'),
         'Agotado' => __('Agotado', 'plairsoft-integration'),
+        // 1.9.0: varias unidades de un extra y sus avisos
+        /* translators: %s: nombre del extra */
+        'Unidades de %s' => __('Unidades de %s', 'plairsoft-integration'),
+        'Quitar una unidad' => __('Quitar una unidad', 'plairsoft-integration'),
+        'Añadir una unidad' => __('Añadir una unidad', 'plairsoft-integration'),
+        'Léelo antes de añadir este extra a tu reserva.' => __('Léelo antes de añadir este extra a tu reserva.', 'plairsoft-integration'),
+        'Cancelar' => __('Cancelar', 'plairsoft-integration'),
+        'Entendido, añadir' => __('Entendido, añadir', 'plairsoft-integration'),
         'Atrás' => __('Atrás', 'plairsoft-integration'),
         'Continuar' => __('Continuar', 'plairsoft-integration'),
         'Se ha agotado uno de los extras elegidos.' => __('Se ha agotado uno de los extras elegidos.', 'plairsoft-integration'),
@@ -124,6 +133,7 @@ function plairsoft_js_strings_public(): array {
         // 1.6.0: precio por forma de pago y lista de espera
         'Socio del campo' => __('Socio del campo', 'plairsoft-integration'),
         'Pago anticipado' => __('Pago anticipado', 'plairsoft-integration'),
+        'Oferta' => __('Oferta', 'plairsoft-integration'),
         'Lista de espera' => __('Lista de espera', 'plairsoft-integration'),
         'Ya estás inscrito en esta partida.' => __('Ya estás inscrito en esta partida.', 'plairsoft-integration'),
         'Esta partida no tiene lista de espera.' => __('Esta partida no tiene lista de espera.', 'plairsoft-integration'),
@@ -196,6 +206,10 @@ function plairsoft_js_strings_public(): array {
         /* translators: %d: minutos que quedan */
         'Quedan %d min' => __('Quedan %d min', 'plairsoft-integration'),
         'Queda menos de un minuto' => __('Queda menos de un minuto', 'plairsoft-integration'),
+        // La casilla del permiso para pagar (un menor de un país que lo pide)
+        'Antes de pagar' => __('Antes de pagar', 'plairsoft-integration'),
+        'Marca esta casilla para pagar.' => __('Marca esta casilla para pagar.', 'plairsoft-integration'),
+        'Ir al pago' => __('Ir al pago', 'plairsoft-integration'),
     ]);
 }
 

@@ -93,7 +93,8 @@
     counter-reset: none;
 }
 .plairsoft-booking-step {
-    flex: 1;
+    /* Cada paso, lo que mide su nombre más su parte del hueco que sobre: en cuartos iguales, «Cómo funciona» y «Pagamento» no cabían en el suyo */
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -110,8 +111,17 @@
     margin-right: 2px;
 }
 .plairsoft-booking-step__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.plairsoft-booking-step--active { color: var(--ps-texto); font-weight: 500; }
+/* El paso en el que se está no se recorta nunca: si algún día no cabe todo, encogen los demás */
+.plairsoft-booking-step--active { flex: 1 0 auto; color: var(--ps-texto); font-weight: 500; }
 .plairsoft-booking-step--completed { color: var(--ps-texto-2); }
+/* Con cinco pasos o más (la lista de espera de una partida privada con extras y seguro) no caben los nombres ni en escritorio
+   («Cóm…», «Acc…», «Seg…»): como en móvil, solo el nombre del paso en el que se está y los demás con su número */
+.plairsoft-booking-step:first-child:nth-last-child(n+5):not(.plairsoft-booking-step--active) .plairsoft-booking-step__label,
+.plairsoft-booking-step:first-child:nth-last-child(n+5) ~ .plairsoft-booking-step:not(.plairsoft-booking-step--active) .plairsoft-booking-step__label { display: none; }
+.plairsoft-booking-step:first-child:nth-last-child(n+5):not(.plairsoft-booking-step--active),
+.plairsoft-booking-step:first-child:nth-last-child(n+5) ~ .plairsoft-booking-step:not(.plairsoft-booking-step--active) { flex: 0 0 auto; }
+.plairsoft-booking-step:first-child:nth-last-child(n+5).plairsoft-booking-step--active,
+.plairsoft-booking-step:first-child:nth-last-child(n+5) ~ .plairsoft-booking-step--active { flex: 1 1 auto; }
 .plairsoft-booking-step__num {
     width: 24px;
     height: 24px;
@@ -278,6 +288,40 @@
     white-space: nowrap;
 }
 .plairsoft-booking-product__soldout-detail { display: block; font-size: 13px; color: var(--ps-texto-2); }
+/* Lo que el campo cuenta del extra, debajo del nombre */
+.plairsoft-booking-product__desc { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ps-texto-2); overflow-wrap: anywhere; }
+/* Extra que admite varias por jugador: «− n +» en vez de la casilla. No es una label: solo suman los botones */
+.plairsoft-booking-product--qty { flex-wrap: wrap; cursor: default; }
+.plairsoft-booking-product--qty > div:first-child { flex: 1 1 140px; }
+.plairsoft-booking-qty { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; flex-shrink: 0; }
+.plairsoft-booking-modal .plairsoft-booking-qty__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ps-control-m);
+    height: var(--ps-control-m);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--ps-linea-fuerte);
+    border-radius: var(--ps-r-md);
+    background: var(--ps-sup);
+    color: var(--ps-texto);
+    font-family: var(--plairsoft-font-body);
+    font-size: 18px;
+    line-height: 1;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--ps-rapido) var(--ps-curva), border-color var(--ps-rapido) var(--ps-curva);
+}
+.plairsoft-booking-modal .plairsoft-booking-qty__btn:hover:not(:disabled) { border-color: var(--plairsoft-primary); background: var(--ps-fondo); }
+.plairsoft-booking-modal .plairsoft-booking-qty__btn:disabled { opacity: .45; cursor: not-allowed; }
+.plairsoft-booking-qty__n { min-width: 28px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Los avisos de un extra, antes de añadirlo: enteros y con sus saltos de línea */
+.plairsoft-booking-notice { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--ps-linea); border-left: 3px solid var(--ps-aviso); border-radius: var(--ps-r-md); background: var(--ps-aviso-tinte); }
+.plairsoft-booking-notice:last-child { margin-bottom: 0; }
+.plairsoft-booking-modal .plairsoft-booking-notice h4 { font-size: 15px; font-weight: 600; margin: 0 0 4px !important; }
+.plairsoft-booking-modal .plairsoft-booking-notice p { margin: 0 !important; font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .plairsoft-booking-alert {
     margin: 0 0 12px;
     padding: 10px 12px;
@@ -313,6 +357,9 @@
 .plairsoft-booking-form input:focus { border-color: var(--plairsoft-primary); outline: none; box-shadow: inset 0 0 0 1px var(--plairsoft-primary); }
 .plairsoft-booking-form .plairsoft-booking-checkbox { flex-direction: row; align-items: center; gap: 10px; font-weight: 400; min-height: 44px; }
 .plairsoft-booking-checkbox input { width: 18px; height: 18px; accent-color: var(--ps-caqui-texto); }
+/* La casilla del permiso para pagar (un menor de un país que lo pide), fuera de un formulario */
+.pb-permission__check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 12px; border: 1px solid var(--ps-linea-fuerte); border-radius: var(--ps-r-md); background: var(--ps-sup); font-size: 15px; line-height: 1.4; color: var(--ps-texto); cursor: pointer; }
+.pb-permission__check input { flex: none; margin: 1px 0 0; }
 
 /* Firma */
 .plairsoft-booking-signature { border: 1px solid var(--ps-linea-fuerte); border-radius: var(--ps-r-md); overflow: hidden; background: var(--ps-sup); }

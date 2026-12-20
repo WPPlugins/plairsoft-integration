@@ -2,9 +2,9 @@
 Contributors: plairsoft
 Tags: airsoft, calendar, events, booking, sports
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.8.1
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,7 +51,7 @@ This plugin is a client for the Plairsoft platform. It does not work without it.
 * **What is sent and when:**
   * When a visitor opens the calendar or a game page, your site sends the field's API key and the requested game or field ID. Responses are cached.
   * When a player logs in, the browser goes to Plairsoft's login page, and your site exchanges the login code for a token.
-  * When a player signs up, or joins the waiting list of a full game, your site sends, with that player's token, the chosen payment type, team, role and extras. If the field requires insurance, it also sends their ID document number, address, birth date and signature.
+  * When a player signs up, or joins the waiting list of a full game, your site sends, with that player's token, the chosen payment type, team, role and extras, and the game's password if it is a private game (also when starting a card payment). If the field requires insurance, it also sends their ID document number, address, birth date and signature.
   * When a logged-in player opens a game page or their games menu, your site asks Plairsoft, with that player's token, whether they are signed up and their place in the game's waiting list, and the price of their held spot if they have one. These answers are not cached.
   * When a player logs in to sign up for a game of a field that requires insurance, your site asks Plairsoft for permission to read their ID document number, address and birth date, to fill in the insurance form. The player sees this on Plairsoft's consent screen. Other logins only get the player's name, username, email and avatar.
   * The administrator's "Check login" button and Site Health test send the site's client ID and callback URL.
@@ -117,6 +117,17 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 6. Settings screen (Plairsoft → Configuración).
 
 == Changelog ==
+
+= 1.9.0 =
+* Extras the field allows more than one of per player get a quantity selector in the booking (up to the units left in the game), and the ticket shows the units of each extra ("2 × Sandwich").
+* Extras can show a short description from the field under their name.
+* Extras with notices from the field (for example, a rental that is charged even if not used) show them before the extra is added: it only enters the booking once the player accepts them.
+* If there are fewer units left than the player asked for, the booking says how many remain and lowers the quantity instead of removing the extra. The same applies to the saved spot of the waiting list.
+* A discount from one of the field's offers (first time at the field, Premium, loyalty card reward) is shown with its own name instead of "Pago anticipado".
+* Private games: the password the player typed is now sent to Plairsoft when signing up, joining the waiting list and starting a card payment, so Plairsoft checks it there too. If the organiser changes it while a player is booking, the booking asks for it again: nothing is charged and the player is not signed up.
+* Fixed: a correct password with spaces at the start or end, or with some symbols, could be rejected.
+* Minimum age to play: the game page shows it, the booking explains why a player cannot sign up, and a card payment asks for the permission checkbox when Plairsoft requires it.
+* Nothing changes for games whose extras do not use these options.
 
 = 1.8.1 =
 * Maintenance release: the package no longer includes the internal development notes (CHANGELOG.md). The changes of each version are listed here. No functional changes.
@@ -214,6 +225,9 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 * Settings, caching, Site Health checks and many security fixes.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Several units of an extra per player, and the description and notices of each extra in the booking. Private games: the password is sent when signing up and paying; Plairsoft will soon require it.
 
 = 1.8.1 =
 Maintenance release. No functional changes.

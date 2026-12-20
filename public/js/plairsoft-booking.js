@@ -5,13 +5,21 @@
 
     var modal, currentStep = 0;
     var gameId, bookingData = null;
+    // Los extras elegidos: el id del producto del campo, repetido una vez por unidad ([12, 12, 15])
     var selectedProducts = [];
+    // Extras cuyos avisos ya se han aceptado en esta reserva (id del producto del campo → true)
+    var acceptedNotices = {};
     var selectedPaymentType = null;
     var selectedTeam = null;
     var selectedRole = null;
     var insuranceData = {};
     var signaturePad = null;
     var passwordVerified = false;
+    // Contraseña de la partida privada que check_password ha dado por buena, tal cual la escribió
+    // (sin trim: la API la compara exacta). Solo en memoria: no va al HTML ni al sessionStorage.
+    var gamePassword = '';
+    // Por qué se ha vuelto al paso de la contraseña (la API la ha rechazado al apuntarse o al pagar)
+    var passwordError = '';
     // 'reserva' (inscribirse) o 'lista' (apuntarse a la lista de espera de una partida llena)
     var mode = 'reserva';
     // Precio de la entrada con cada forma de pago (`get_price` del backend), por su tipo
@@ -55,7 +63,9 @@
     // El precio de la entrada lo pone el backend según la forma de pago (`get_price`): la oferta
     // anticipada solo cuenta pagando online y con antelación, y el descuento de socio solo para
     // quien lo es. Hasta elegir forma de pago, el precio de la partida, sin rebajar.
-    function discountLabel(reason) {
+    // Una oferta del campo (primera vez, Premium, premio de la tarjeta) llega con su nombre (`label`).
+    function discountLabel(reason, label) {
+        if (reason === 'oferta') return label || tr('Oferta');
         return reason === 'partner' ? tr('Socio del campo') : tr('Pago anticipado');
     }
 
@@ -97,7 +107,7 @@
         var html = '<div class="plairsoft-booking-price">';
         html += '<div class="plairsoft-booking-price__row"><span>' + t('Entrada') + '</span><span>' + money(p.base) + '</span></div>';
         p.discounts.forEach(function (d) {
-            html += '<div class="plairsoft-booking-price__row plairsoft-booking-price__row--discount"><span>' + esc(discountLabel(d.reason)) + '</span><span>-' + money(d.amount) + '</span></div>';
+            html += '<div class="plairsoft-booking-price__row plairsoft-booking-price__row--discount"><span>' + esc(discountLabel(d.reason, d.label)) + '</span><span>-' + money(d.amount) + '</span></div>';
         });
         if (p.extras > 0) {
             html += '<div class="plairsoft-booking-price__row"><span>' + t('Extras') + '</span><span>+' + money(p.extras) + '</span></div>';
@@ -113,12 +123,15 @@
         mode = flowMode;
         currentStep = 0;
         selectedProducts = [];
+        acceptedNotices = {};
         selectedPaymentType = null;
         selectedTeam = null;
         selectedRole = null;
         insuranceData = {};
         signaturePad = null; // la firma de una reserva anterior en la misma página no vale para esta
         passwordVerified = false;
+        gamePassword = '';
+        passwordError = '';
         soldOutMsg = '';
         prices = {};
         showModal();
@@ -155,6 +168,9 @@
             // canJoin validation
             if (!bookingData.isUpcoming) { showError(tr('Esta partida ya ha comenzado o ha pasado.')); return; }
             if (bookingData.joined) { showError(tr('Ya estás inscrito en esta partida.')); return; }
+            // No llega a la edad mínima de la partida, o le falta la fecha de nacimiento: se dice
+            // ya (con la frase del backend), antes de pedirle extras, seguro y forma de pago
+            if (bookingData.blocked && bookingData.blocked.message) { showError(bookingData.blocked.message); return; }
             if (mode === 'lista') {
                 if (!wl) { showError(tr('Esta partida no tiene lista de espera.')); return; }
                 if (wl.mine) { showError(tr('Ya estás en la lista de espera de esta partida.')); return; }
@@ -355,7 +371,7 @@
         html += '<div class="plairsoft-booking-form">';
         html += '<label>' + t('Contraseña') + '<input type="password" id="pb-pw" placeholder="' + t('Introduce la contraseña') + '" /></label>';
         html += '</div>';
-        html += '<div id="pb-pw-status" class="pb-status" role="alert"></div>';
+        html += '<div id="pb-pw-status" class="pb-status" role="alert">' + (passwordError ? '<span class="pb-error-text">' + esc(passwordError) + '</span>' : '') + '</div>';
         el('pb-body').innerHTML = html;
         renderFooter(null, t('Verificar y continuar'), 'plairsoftVerifyPassword()');
     }
@@ -369,6 +385,8 @@
         ajax('check_password', { password: pw }, function (res) {
             if (res.success) {
                 passwordVerified = true;
+                gamePassword = pw;
+                passwordError = '';
                 plairsoftBookingNext();
             } else {
                 status.innerHTML = '<span class="pb-error-text">' + esc(res.data.message) + '</span>';
@@ -376,6 +394,29 @@
             }
         });
     };
+
+    /**
+     * La API ha rechazado la contraseña al apuntarse o al pagar (`game_password_invalid`: la
+     * organización la ha cambiado después de escribirla; `game_password_required`: no se ha
+     * mandado). No se ha inscrito ni cobrado nada: se vuelve al paso de la contraseña con el
+     * motivo para que la escriba otra vez. Si la reserva no tenía ese paso, se añade.
+     */
+    function backToPassword(d) {
+        var code = d && d.code;
+        if (code !== 'game_password_invalid' && code !== 'game_password_required') return false;
+        passwordVerified = false;
+        gamePassword = '';
+        passwordError = d.message || tr('La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.');
+        if (bookingData) bookingData.hasPassword = true;
+        var idx = STEPS.indexOf('password');
+        if (idx === -1) {
+            idx = STEPS[0] === 'howto' ? 1 : 0;
+            STEPS.splice(idx, 0, 'password');
+        }
+        currentStep = idx;
+        renderCurrentStep();
+        return true;
+    }
 
     // ── Step: Extras ─────────────────────────────
     // Desde oct-2026 el backend impone las unidades de cada extra (games.md §11.25): el detalle
@@ -389,6 +430,119 @@
         return p.fieldProduct && typeof p.remaining === 'number' ? p.remaining : null;
     }
 
+    // Desde dic-2026 (games.md §11.33 y §11.34) cada extra del campo puede traer tres claves más en
+    // `fieldProduct`: `multiplePerPlayer` (se puede pedir más de uno por jugador), `description` (una
+    // línea que lo explica) y `notices` (hasta 3 avisos que el jugador acepta al añadirlo). Sin ellas
+    // —un backend anterior— todo sigue como antes: una casilla por extra, 0 o 1.
+    //
+    // Las unidades viajan repitiendo el id (`productIds: [12, 12, 15]`, `products=12,12,15`), así que la
+    // selección es esa misma lista y nada la deduplica por el camino. Las cuentas son funciones sin
+    // estado, a la vista en `window.plairsoftExtras` para poder probarlas.
+    var MAX_UNITS = 99; // lo más que el backend registra y cobra de un extra (ExistenciasDeExtras::MAXIMO_POR_EXTRA)
+
+    /** Un entero no negativo, o null si no es un número de verdad. */
+    function wholeOrNull(n) {
+        return typeof n === 'number' && isFinite(n) ? Math.max(0, Math.floor(n)) : null;
+    }
+    /** Si el extra se puede pedir más de una vez por jugador. Ausente o null (backend anterior): no. */
+    function allowsMany(fp) { return !!fp && fp.multiplePerPlayer === true; }
+    /** Hasta cuántas unidades se pueden elegir: una si no admite varias; si las admite, las que quedan y nunca más de 99. */
+    function maxUnits(fp, left) {
+        left = wholeOrNull(left);
+        if (!allowsMany(fp)) return left === null ? 1 : Math.min(1, left);
+        return Math.min(left === null ? MAX_UNITS : left, MAX_UNITS);
+    }
+    /** Cuántas unidades de un extra hay en una lista de ids: cada aparición es una. */
+    function unitsOf(ids, id) {
+        var n = 0;
+        (ids || []).forEach(function (other) { if (other === id) n++; });
+        return n;
+    }
+    /** La lista con `units` unidades del extra `id` (0 lo quita); los demás, como estaban. */
+    function withUnits(ids, id, units) {
+        var out = (ids || []).filter(function (other) { return other !== id; });
+        for (var i = 0, n = wholeOrNull(units) || 0; i < n; i++) out.push(id);
+        return out;
+    }
+    /** Deja cada extra en su tope como mucho (`capOf(id)`: undefined para no tocarlo; 0 lo quita entero). */
+    function trimToCaps(ids, capOf) {
+        var seen = {};
+        return (ids || []).filter(function (id) {
+            var cap = capOf(id);
+            seen[id] = (seen[id] || 0) + 1;
+            return cap === undefined || cap === null || seen[id] <= cap;
+        });
+    }
+    /** Los extras elegidos, cada uno una vez y con sus unidades, en el orden en que los ofrece la partida. */
+    function chosenExtras(products, ids) {
+        var seen = {}, out = [];
+        (products || []).forEach(function (p) {
+            var fp = (p && p.fieldProduct) || p;
+            if (!fp || seen[fp.id]) return;
+            var units = unitsOf(ids, fp.id);
+            if (!units) return;
+            seen[fp.id] = true;
+            out.push({ fp: fp, units: units });
+        });
+        return out;
+    }
+    /** La descripción del extra, o '' si no tiene (o el backend no la manda). */
+    function extraDescription(fp) {
+        return fp && typeof fp.description === 'string' ? fp.description.trim() : '';
+    }
+    /** Los avisos del extra que dicen algo, en su orden. Sin ellos (backend anterior), ninguno. */
+    function extraNotices(fp) {
+        var list = fp && Array.isArray(fp.notices) ? fp.notices : [];
+        return list.filter(function (n) {
+            return n && typeof n === 'object' && ((typeof n.title === 'string' && n.title.trim()) || (typeof n.text === 'string' && n.text.trim()));
+        });
+    }
+    /**
+     * Si pasar de `before` a `after` unidades enseña antes los avisos: solo al poner la primera, si el
+     * extra tiene avisos y no se han aceptado ya en esta reserva. Subir de 1 a 2, bajar o quitarlo, nunca.
+     */
+    function asksNotices(fp, before, after, accepted) {
+        return before === 0 && after > 0 && extraNotices(fp).length > 0 && !(accepted && accepted[fp.id]);
+    }
+    /**
+     * La selección después de un 409 `product_sold_out`: cada extra de `soldOut` (`[{id, remaining}]`)
+     * baja a las que quedan, y sale entero si no queda ninguna o el backend no dice cuántas (uno
+     * anterior a dic-2026: agotado, como antes).
+     */
+    function afterSoldOut(ids, soldOut) {
+        var left = {};
+        (soldOut || []).forEach(function (s) {
+            var id = parseInt(s && s.id, 10);
+            if (id) left[id] = wholeOrNull(s.remaining) || 0;
+        });
+        return trimToCaps(ids, function (id) { return left.hasOwnProperty(id) ? left[id] : undefined; });
+    }
+    /** Lo que baja el total al pasar de `ids` a `rest` (unidades quitadas por el precio de cada extra). */
+    function priceOfRemoved(ids, rest, priceOf) {
+        var less = 0, done = {};
+        (ids || []).forEach(function (id) {
+            if (done[id]) return;
+            done[id] = true;
+            less += (unitsOf(ids, id) - unitsOf(rest, id)) * (parseFloat(priceOf[id]) || 0);
+        });
+        return less;
+    }
+    window.plairsoftExtras = {
+        MAX_UNITS: MAX_UNITS, allowsMany: allowsMany, maxUnits: maxUnits, unitsOf: unitsOf, withUnits: withUnits,
+        trimToCaps: trimToCaps, chosenExtras: chosenExtras, extraDescription: extraDescription, extraNotices: extraNotices,
+        asksNotices: asksNotices, afterSoldOut: afterSoldOut, priceOfRemoved: priceOfRemoved
+    };
+
+    /** El extra de la partida con ese id de producto del campo (`{p, fp}`), o null. */
+    function findExtra(id) {
+        var found = null;
+        ((bookingData && bookingData.products) || []).forEach(function (p) {
+            var fp = p.fieldProduct || p;
+            if (!found && fp && fp.id === id) found = { p: p, fp: fp };
+        });
+        return found;
+    }
+
     function renderExtras() {
         var products = bookingData.products || [];
         var html = '<h4 class="pb-h">' + t('Extras opcionales') + '</h4>';
@@ -399,8 +553,16 @@
             var checked = selectedProducts.indexOf(fp.id) !== -1;
             var left = remainingOf(p);
             var soldOut = left !== null && left <= 0 && !checked;
-            html += '<label class="plairsoft-booking-product ' + (checked ? 'plairsoft-booking-product--selected' : '') + (soldOut ? ' plairsoft-booking-product--soldout' : '') + '">';
-            html += '<input type="checkbox" value="' + (parseInt(fp.id, 10) || 0) + '" ' + (checked ? 'checked' : '') + (soldOut ? ' disabled' : '') + ' onchange="plairsoftToggleProduct(this,' + (parseInt(fp.id, 10) || 0) + ')" />';
+            // Con «más de uno por jugador», un «− n +» en vez de la casilla (y no es una label: tocar el nombre no suma)
+            var many = allowsMany(fp) && !soldOut;
+            var pid = parseInt(fp.id, 10) || 0;
+            var units = unitsOf(selectedProducts, fp.id);
+            if (many) {
+                html += '<div class="plairsoft-booking-product plairsoft-booking-product--qty' + (checked ? ' plairsoft-booking-product--selected' : '') + '">';
+            } else {
+                html += '<label class="plairsoft-booking-product ' + (checked ? 'plairsoft-booking-product--selected' : '') + (soldOut ? ' plairsoft-booking-product--soldout' : '') + '">';
+                html += '<input type="checkbox" value="' + pid + '" ' + (checked ? 'checked' : '') + (soldOut ? ' disabled' : '') + ' onchange="plairsoftToggleProduct(this,' + pid + ')" />';
+            }
             html += '<div><strong>' + esc(fp.name) + '</strong>';
             var agotado = left !== null && left <= 0;
             if (agotado) {
@@ -414,10 +576,21 @@
                 var qty = p.fieldProduct ? p.quantity : fp.quantity;
                 if (qty !== undefined && qty > 0) html += '<span class="plairsoft-booking-product__left"> · ' + tn('%d disponible', '%d disponibles', parseInt(qty, 10) || 0) + '</span>';
             }
+            var desc = extraDescription(fp);
+            if (desc) html += '<span class="plairsoft-booking-product__desc">' + esc(desc) + '</span>';
             html += '</div>' + (agotado
                 ? '<span class="plairsoft-booking-product__soldout">' + t('Agotado') + '</span>'
                 : '<span class="plairsoft-booking-product__price">' + money((fp.price || 0)) + '</span>');
-            html += '</label>';
+            if (many) {
+                var cap = maxUnits(fp, left);
+                html += '<div class="plairsoft-booking-qty" role="group" aria-label="' + t('Unidades de %s', fp.name) + '">';
+                html += '<button type="button" class="plairsoft-booking-qty__btn" data-pb-qty="' + pid + ':-" aria-label="' + t('Quitar una unidad') + '"' + (units <= 0 ? ' disabled' : '') + ' onclick="plairsoftSetProductUnits(' + pid + ',' + (units - 1) + ',this)">' + (icon('minus', 18) || '&minus;') + '</button>';
+                html += '<span class="plairsoft-booking-qty__n" aria-live="polite">' + units + '</span>';
+                html += '<button type="button" class="plairsoft-booking-qty__btn" data-pb-qty="' + pid + ':+" aria-label="' + t('Añadir una unidad') + '"' + (units >= cap ? ' disabled' : '') + ' onclick="plairsoftSetProductUnits(' + pid + ',' + (units + 1) + ',this)">' + (icon('plus', 18) || '+') + '</button>';
+                html += '</div></div>';
+            } else {
+                html += '</label>';
+            }
         });
         html += '<div id="pb-price-summary">' + renderPriceSummary() + '</div>';
         el('pb-body').innerHTML = html;
@@ -432,11 +605,15 @@
      */
     function handleSoldOut(d) {
         if (!d || d.code !== 'product_sold_out') return false;
-        var ids = (d.sold_out || []).map(function (s) { return parseInt(s.id, 10); });
-        (bookingData.products || []).forEach(function (p) {
-            if (p.fieldProduct && ids.indexOf(p.fieldProduct.id) !== -1) p.remaining = 0;
+        // Desde dic-2026 cada extra del 409 dice cuántas quedan (`remaining`): 0, agotado; más, hay, pero
+        // no las que se pedían, y la selección baja a esas. Sin el dato, agotado, como antes.
+        (d.sold_out || []).forEach(function (s) {
+            var id = parseInt(s.id, 10);
+            (bookingData.products || []).forEach(function (p) {
+                if (p.fieldProduct && p.fieldProduct.id === id) p.remaining = wholeOrNull(s.remaining) || 0;
+            });
         });
-        selectedProducts = selectedProducts.filter(function (id) { return ids.indexOf(id) === -1; });
+        selectedProducts = afterSoldOut(selectedProducts, d.sold_out);
         soldOutMsg = d.message || tr('Se ha agotado uno de los extras elegidos.');
         var extras = STEPS.indexOf('extras');
         if (extras === -1) { showError(soldOutMsg); return true; }
@@ -445,8 +622,91 @@
         return true;
     }
 
+    /**
+     * Los avisos de un extra, antes de añadirlo: una ventana encima de la reserva con cada aviso entero
+     * (el texto respeta sus saltos de línea y va escapado, nunca como HTML). El extra solo entra con
+     * «Entendido, añadir»; cerrar, Escape o tocar fuera no añaden nada. No se manda nada al backend.
+     */
+    function showNotices(fp, onAccept, onClose) {
+        var overlay = document.createElement('div');
+        overlay.className = 'plairsoft-booking-overlay';
+        overlay.style.zIndex = '9999999';
+        var html = '<div class="plairsoft-booking-modal plairsoft-booking-modal--info" role="dialog" aria-modal="true" aria-labelledby="pb-notices-title" tabindex="-1">' +
+            '<div class="plairsoft-booking-modal__header"><h3 id="pb-notices-title">' + esc(fp.name) + '</h3>' +
+            '<button type="button" class="plairsoft-booking-modal__close" data-pb-notices="close" aria-label="' + t('Cerrar') + '">' + icon('x', 20) + '</button></div>' +
+            '<div class="plairsoft-booking-modal__body plairsoft-booking-info">' +
+            '<p class="pb-hint">' + t('Léelo antes de añadir este extra a tu reserva.') + '</p>';
+        extraNotices(fp).forEach(function (n) {
+            html += '<div class="plairsoft-booking-notice">' +
+                (typeof n.title === 'string' && n.title.trim() ? '<h4>' + esc(n.title.trim()) + '</h4>' : '') +
+                (typeof n.text === 'string' && n.text.trim() ? '<p>' + esc(n.text.trim()) + '</p>' : '') + '</div>';
+        });
+        html += '</div><div class="plairsoft-booking-modal__footer"><div class="pb-actions">' +
+            '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--secondary" data-pb-notices="close">' + t('Cancelar') + '</button>' +
+            '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" data-pb-notices="accept">' + t('Entendido, añadir') + '</button>' +
+            '</div></div></div>';
+        overlay.innerHTML = html;
+
+        var onKey = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(false); } };
+        function close(accepted) {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            if (accepted) onAccept(); else if (onClose) onClose();
+        }
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) { close(false); return; }
+            var btn = e.target.closest ? e.target.closest('[data-pb-notices]') : null;
+            if (btn) close(btn.getAttribute('data-pb-notices') === 'accept');
+        });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(overlay);
+        var dialog = overlay.querySelector('[role="dialog"]');
+        if (dialog && dialog.focus) dialog.focus();
+    }
+
+    /** Vuelve a pintar los extras y deja el foco donde estaba (`selector` dentro de la ventana). */
+    function repaintExtras(selector) {
+        if (STEPS[currentStep] !== 'extras') return;
+        renderExtras();
+        var node = selector ? el('pb-body').querySelector(selector) : null;
+        // El botón que se acaba de pulsar puede haberse apagado (0 unidades, o el tope): el foco, al otro
+        if (node && node.disabled && node.parentNode) node = node.parentNode.querySelector('.plairsoft-booking-qty__btn:not([disabled])');
+        if (node && node.focus) node.focus();
+    }
+
+    /** El «− n +» de un extra que admite varias: `units` es lo que se pide, acotado a lo que se puede. */
+    window.plairsoftSetProductUnits = function (id, units, btn) {
+        var extra = findExtra(id);
+        if (!extra) return;
+        var before = unitsOf(selectedProducts, id);
+        var after = Math.max(0, Math.min(wholeOrNull(units) || 0, maxUnits(extra.fp, remainingOf(extra.p))));
+        var selector = btn && btn.getAttribute ? '[data-pb-qty="' + btn.getAttribute('data-pb-qty') + '"]' : '';
+        if (asksNotices(extra.fp, before, after, acceptedNotices)) {
+            // Con avisos, el extra entra (una unidad) solo al aceptarlos, y una vez por reserva
+            showNotices(extra.fp, function () {
+                acceptedNotices[id] = true;
+                selectedProducts = withUnits(selectedProducts, id, 1);
+                repaintExtras(selector);
+            }, function () { if (btn && btn.focus) btn.focus(); });
+            return;
+        }
+        selectedProducts = withUnits(selectedProducts, id, after);
+        repaintExtras(selector);
+    };
+
     window.plairsoftToggleProduct = function (cb, id) {
         var idx = selectedProducts.indexOf(id);
+        var extra = cb.checked && idx === -1 ? findExtra(id) : null;
+        if (extra && asksNotices(extra.fp, 0, 1, acceptedNotices)) {
+            // La casilla no se marca hasta aceptar los avisos del extra
+            cb.checked = false;
+            showNotices(extra.fp, function () {
+                acceptedNotices[id] = true;
+                if (selectedProducts.indexOf(id) === -1) selectedProducts.push(id);
+                repaintExtras('input[type="checkbox"][value="' + (parseInt(id, 10) || 0) + '"]');
+            }, function () { if (cb.focus) cb.focus(); });
+            return;
+        }
         if (cb.checked && idx === -1) selectedProducts.push(id);
         else if (!cb.checked && idx !== -1) selectedProducts.splice(idx, 1);
         cb.closest('.plairsoft-booking-product').classList.toggle('plairsoft-booking-product--selected', cb.checked);
@@ -569,11 +829,19 @@
         // Extras
         if (p.extras > 0) {
             html += '<div class="plairsoft-booking-ticket__row"><span class="plairsoft-booking-ticket__icon">' + icon('shopping-bag') + '</span><div class="pb-line"><span>' + t('Extras') + '</span><span>+' + money(p.extras) + '</span></div></div>';
+            // Con más de una unidad de algo, el detalle: «2 × Bocadillo» y lo que suma cada extra
+            var chosen = chosenExtras(bookingData.products, selectedProducts);
+            if (chosen.some(function (c) { return c.units > 1; })) {
+                chosen.forEach(function (c) {
+                    html += '<div class="plairsoft-booking-ticket__row plairsoft-booking-ticket__row--detail"><span class="plairsoft-booking-ticket__icon"></span><div class="pb-line pb-line--muted"><span>' +
+                        (c.units > 1 ? c.units + ' × ' : '') + esc(c.fp.name) + '</span><span>+' + money((c.fp.price || 0) * c.units) + '</span></div></div>';
+                });
+            }
         }
 
         // Discounts (oferta anticipada, socio), tal y como los aplica el backend con esta forma de pago
         p.discounts.forEach(function (d) {
-            html += '<div class="plairsoft-booking-ticket__row plairsoft-booking-ticket__row--discount"><span class="plairsoft-booking-ticket__icon">' + icon(d.reason === 'partner' ? 'star' : 'tag') + '</span><div class="pb-line"><span>' + esc(discountLabel(d.reason)) + '</span><span>-' + money(d.amount) + '</span></div></div>';
+            html += '<div class="plairsoft-booking-ticket__row plairsoft-booking-ticket__row--discount"><span class="plairsoft-booking-ticket__icon">' + icon(d.reason === 'partner' ? 'star' : 'tag') + '</span><div class="pb-line"><span>' + esc(discountLabel(d.reason, d.label)) + '</span><span>-' + money(d.amount) + '</span></div></div>';
         });
 
         // Payment method selected
@@ -781,6 +1049,8 @@
         };
         if (selectedTeam) data.gameTeam = selectedTeam;
         if (selectedRole) data.gameRole = selectedRole;
+        // La contraseña de la partida privada, solo si la tiene (la API la vuelve a mirar al apuntarse)
+        if (bookingData.hasPassword && gamePassword !== '') data.password = gamePassword;
         // DNI, dirección y fecha de nacimiento solo viajan si la partida pide seguro
         if (bookingData.insurance && insuranceData.identifierDocument) {
             data.identifierDocument = insuranceData.identifierDocument;
@@ -816,6 +1086,7 @@
         if (!res.success) {
             if (res.data && res.data.need_login) { window.plairsoftOpenLogin(); closeModal(); return; }
             if (handleSoldOut(res.data)) return;
+            if (backToPassword(res.data)) return;
             var code = res.data && res.data.code;
             // Se ha llenado mientras reservaba: si hay lista y admite gente, se le ofrece
             var wl = bookingData && bookingData.waitlist;
@@ -841,6 +1112,7 @@
             var d = res.data || {};
             if (d.need_login) { window.plairsoftOpenLogin(); closeModal(); return; }
             if (handleSoldOut(d)) return;
+            if (backToPassword(d)) return;
             // Algo de lo elegido ya no está: se vuelve al paso para cambiarlo
             if (d.code === 'not_available_role' || d.code === 'invalid_team' || d.code === 'invalid_payment_type') {
                 alert(d.message);
@@ -872,7 +1144,11 @@
     function payFirst(data, btn) {
         var sign = (bookingData.insurance && signaturePad && signaturePad.canvas && insuranceData.identifierDocument)
             ? signaturePad.canvas.toDataURL('image/png') : null;
-        var pending = { gameId: gameId, data: data, sign: sign, total: calcTotal().total, currency: bookingData.priceCurrency || 'EUR', t: Date.now() };
+        // La contraseña no se guarda en el sessionStorage: a la vuelta de Stripe no hace falta (la API
+        // deja entrar a quien ya ha pagado) y no debe quedarse en el navegador
+        var stored = {};
+        Object.keys(data).forEach(function (k) { if (k !== 'password') stored[k] = data[k]; });
+        var pending = { gameId: gameId, data: stored, sign: sign, total: calcTotal().total, currency: bookingData.priceCurrency || 'EUR', t: Date.now() };
         var resetBtn = function () { if (btn) { btn.disabled = false; btn.textContent = tr('Reservar plaza'); } };
 
         // Si ya pagó esta partida (volvió de Stripe sin completar, otra pestaña…), no se cobra otra vez
@@ -881,25 +1157,81 @@
                 joinAfterPayment(pending);
                 return;
             }
-            if (!savePending(pending)) {
-                showError(tr('Tu navegador no deja guardar la reserva mientras pagas (¿ventana privada?). Prueba en una ventana normal o elige otro método de pago.'));
-                resetBtn();
-                return;
-            }
-            ajax('create_payment', { products: selectedProducts.join(','), return_url: location.origin + location.pathname }, function (pr) {
-                if (pr.success && pr.data && pr.data.payment_url) {
-                    window.location.href = pr.data.payment_url;
+            // `permiso`: la versión del texto de la casilla del permiso, cuando el jugador la ha marcado
+            var open = function (permiso) {
+                if (!savePending(pending)) {
+                    showError(tr('Tu navegador no deja guardar la reserva mientras pagas (¿ventana privada?). Prueba en una ventana normal o elige otro método de pago.'));
+                    resetBtn();
                     return;
                 }
-                clearPending(gameId);
-                if (handleSoldOut(pr.data)) return;
-                showPayFailed(pr.data || {});
-            }, function () {
-                clearPending(gameId);
-                showPayFailed({ message: tr('Se ha perdido la conexión antes de llegar al pago.') });
-            });
+                var req = { products: selectedProducts.join(','), return_url: location.origin + location.pathname };
+                if (permiso) req.permiso_version = permiso;
+                // Con tarjeta se cobra antes de inscribir: es aquí donde la API mira la contraseña
+                if (data.password !== undefined) req.password = data.password;
+                ajax('create_payment', req, function (pr) {
+                    if (pr.success && pr.data && pr.data.payment_url) {
+                        window.location.href = pr.data.payment_url;
+                        return;
+                    }
+                    clearPending(gameId);
+                    if (handleSoldOut(pr.data)) return;
+                    if (backToPassword(pr.data)) return;
+                    if (needsPayPermission(pr.data)) {
+                        askPayPermission(pr.data.permission, open, t('Atrás'), function () { renderCurrentStep(); });
+                        return;
+                    }
+                    showPayFailed(pr.data || {});
+                }, function () {
+                    clearPending(gameId);
+                    showPayFailed({ message: tr('Se ha perdido la conexión antes de llegar al pago.') });
+                });
+            };
+            open('');
         }, function () { showError(tr('Error de conexión.')); resetBtn(); });
     }
+
+    // ── Permiso para pagar (menores de un país que lo pide: Colombia) ──
+    // `create_payment` contesta 403 `declaracion_requerida` con el texto de la casilla y su versión.
+    // Se pinta sin marcar y, al marcarla, se repite el pago con esa versión. Si el texto ha cambiado
+    // entre medias, el backend vuelve a contestar lo mismo y se pinta el nuevo, otra vez sin marcar.
+    // Pagar en el campo no pasa por aquí.
+    var payPermission = null; // { version, retry, cancel } de la casilla que hay en pantalla
+
+    function needsPayPermission(d) {
+        return !!(d && d.code === 'declaracion_requerida' && d.permission && d.permission.version && d.permission.text);
+    }
+
+    /** La casilla, en la ventana de reserva. `retry(version)` repite el pago; `cancel()` es el botón de volver. */
+    function askPayPermission(permission, retry, backLabel, cancel) {
+        payPermission = { version: String(permission.version), retry: retry, cancel: cancel };
+        el('pb-progress').innerHTML = '';
+        el('pb-body').innerHTML = '<div class="pb-permission">' +
+            '<h4 class="pb-h">' + t('Antes de pagar') + '</h4>' +
+            '<label class="plairsoft-booking-checkbox pb-permission__check"><input type="checkbox" id="pb-permission" onchange="plairsoftPermissionToggle(this)" /><span>' + esc(permission.text) + '</span></label>' +
+            '<p class="pb-hint pb-hint--sm">' + t('Marca esta casilla para pagar.') + '</p></div>';
+        el('pb-footer').innerHTML = '<div class="pb-actions">' +
+            '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--secondary" onclick="plairsoftPermissionCancel()">' + backLabel + '</button>' +
+            '<button type="button" class="plairsoft-booking-btn plairsoft-booking-btn--primary" id="pb-next" onclick="plairsoftPayWithPermission()" disabled>' + t('Ir al pago') + '</button></div>';
+    }
+    window.plairsoftPermissionToggle = function (box) {
+        var btn = document.getElementById('pb-next');
+        if (btn) btn.disabled = !box.checked;
+    };
+    window.plairsoftPermissionCancel = function () {
+        var p = payPermission;
+        payPermission = null;
+        if (p && p.cancel) p.cancel();
+    };
+    window.plairsoftPayWithPermission = function () {
+        var box = document.getElementById('pb-permission');
+        var p = payPermission;
+        if (!p || !box || !box.checked) return;
+        payPermission = null;
+        box.disabled = true;
+        var btn = document.getElementById('pb-next');
+        if (btn) { btn.disabled = true; btn.textContent = tr('Abriendo el pago…'); }
+        p.retry(p.version);
+    };
 
     // No se ha llegado a Stripe: ni cobro ni inscripción. Se puede volver (p. ej. para elegir efectivo).
     function showPayFailed(d) {
@@ -1136,7 +1468,12 @@
         if (s.team) data.gameTeam = s.team;
         if (s.role) data.gameRole = s.role;
         var pending = { gameId: gid, data: data, sign: null, total: s.total, currency: s.currency, spot: true, t: Date.now() };
-        var fail = function (msg) { restore(); spotFeedback(msg); };
+        // La casilla del permiso para pagar se pide en la ventana de reserva: si después falla
+        // algo, se cierra para que el aviso se vea en la ficha
+        var inModal = false;
+        var leaveModal = function () { if (inModal) { inModal = false; closeModal(); } };
+        var fail = function (msg) { restore(); leaveModal(); spotFeedback(msg); };
+        var permiso = '';
 
         ajax('payment_status', {}, function (st) {
             if (st.success && st.data && st.data.paid === true) {
@@ -1151,18 +1488,28 @@
             var open = function (ids) {
                 pending.data.productIds = JSON.stringify(ids);
                 savePending(pending);
-                ajax('create_payment', { products: ids.join(','), return_url: location.origin + location.pathname }, function (pr) {
+                var req = { products: ids.join(','), return_url: location.origin + location.pathname };
+                if (permiso) req.permiso_version = permiso;
+                ajax('create_payment', req, function (pr) {
                     if (pr.success && pr.data && pr.data.payment_url) { window.location.href = pr.data.payment_url; return; }
                     var d = pr.data || {};
-                    if (d.need_login) { clearPending(gid); window.plairsoftOpenLogin(); return; }
+                    if (d.need_login) { clearPending(gid); leaveModal(); window.plairsoftOpenLogin(); return; }
+                    // Un menor de un país que lo pide: la casilla del permiso, y se repite el pago con ella
+                    if (needsPayPermission(d)) {
+                        clearPending(gid);
+                        restore();
+                        inModal = true;
+                        showModal();
+                        setTitle(tr('Lista de espera'));
+                        askPayPermission(d.permission, function (version) { permiso = version; open(ids); }, t('Cerrar'), function () { inModal = false; closeModal(); });
+                        return;
+                    }
                     // Un extra se ha agotado: la plaza sigue siendo suya; se le pregunta si paga sin él
                     if (d.code === 'product_sold_out' && d.sold_out && d.sold_out.length) {
-                        var gone = d.sold_out.map(function (x) { return parseInt(x.id, 10); });
-                        var rest = ids.filter(function (id) { return gone.indexOf(id) === -1; });
+                        // Sin los agotados y, de los que quedan menos de las pedidas, con las que quedan
+                        var rest = afterSoldOut(ids, d.sold_out);
                         if (confirm(d.message)) {
-                            ids.forEach(function (id) {
-                                if (gone.indexOf(id) !== -1) pending.total = Math.max(0, pending.total - (parseFloat(s.extraPrices[id]) || 0));
-                            });
+                            pending.total = Math.max(0, pending.total - priceOfRemoved(ids, rest, s.extraPrices));
                             open(rest);
                             return;
                         }
@@ -1190,12 +1537,10 @@
                 var d = res.data || {};
                 if (d.need_login) { window.plairsoftOpenLogin(); restore(); return; }
                 if (d.code === 'product_sold_out' && confirm(d.message)) {
-                    var gone = (d.sold_out || []).map(function (x) { return parseInt(x.id, 10); });
-                    // Sin esos extras: fuera de lo que manda y de lo que pagará en el campo
-                    gone.forEach(function (id) {
-                        if (s.productIds.indexOf(id) !== -1) s.total = Math.max(0, s.total - (parseFloat(s.extraPrices[id]) || 0));
-                    });
-                    s.productIds = s.productIds.filter(function (id) { return gone.indexOf(id) === -1; });
+                    // Sin esos extras (o con las unidades que quedan): fuera de lo que manda y de lo que pagará en el campo
+                    var left = afterSoldOut(s.productIds, d.sold_out);
+                    s.total = Math.max(0, s.total - priceOfRemoved(s.productIds, left, s.extraPrices));
+                    s.productIds = left;
                     send(Object.assign({}, extra, { productIds: JSON.stringify(s.productIds) }));
                     return;
                 }
