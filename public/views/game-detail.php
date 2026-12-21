@@ -258,6 +258,19 @@ if ($has_held) {
     /* translators: 1: día (sáb 10 oct), 2: hora (10:00) */
     else $spot_until_text = sprintf(__('hasta el %1$s a las %2$s', 'plairsoft-integration'), plairsoft_short_day($spot_until), $time);
 }
+// La misma, con la nota del JS para quien está en otra zona: la hora es la del campo, y desde España una plaza de
+// Portugal decía «hasta las 13:51» con el reloj marcando las 13:32 y «Quedan 1 h 19 min» debajo
+$spot_until_html = '';
+if ($has_held) {
+    $spot_until_html = '<span data-plairsoft-start="' . esc_attr(gmdate('Y-m-d\TH:i:s\Z', $spot_until->getTimestamp())) . '"'
+        . ' data-plairsoft-tz="' . esc_attr($game_tz->getName()) . '"'
+        . ' data-plairsoft-tz-label="' . esc_attr(plairsoft_timezone_label($game_tz)) . '"'
+        /* translators: %s: hora del plazo en la zona del visitante */
+        . ' data-plairsoft-your-time="' . esc_attr(__('(%s en tu hora)', 'plairsoft-integration')) . '"'
+        . ' data-plairsoft-locale="' . esc_attr(plairsoft_js_locale()) . '">' . esc_html($spot_until_text) . '</span>';
+}
+// Lo único que puede llevar HTML en las dos frases del plazo: ese <span> con sus datos para el JS
+$spot_until_kses = ['span' => array_fill_keys(['data-plairsoft-start', 'data-plairsoft-tz', 'data-plairsoft-tz-label', 'data-plairsoft-your-time', 'data-plairsoft-locale'], true)];
 $spot_to_pay   = $has_held && ($my_spot['paraQue'] ?? '') === 'pagar';
 $spot_pay_type = (int) ($my_spot['formaDePago']['type'] ?? -1);
 
@@ -875,11 +888,11 @@ $game_id_int = (int) $game['id'];
                                 <?php $user_bar(); ?>
                                 <span class="plairsoft-waitlist__eyebrow"><?php plairsoft_the_icon('circle-check', 14); ?><?php esc_html_e('Desde la lista de espera', 'plairsoft-integration'); ?></span>
                                 <h3 class="plairsoft-waitlist__title"><?php esc_html_e('¡Tienes plaza!', 'plairsoft-integration'); ?></h3>
-                                <p class="plairsoft-waitlist__text"><?php echo esc_html($spot_to_pay
+                                <p class="plairsoft-waitlist__text"><?php echo wp_kses($spot_to_pay
                                     /* translators: %s: plazo («hasta las 18:30», «hasta mañana a las 10:00») */
-                                    ? sprintf(__('Te la guardamos %s. Paga para quedártela.', 'plairsoft-integration'), $spot_until_text)
+                                    ? sprintf(esc_html__('Te la guardamos %s. Paga para quedártela.', 'plairsoft-integration'), $spot_until_html)
                                     /* translators: %s: plazo («hasta las 18:30», «hasta mañana a las 10:00») */
-                                    : sprintf(__('Te la guardamos %s. Confírmala para entrar.', 'plairsoft-integration'), $spot_until_text)); ?></p>
+                                    : sprintf(esc_html__('Te la guardamos %s. Confírmala para entrar.', 'plairsoft-integration'), $spot_until_html), $spot_until_kses); ?></p>
                                 <p class="plairsoft-waitlist__countdown">
                                     <span><?php echo esc_html($spot_to_pay ? __('Tiempo para pagar', 'plairsoft-integration') : __('Tiempo para confirmar', 'plairsoft-integration')); ?></span>
                                     <strong data-plairsoft-countdown="<?php echo esc_attr(gmdate('Y-m-d\TH:i:s\Z', $spot_until->getTimestamp())); ?>"
@@ -899,11 +912,11 @@ $game_id_int = (int) $game['id'];
                                     <?php endforeach; ?>
                                     <li class="plairsoft-waitlist__total"><span><?php echo esc_html($spot_to_pay ? __('Total', 'plairsoft-integration') : __('Total en el campo', 'plairsoft-integration')); ?></span><span><?php echo esc_html($spot_total > 0 ? plairsoft_money($spot_total, $currency) : __('Gratis', 'plairsoft-integration')); ?></span></li>
                                 </ul>
-                                <p class="plairsoft-game-detail__cta-note"><?php echo esc_html($spot_to_pay
+                                <p class="plairsoft-game-detail__cta-note"><?php echo wp_kses($spot_to_pay
                                     /* translators: %s: plazo («hasta las 18:30») */
-                                    ? sprintf(__('Si no pagas %s, la plaza pasa al siguiente de la lista. Hasta que pagues, no te cobramos nada.', 'plairsoft-integration'), $spot_until_text)
+                                    ? sprintf(esc_html__('Si no pagas %s, la plaza pasa al siguiente de la lista. Hasta que pagues, no te cobramos nada.', 'plairsoft-integration'), $spot_until_html)
                                     /* translators: %s: plazo («hasta las 18:30») */
-                                    : sprintf(__('Si no la confirmas %s, la plaza pasa al siguiente de la lista.', 'plairsoft-integration'), $spot_until_text)); ?></p>
+                                    : sprintf(esc_html__('Si no la confirmas %s, la plaza pasa al siguiente de la lista.', 'plairsoft-integration'), $spot_until_html), $spot_until_kses); ?></p>
                                 <?php if (!$spot_to_pay): ?>
                                     <p class="plairsoft-game-detail__cta-note"><?php echo esc_html($leave_closed
                                         ? __('Te preguntamos antes de meterte porque ya no podrías darte de baja de la partida.', 'plairsoft-integration')

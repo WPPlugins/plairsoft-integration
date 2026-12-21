@@ -48,6 +48,8 @@
     color: var(--ps-texto);
 }
 .plairsoft-booking-modal :is(button, a, input, label, summary):focus-visible { outline: 2px solid var(--ps-foco); outline-offset: 2px; }
+/* La hoja recibe el foco al abrirse (tabindex=-1) para que el teclado esté dentro; el anillo va en sus controles, no en la hoja entera */
+.plairsoft-booking-modal[role="dialog"]:focus { outline: none; }
 
 .plairsoft-booking-modal__header {
     display: flex;
@@ -271,6 +273,7 @@
 .plairsoft-booking-product > div { min-width: 0; }
 .plairsoft-booking-product strong { font-weight: 500; }
 .plairsoft-booking-product__left { font-size: 13px; color: var(--ps-texto-2); }
+.pb-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .plairsoft-booking-product__price { margin-left: auto; font-weight: 600; color: var(--ps-texto); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Extra sin unidades: se ve, pero no se puede elegir */
 .plairsoft-booking-product--soldout { cursor: not-allowed; border-style: dashed; background: var(--ps-fondo); color: var(--ps-texto-2); }

@@ -220,7 +220,7 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.className = 'plairsoft-booking-overlay';
-            modal.innerHTML = '<div class="plairsoft-booking-modal" role="dialog" aria-modal="true" aria-labelledby="pb-title">' +
+            modal.innerHTML = '<div class="plairsoft-booking-modal" role="dialog" aria-modal="true" aria-labelledby="pb-title" tabindex="-1">' +
                 '<div class="plairsoft-booking-modal__header"><h3 id="pb-title">' + t('Reservar plaza') + '</h3>' +
                 '<button type="button" class="plairsoft-booking-modal__close" aria-label="' + t('Cerrar') + '" onclick="plairsoftCloseBooking()">' + icon('x', 20) + '</button></div>' +
                 '<div class="plairsoft-booking-modal__progress" id="pb-progress"></div>' +
@@ -231,11 +231,61 @@
         }
         modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
+        hideBackground();
+        // El foco entra en la hoja: lo de detrás está inert y el teclado tiene que estar aquí
+        var dialog = modal.querySelector('[role="dialog"]');
+        if (dialog && !dialog.contains(document.activeElement)) dialog.focus();
+    }
+
+    // Escape cierra solo lo de más arriba: una ventana encima (política, avisos de un extra) antes
+    // que la hoja. Cierra con el mismo botón que usaría el jugador, así pasa lo mismo que con él;
+    // si ese botón no se puede usar en ese momento, Escape tampoco cierra. Los avisos de un extra
+    // atienden su propio Escape (showNotices) y no llega aquí.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        if (e.defaultPrevented) return;
+        var open = Array.prototype.filter.call(document.querySelectorAll('.plairsoft-booking-overlay'), function (o) {
+            return o.style.display !== 'none' && o.getClientRects().length > 0;
+        });
+        var top = open[open.length - 1];
+        if (!top) return;
+        var close = top.querySelector('.plairsoft-booking-modal__close');
+        if (!close || close.disabled || close.getAttribute('aria-disabled') === 'true') return;
+        e.preventDefault();
+        close.click();
+    });
+
+    // Con la hoja abierta, el resto de la página sale del alcance del lector y del tabulador
+    // (aria-modal solo no basta en todos los lectores). Se marca lo que estaba sin marcar y se
+    // devuelve tal cual al cerrar; las ventanas que se abren encima (avisos, política) van
+    // después en el body y no se tocan.
+    var hiddenBehind = [];
+    var focusBefore = null;
+    function hideBackground() {
+        if (hiddenBehind.length) return;
+        focusBefore = document.activeElement;
+        Array.prototype.forEach.call(document.body.children, function (node) {
+            if (node === modal || /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(node.tagName)) return;
+            if (node.inert || node.getAttribute('aria-hidden') === 'true') return;
+            node.inert = true;
+            node.setAttribute('aria-hidden', 'true');
+            hiddenBehind.push(node);
+        });
+    }
+    function showBackground() {
+        hiddenBehind.forEach(function (node) {
+            node.inert = false;
+            node.removeAttribute('aria-hidden');
+        });
+        hiddenBehind = [];
+        if (focusBefore && document.contains(focusBefore) && focusBefore.focus) focusBefore.focus();
+        focusBefore = null;
     }
 
     window.plairsoftCloseBooking = function () {
         if (modal) modal.style.display = 'none';
         document.body.style.overflow = '';
+        showBackground();
     };
     function closeModal() { plairsoftCloseBooking(); }
 
@@ -546,7 +596,7 @@
     function renderExtras() {
         var products = bookingData.products || [];
         var html = '<h4 class="pb-h">' + t('Extras opcionales') + '</h4>';
-        html += '<p class="pb-hint">' + t('Añade extras a tu reserva.') + '</p>';
+        html += '<p class="pb-hint">' + (mode === 'lista' ? t('Añade extras para cuando consigas plaza.') : t('Añade extras a tu reserva.')) + '</p>';
         if (soldOutMsg) html += '<p class="plairsoft-booking-alert">' + esc(soldOutMsg) + '</p>';
         products.forEach(function (p) {
             var fp = p.fieldProduct || p;
@@ -568,7 +618,7 @@
             if (agotado) {
                 // Agotado se queda a la vista y lo dice: los campos contaban que, cuando un extra
                 // «desaparecía», la gente creía que había que pedirlo aparte.
-                html += '<span class="plairsoft-booking-product__soldout-detail">' + t('No quedan unidades para esta partida') + '</span>';
+                html += '<span class="pb-sr-only">, </span><span class="plairsoft-booking-product__soldout-detail">' + t('No quedan unidades para esta partida') + '</span>';
             } else if (left !== null) {
                 if (left <= QUEDAN_HASTA) html += '<span class="plairsoft-booking-product__left"> · ' + tn('Queda %d', 'Quedan %d', left) + '</span>';
             } else {
@@ -577,8 +627,9 @@
                 if (qty !== undefined && qty > 0) html += '<span class="plairsoft-booking-product__left"> · ' + tn('%d disponible', '%d disponibles', parseInt(qty, 10) || 0) + '</span>';
             }
             var desc = extraDescription(fp);
-            if (desc) html += '<span class="plairsoft-booking-product__desc">' + esc(desc) + '</span>';
-            html += '</div>' + (agotado
+            if (desc) html += '<span class="pb-sr-only">. </span><span class="plairsoft-booking-product__desc">' + esc(desc) + '</span>';
+            // Pausa solo para el lector: sin ella leía «Quedan 312,00 €»
+            html += '<span class="pb-sr-only">, </span></div>' + (agotado
                 ? '<span class="plairsoft-booking-product__soldout">' + t('Agotado') + '</span>'
                 : '<span class="plairsoft-booking-product__price">' + money((fp.price || 0)) + '</span>');
             if (many) {
@@ -635,7 +686,7 @@
             '<div class="plairsoft-booking-modal__header"><h3 id="pb-notices-title">' + esc(fp.name) + '</h3>' +
             '<button type="button" class="plairsoft-booking-modal__close" data-pb-notices="close" aria-label="' + t('Cerrar') + '">' + icon('x', 20) + '</button></div>' +
             '<div class="plairsoft-booking-modal__body plairsoft-booking-info">' +
-            '<p class="pb-hint">' + t('Léelo antes de añadir este extra a tu reserva.') + '</p>';
+            '<p class="pb-hint">' + (mode === 'lista' ? t('Léelo antes de añadir este extra.') : t('Léelo antes de añadir este extra a tu reserva.')) + '</p>';
         extraNotices(fp).forEach(function (n) {
             html += '<div class="plairsoft-booking-notice">' +
                 (typeof n.title === 'string' && n.title.trim() ? '<h4>' + esc(n.title.trim()) + '</h4>' : '') +
@@ -914,7 +965,7 @@
         html += '<div class="plairsoft-booking-policy">';
         html += '<h4>' + t('Política de cancelación y reembolsos') + '</h4>';
         html += '<p>' + t('Los reembolsos y cancelaciones en Plairsoft dependen de las políticas de cada campo y de la comisión de servicio de Plairsoft.') + '</p>';
-        html += '<p>' + t('Antes de reservar, revisa las condiciones establecidas por el campo.') + '</p>';
+        html += '<p>' + (mode === 'lista' ? t('Antes de apuntarte, revisa las condiciones establecidas por el campo.') : t('Antes de reservar, revisa las condiciones establecidas por el campo.')) + '</p>';
 
         html += '<div class="plairsoft-booking-policy__item"><span>' + t('Reservas con pago online') + '</span><button type="button" onclick="plairsoftShowPolicy(\'card\')">' + t('Leer') + '</button></div>';
         html += '<div class="plairsoft-booking-policy__item"><span>' + t('Reservas con pago en el campo') + '</span><button type="button" onclick="plairsoftShowPolicy(\'cash\')">' + t('Leer') + '</button></div>';

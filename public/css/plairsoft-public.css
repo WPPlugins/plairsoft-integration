@@ -1017,6 +1017,9 @@
 .plairsoft-game-detail__label svg { flex-shrink: 0; color: var(--ps-caqui-texto); }
 .plairsoft-game-detail__value { font-weight: 500; text-align: right; }
 .plairsoft-game-detail__local-time { display: block; font-weight: 400; font-size: 13px; color: var(--ps-texto-2); }
+/* Dentro de una frase (el plazo de la plaza guardada) va seguida, no en otra línea */
+.plairsoft-waitlist__text .plairsoft-game-detail__local-time,
+.plairsoft-waitlist .plairsoft-game-detail__cta-note .plairsoft-game-detail__local-time { display: inline; font-size: inherit; }
 
 /* Aforo: más llena, más verde (la regla de la marca). La cifra va al lado: el color no lo dice solo */
 .plairsoft-game-detail__progress-bar { height: 8px; background: var(--ps-sup-2); border-radius: 99px; overflow: hidden; }
@@ -1163,10 +1166,11 @@
         box-shadow: 0 -8px 24px rgb(10 11 11 / .18);
         font-family: var(--plairsoft-font-body);
     }
-    .plairsoft-game-detail__mobile-bar-price { display: flex; flex-direction: column; min-width: 0; }
+    .plairsoft-game-detail__mobile-bar-price { display: flex; flex-direction: column; min-width: 0; flex-shrink: 0; }
     .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-label { color: color-mix(in srgb, var(--plairsoft-on-secondary) 72%, transparent); }
-    .plairsoft-game-detail__mobile-bar-amount { font-size: 21px; font-weight: 700; line-height: 1.2; color: var(--plairsoft-on-secondary); }
-    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn { min-height: 48px; padding: 0 22px; white-space: nowrap; }
+    .plairsoft-game-detail__mobile-bar-amount { font-size: 21px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--plairsoft-on-secondary); }
+    /* El importe no se parte («Agora 0,00 €» en dos líneas a 390): si no cabe todo, es el botón el que pasa a dos líneas */
+    .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn { min-height: 48px; padding: 6px 16px; white-space: normal; text-align: center; line-height: 1.2; }
     .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn--inscribed,
     .plairsoft-game-detail__mobile-bar .plairsoft-game-detail__mobile-bar-btn--secondary {
         background: transparent;
@@ -1199,9 +1203,10 @@
 .plairsoft-waitlist__count .plairsoft-icon { color: var(--ps-aviso); }
 .plairsoft-waitlist__countdown {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
     margin: 4px 0;
     padding: 12px 14px;
     border: 1px solid var(--ps-linea);
@@ -1212,7 +1217,8 @@
     color: var(--ps-texto);
 }
 .plairsoft-waitlist__countdown strong { font-size: 20px; white-space: nowrap; }
-.plairsoft-waitlist__countdown span { min-width: 0; }
+/* El rótulo no se estruja («Tempo / para / pagar» a 390 en portugués): si no cabe al lado, la cuenta baja a otra línea */
+.plairsoft-waitlist__countdown span { flex: 1 0 auto; }
 .plairsoft-waitlist__breakdown {
     list-style: none;
     margin: 4px 0;

@@ -4,7 +4,7 @@ Tags: airsoft, calendar, events, booking, sports
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,14 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 
 == Changelog ==
 
+= 1.9.1 =
+* Waiting list: when a spot is held for a player to pay or confirm, its deadline now shows its time zone. Visitors in another time zone also see it in their own time, as game times already do.
+* Waiting list: the texts of the extras step, of an extra's notices and of the cancellation policy talk about joining the waiting list instead of "your booking".
+* Mobile: the bottom bar of the waiting list no longer splits the price over two lines, and the payment countdown is no longer squeezed into a narrow column.
+* Accessibility: while the booking window is open, the rest of the page is hidden from screen readers and the keyboard, and focus moves into the window. When it closes, focus returns to the button that opened it. Escape closes the topmost window: an extra's notices or the cancellation policy first, then the booking window.
+* Accessibility: screen readers pause between an extra's name, the units left, its description and its price.
+* No settings changes needed.
+
 = 1.9.0 =
 * Extras the field allows more than one of per player get a quantity selector in the booking (up to the units left in the game), and the ticket shows the units of each extra ("2 × Sandwich").
 * Extras can show a short description from the field under their name.
@@ -225,6 +233,9 @@ In this plugin's support forum, or by writing to info@plairsoft.com. For anythin
 * Settings, caching, Site Health checks and many security fixes.
 
 == Upgrade Notice ==
+
+= 1.9.1 =
+Waiting list fixes (time zone of the payment deadline, texts, mobile layout) and better keyboard and screen reader access to the booking window.
 
 = 1.9.0 =
 Several units of an extra per player, and the description and notices of each extra in the booking. Private games: the password is sent when signing up and paying; Plairsoft will soon require it.

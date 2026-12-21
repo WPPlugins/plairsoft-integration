@@ -39,6 +39,7 @@ function plairsoft_js_strings_public(): array {
         'La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.' => __('La contraseña no es la de esta partida. Puede que la organización la haya cambiado: escríbela de nuevo.', 'plairsoft-integration'),
         'Extras opcionales' => __('Extras opcionales', 'plairsoft-integration'),
         'Añade extras a tu reserva.' => __('Añade extras a tu reserva.', 'plairsoft-integration'),
+        'Añade extras para cuando consigas plaza.' => __('Añade extras para cuando consigas plaza.', 'plairsoft-integration'),
         'No quedan unidades para esta partida' => __('No quedan unidades para esta partida', 'plairsoft-integration'),
         'Agotado' => __('Agotado', 'plairsoft-integration'),
         // 1.9.0: varias unidades de un extra y sus avisos
@@ -47,6 +48,7 @@ function plairsoft_js_strings_public(): array {
         'Quitar una unidad' => __('Quitar una unidad', 'plairsoft-integration'),
         'Añadir una unidad' => __('Añadir una unidad', 'plairsoft-integration'),
         'Léelo antes de añadir este extra a tu reserva.' => __('Léelo antes de añadir este extra a tu reserva.', 'plairsoft-integration'),
+        'Léelo antes de añadir este extra.' => __('Léelo antes de añadir este extra.', 'plairsoft-integration'),
         'Cancelar' => __('Cancelar', 'plairsoft-integration'),
         'Entendido, añadir' => __('Entendido, añadir', 'plairsoft-integration'),
         'Atrás' => __('Atrás', 'plairsoft-integration'),
@@ -74,6 +76,7 @@ function plairsoft_js_strings_public(): array {
         'Política de cancelación y reembolsos' => __('Política de cancelación y reembolsos', 'plairsoft-integration'),
         'Los reembolsos y cancelaciones en Plairsoft dependen de las políticas de cada campo y de la comisión de servicio de Plairsoft.' => __('Los reembolsos y cancelaciones en Plairsoft dependen de las políticas de cada campo y de la comisión de servicio de Plairsoft.', 'plairsoft-integration'),
         'Antes de reservar, revisa las condiciones establecidas por el campo.' => __('Antes de reservar, revisa las condiciones establecidas por el campo.', 'plairsoft-integration'),
+        'Antes de apuntarte, revisa las condiciones establecidas por el campo.' => __('Antes de apuntarte, revisa las condiciones establecidas por el campo.', 'plairsoft-integration'),
         'Reservas con pago online' => __('Reservas con pago online', 'plairsoft-integration'),
         'Leer' => __('Leer', 'plairsoft-integration'),
         'Reservas con pago en el campo' => __('Reservas con pago en el campo', 'plairsoft-integration'),
